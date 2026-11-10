@@ -16,6 +16,7 @@
 
 #include <algorithm>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 #include <gtest/gtest.h>
@@ -212,7 +213,7 @@ class TrustStoreCollectionMtcTest : public testing::Test {
 
     // Create modified versions of `mtc_leaf_` with different issuers. These
     // don't need to be able to verify, we just need certs with different
-    // issuers to test the issuer lookup in GetTrustedMTCIssuerOf.
+    // issuers to test the issuer lookup.
     static constexpr uint8_t kCaId2[] = {0x81, 0xfd, 0x59, 0x02};  // 32473.2
     mtc_leaf2_ = ModifyLeafWithIssuerCaId(kCaId2);
     ASSERT_TRUE(mtc_leaf2_);
@@ -264,52 +265,45 @@ class TrustStoreCollectionMtcTest : public testing::Test {
 
 TEST_F(TrustStoreCollectionMtcTest, MtcNoStores) {
   TrustStoreCollection collection;
-  EXPECT_EQ(nullptr, collection.GetTrustedMTCIssuerOf(mtc_leaf_.get()));
+  ParsedCertificateList issuers;
+  collection.SyncGetIssuersOf(mtc_leaf_.get(), &issuers);
+  EXPECT_TRUE(issuers.empty());
 }
 
 TEST_F(TrustStoreCollectionMtcTest, MtcTwoStores) {
   constexpr uint8_t kCaId1[] = {0x81, 0xfd, 0x59, 0x01};
   constexpr uint8_t kCaId2[] = {0x81, 0xfd, 0x59, 0x02};
-  constexpr uint8_t kCaId3[] = {0x81, 0xfd, 0x59, 0x03};
 
-  std::vector<LogTrustedSubtrees> trusted_subtrees;
   UniquePtr<CRYPTO_BUFFER> ca_spki = ReadCryptoX509MtcTestCaKey();
-  auto mtc_anchor1 =
-      MTCAnchor::CreatePlants07(MakeSpan(kCaId1), SignatureAlgorithm::kMldsa44,
-                                UpRef(ca_spki), trusted_subtrees);
-  auto mtc_anchor2 =
-      MTCAnchor::CreatePlants07(MakeSpan(kCaId2), SignatureAlgorithm::kMldsa44,
-                                UpRef(ca_spki), trusted_subtrees);
-  auto mtc_anchor3 =
-      MTCAnchor::CreatePlants07(MakeSpan(kCaId3), SignatureAlgorithm::kMldsa44,
-                                UpRef(ca_spki), trusted_subtrees);
+  std::shared_ptr<const ParsedCertificate> ca_cert1 = MakeMtcCaCertificate(
+      MakeSpan(kCaId1), SignatureAlgorithm::kMldsa44, ca_spki.get());
+  ASSERT_TRUE(ca_cert1);
+  std::shared_ptr<const ParsedCertificate> ca_cert2 = MakeMtcCaCertificate(
+      MakeSpan(kCaId2), SignatureAlgorithm::kMldsa44, ca_spki.get());
+  ASSERT_TRUE(ca_cert2);
 
   TrustStoreCollection collection;
   TrustStoreInMemory in_memory1;
   TrustStoreInMemory in_memory2;
-  ASSERT_TRUE(in_memory1.AddMTCTrustAnchor(mtc_anchor1));
-  ASSERT_TRUE(in_memory2.AddMTCTrustAnchor(mtc_anchor2));
+  in_memory1.AddCertificate(ca_cert1, MakeMtcCaTrust({}));
+  in_memory2.AddCertificate(ca_cert2, MakeMtcCaTrust({}));
   collection.AddTrustStore(&in_memory1);
   collection.AddTrustStore(&in_memory2);
 
-  // GetTrustedMTCIssuerOf returns an MTCAnchor for the stored certificate,
-  // rather than the MTCAnchor that was added.
-  std::shared_ptr<const MTCAnchor> issuer1 =
-      collection.GetTrustedMTCIssuerOf(mtc_leaf_.get());
-  ASSERT_TRUE(issuer1);
-  EXPECT_EQ(issuer1->AsCert()->der_cert(), mtc_anchor1->AsCert()->der_cert());
-  std::shared_ptr<const MTCAnchor> issuer2 =
-      collection.GetTrustedMTCIssuerOf(mtc_leaf2_.get());
-  ASSERT_TRUE(issuer2);
-  EXPECT_EQ(issuer2->AsCert()->der_cert(), mtc_anchor2->AsCert()->der_cert());
-  EXPECT_EQ(nullptr, collection.GetTrustedMTCIssuerOf(mtc_leaf3_.get()));
+  // Each MTC CA certificate is found as a trusted issuer of the certificates
+  // with its CA ID as the issuer.
+  for (const auto& [leaf, ca_cert] :
+       {std::pair(mtc_leaf_, ca_cert1), std::pair(mtc_leaf2_, ca_cert2)}) {
+    ParsedCertificateList issuers;
+    collection.SyncGetIssuersOf(leaf.get(), &issuers);
+    ASSERT_EQ(issuers.size(), 1u);
+    EXPECT_EQ(issuers[0], ca_cert);
+    EXPECT_TRUE(collection.GetTrust(issuers[0].get()).IsTrustAnchor());
+  }
 
-  // MTC CA certificates are also found as ordinary issuers.
   ParsedCertificateList issuers;
-  collection.SyncGetIssuersOf(mtc_leaf_.get(), &issuers);
-  ASSERT_EQ(issuers.size(), 1u);
-  EXPECT_EQ(issuers[0], mtc_anchor1->AsCert());
-  EXPECT_TRUE(collection.GetTrust(issuers[0].get()).IsTrustAnchor());
+  collection.SyncGetIssuersOf(mtc_leaf3_.get(), &issuers);
+  EXPECT_TRUE(issuers.empty());
 }
 
 }  // namespace

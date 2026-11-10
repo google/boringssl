@@ -2358,20 +2358,6 @@ void PathVerifier::Run(
 
 }  // namespace
 
-bool VerifyCertificateChainDelegate::
-    IsMTCCosignatureVerificationResultAcceptable(
-        const ParsedCertificate &mtc_ca_cert,
-        std::vector<std::vector<uint8_t>> valid_additional_cosigners) {
-  return false;
-}
-
-bool VerifyCertificateChainDelegate::IsCosignatureVerificationResultAcceptable(
-    const MTCAnchor *mtc_anchor,
-    std::vector<std::vector<uint8_t>> valid_additional_cosigners) {
-  return IsMTCCosignatureVerificationResultAcceptable(
-      *mtc_anchor->AsCert(), std::move(valid_additional_cosigners));
-}
-
 void VerifyCertificateChain(
     const ParsedCertificateList &certs, const CertificateTrust &last_cert_trust,
     VerifyCertificateChainDelegate *delegate, const der::GeneralizedTime &time,
@@ -2386,22 +2372,6 @@ void VerifyCertificateChain(
                initial_explicit_policy, user_initial_policy_set,
                initial_policy_mapping_inhibit, initial_any_policy_inhibit,
                user_constrained_policy_set, errors);
-}
-
-void VerifyCertificateChain(
-    const ParsedCertificateList &certs, const TrustAnchor &trust_anchor,
-    VerifyCertificateChainDelegate *delegate, const der::GeneralizedTime &time,
-    KeyPurpose required_key_purpose,
-    InitialExplicitPolicy initial_explicit_policy,
-    const std::set<der::Input> &user_initial_policy_set,
-    InitialPolicyMappingInhibit initial_policy_mapping_inhibit,
-    InitialAnyPolicyInhibit initial_any_policy_inhibit,
-    std::set<der::Input> *user_constrained_policy_set, CertPathErrors *errors) {
-  VerifyCertificateChain(
-      certs, trust_anchor.CertTrust(), delegate, time, required_key_purpose,
-      initial_explicit_policy, user_initial_policy_set,
-      initial_policy_mapping_inhibit, initial_any_policy_inhibit,
-      user_constrained_policy_set, errors);
 }
 
 bool VerifyCertificateIsSelfSigned(const ParsedCertificate &cert,

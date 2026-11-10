@@ -31,6 +31,7 @@
 #include "../crypto/test/test_data.h"
 #include "cert_error_params.h"
 #include "cert_errors.h"
+#include "encode_certificate.h"
 #include "parse_values.h"
 #include "parser.h"
 #include "pem.h"
@@ -463,6 +464,29 @@ UniquePtr<CRYPTO_BUFFER> ReadCryptoX509MtcTestCaKey() {
   }
   return UniquePtr<CRYPTO_BUFFER>(CRYPTO_BUFFER_new(
       cert->tbs().spki_tlv.data(), cert->tbs().spki_tlv.size(), nullptr));
+}
+
+std::shared_ptr<const ParsedCertificate> MakeMtcCaCertificate(
+    Span<const uint8_t> ca_id, SignatureAlgorithm ca_signature_algorithm,
+    const CRYPTO_BUFFER* ca_key) {
+  UniquePtr<CRYPTO_BUFFER> cert_der = EncodeMtcCaCertificate(
+      ca_id, ca_signature_algorithm,
+      Span(CRYPTO_BUFFER_data(ca_key), CRYPTO_BUFFER_len(ca_key)),
+      /*min_serial=*/uint64_t{1} << 48, /*max_serial=*/UINT64_MAX,
+      /*pool=*/nullptr);
+  if (!cert_der) {
+    return nullptr;
+  }
+  return ParsedCertificate::Create(std::move(cert_der), {}, nullptr);
+}
+
+CertificateTrust MakeMtcCaTrust(
+    std::vector<LogTrustedSubtrees> log_trusted_subtrees) {
+  CertificateTrust trust = CertificateTrust::ForTrustAnchor();
+  trust.trusted_subtrees =
+      TrustedSubtreeSet::Create(std::move(log_trusted_subtrees));
+  EXPECT_TRUE(trust.trusted_subtrees);
+  return trust;
 }
 
 void VerifyCertPathErrors(const std::string &expected_errors_str,

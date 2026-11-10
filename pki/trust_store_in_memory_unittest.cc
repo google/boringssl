@@ -148,142 +148,6 @@ TEST_F(TrustStoreInMemoryTest, IsEmptyClear) {
   // It is empty again after a call to Clear:
   in_memory.Clear();
   EXPECT_TRUE(in_memory.IsEmpty());
-
-  // After adding an MTC root, it is no longer empty:
-  static const uint8_t kMtcCaId[] = {42};  // relative OID of 42
-  UniquePtr<CRYPTO_BUFFER> ca_spki = ReadCryptoX509MtcTestCaKey();
-  std::vector<LogTrustedSubtrees> trusted_subtrees;
-  auto mtc_anchor = MTCAnchor::CreatePlants07(MakeSpan(kMtcCaId),
-                                              SignatureAlgorithm::kMldsa44,
-                                              UpRef(ca_spki), trusted_subtrees);
-  ASSERT_TRUE(mtc_anchor);
-  EXPECT_TRUE(in_memory.AddMTCTrustAnchor(mtc_anchor));
-  EXPECT_FALSE(in_memory.IsEmpty());
-
-  // It is empty again after a call to Clear:
-  in_memory.Clear();
-  EXPECT_TRUE(in_memory.IsEmpty());
-}
-
-TEST_F(TrustStoreInMemoryTest, MTCAnchors) {
-  TrustStoreInMemory in_memory;
-
-  // AddMTCTrustAnchor should fail if the MTCAnchor is invalid.
-  static const uint8_t kValidCaId[] = {42};  // relative OID of 42
-  static const uint8_t kValidCaId2[] = {43};  // relative OID of 43
-  TrustedSubtree a;
-  a.range = Subtree{0, 4};
-  TrustedSubtree b;
-  b.range = Subtree{0, 6};
-  TrustedSubtree c;
-  c.range = Subtree{8, 9};
-  std::vector<LogTrustedSubtrees> valid_subtrees = {{1, {a, b, c}}};
-  UniquePtr<CRYPTO_BUFFER> ca_spki = ReadCryptoX509MtcTestCaKey();
-  {
-    std::shared_ptr<const MTCAnchor> valid_anchor =
-        MTCAnchor::CreatePlants07(kValidCaId, SignatureAlgorithm::kMldsa44,
-                                  UpRef(ca_spki), valid_subtrees);
-    ASSERT_TRUE(valid_anchor);
-    EXPECT_EQ(valid_anchor->ca_id(), kValidCaId);
-    EXPECT_TRUE(in_memory.AddMTCTrustAnchor(valid_anchor));
-  }
-
-  {
-    // Attempting to add another MTCTrustAnchor with the same CA ID should fail
-    TrustedSubtree d;
-    d.range = Subtree{16, 17};
-    std::vector<LogTrustedSubtrees> subtrees = {{1, {d}}};
-    std::shared_ptr<const MTCAnchor> anchor = MTCAnchor::CreatePlants07(
-        kValidCaId, SignatureAlgorithm::kMldsa44, UpRef(ca_spki), subtrees);
-    ASSERT_TRUE(anchor);
-    EXPECT_FALSE(in_memory.AddMTCTrustAnchor(anchor));
-  }
-
-  {
-    static const uint8_t kInvalidCaId[] = {
-        255};  // The high bit is set, indicating this relative OID has more
-               // bytes, but there are no more bytes.
-    EXPECT_FALSE(MTCAnchor::CreatePlants07(kInvalidCaId,
-                                           SignatureAlgorithm::kMldsa44,
-                                           UpRef(ca_spki), valid_subtrees));
-  }
-
-  {
-    std::vector<LogTrustedSubtrees> invalid_subtrees = {{1, {b, a, c}}};
-    EXPECT_FALSE(MTCAnchor::CreatePlants07(kValidCaId2,
-                                           SignatureAlgorithm::kMldsa44,
-                                           UpRef(ca_spki), invalid_subtrees));
-  }
-
-  {
-    TrustedSubtree subtree;
-    subtree.range = Subtree{4, 9};
-    std::vector<LogTrustedSubtrees> invalid_subtrees = {{1, {subtree}}};
-    EXPECT_FALSE(MTCAnchor::CreatePlants07(kValidCaId2,
-                                           SignatureAlgorithm::kMldsa44,
-                                           UpRef(ca_spki), invalid_subtrees));
-  }
-
-  {
-    std::vector<LogTrustedSubtrees> invalid_log_order = {
-        {2, {a}},
-        {1, {b}},
-    };
-    EXPECT_FALSE(MTCAnchor::CreatePlants07(kValidCaId2,
-                                           SignatureAlgorithm::kMldsa44,
-                                           UpRef(ca_spki), invalid_log_order));
-  }
-
-  {
-    std::vector<LogTrustedSubtrees> duplicate_log_number = {
-        {1, {a}},
-        {1, {b}},
-    };
-    EXPECT_FALSE(
-        MTCAnchor::CreatePlants07(kValidCaId2, SignatureAlgorithm::kMldsa44,
-                                  UpRef(ca_spki), duplicate_log_number));
-  }
-
-  {
-    std::vector<LogTrustedSubtrees> valid_multiple_logs = {
-        {1, {a, c}},
-        {2, {b}},
-    };
-    std::shared_ptr<const MTCAnchor> valid_anchor =
-        MTCAnchor::CreatePlants07(kValidCaId2, SignatureAlgorithm::kMldsa44,
-                                  UpRef(ca_spki), valid_multiple_logs);
-    ASSERT_TRUE(valid_anchor);
-    EXPECT_TRUE(in_memory.AddMTCTrustAnchor(valid_anchor));
-  }
-}
-
-TEST_F(TrustStoreInMemoryTest, ContainsMTCAnchor) {
-  TrustStoreInMemory in_memory1;
-  TrustStoreInMemory in_memory2;
-
-  static const uint8_t kValidCaId1[] = {42};  // relative OID of 42
-  static const uint8_t kValidCaId2[] = {43};  // relative OID of 43
-  std::vector<LogTrustedSubtrees> subtrees;
-  UniquePtr<CRYPTO_BUFFER> ca_spki = ReadCryptoX509MtcTestCaKey();
-
-  std::shared_ptr<const MTCAnchor> anchor1 = MTCAnchor::CreatePlants07(
-      kValidCaId1, SignatureAlgorithm::kMldsa44, UpRef(ca_spki), subtrees);
-  std::shared_ptr<const MTCAnchor> anchor1_dup = MTCAnchor::CreatePlants07(
-      kValidCaId1, SignatureAlgorithm::kMldsa44, UpRef(ca_spki), subtrees);
-  std::shared_ptr<const MTCAnchor> anchor2 = MTCAnchor::CreatePlants07(
-      kValidCaId2, SignatureAlgorithm::kMldsa44, UpRef(ca_spki), subtrees);
-  std::shared_ptr<const MTCAnchor> anchor2_dup = MTCAnchor::CreatePlants07(
-      kValidCaId2, SignatureAlgorithm::kMldsa44, UpRef(ca_spki), subtrees);
-
-  ASSERT_TRUE(in_memory1.AddMTCTrustAnchor(anchor1));
-  ASSERT_TRUE(in_memory2.AddMTCTrustAnchor(anchor2));
-
-  EXPECT_TRUE(in_memory1.ContainsMTCAnchor(anchor1.get()));
-  EXPECT_TRUE(in_memory1.ContainsMTCAnchor(anchor1_dup.get()));
-  EXPECT_FALSE(in_memory1.ContainsMTCAnchor(anchor2.get()));
-  EXPECT_TRUE(in_memory2.ContainsMTCAnchor(anchor2.get()));
-  EXPECT_TRUE(in_memory2.ContainsMTCAnchor(anchor2_dup.get()));
-  EXPECT_FALSE(in_memory2.ContainsMTCAnchor(anchor1.get()));
 }
 
 class TrustedSubtreeSetTest : public testing::Test {
@@ -312,14 +176,6 @@ class TrustedSubtreeSetTest : public testing::Test {
       return std::nullopt;
     }
     return std::vector<uint8_t>(hash->begin(), hash->end());
-  }
-
-  static std::shared_ptr<const MTCAnchor> MakeMTCAnchor(
-      std::vector<LogTrustedSubtrees> subtrees) {
-    static const uint8_t kCaId[] = {42};  // relative OID of 42
-    UniquePtr<CRYPTO_BUFFER> ca_spki = ReadCryptoX509MtcTestCaKey();
-    return MTCAnchor::CreatePlants07(kCaId, SignatureAlgorithm::kMldsa44,
-                                     std::move(ca_spki), std::move(subtrees));
   }
 };
 
@@ -444,42 +300,17 @@ TEST_F(TrustedSubtreeSetTest, DebugString) {
             "log 1:2 subtrees(0..12), log 2:empty, log 3:1 subtrees(16..32)");
 }
 
-TEST_F(TrustedSubtreeSetTest, MTCAnchorCertTrust) {
-  std::shared_ptr<const MTCAnchor> anchor =
-      MakeMTCAnchor({{1, {MakeSubtree(0, 4, 1), MakeSubtree(8, 12, 2)}}});
-  ASSERT_TRUE(anchor);
-
-  CertificateTrust trust = anchor->CertTrust();
+TEST_F(TrustedSubtreeSetTest, MtcCaCertTrust) {
+  CertificateTrust trust =
+      MakeMtcCaTrust({{1, {MakeSubtree(0, 4, 1), MakeSubtree(8, 12, 2)}}});
   EXPECT_TRUE(trust.IsTrustAnchor());
   ASSERT_TRUE(trust.trusted_subtrees);
-  // CertTrust() shares the MTCAnchor's TrustedSubtreeSet rather than copying.
-  EXPECT_EQ(trust.trusted_subtrees.get(),
-            anchor->CertTrust().trusted_subtrees.get());
-
-  // The CertificateTrust's subtrees agree with the MTCAnchor.
-  for (Subtree range : {Subtree{0, 4}, Subtree{8, 12}, Subtree{4, 8}}) {
-    SCOPED_TRACE(std::to_string(range.start) + ".." +
-                 std::to_string(range.end));
-    std::optional<std::vector<uint8_t>> from_trust =
-        Lookup(*trust.trusted_subtrees, 1, range);
-    std::optional<TreeHashConstSpan> from_anchor =
-        anchor->SubtreeHash(1, range);
-    ASSERT_EQ(from_trust.has_value(), from_anchor.has_value());
-    if (from_trust) {
-      EXPECT_EQ(*from_trust,
-                std::vector<uint8_t>(from_anchor->begin(), from_anchor->end()));
-    }
-  }
-
   EXPECT_EQ(trust.ToDebugString(),
             "TRUSTED_ANCHOR+trusted_subtrees(log 1:2 subtrees(0..12))");
 }
 
-TEST_F(TrustedSubtreeSetTest, MTCAnchorCertTrustNoSubtrees) {
-  std::shared_ptr<const MTCAnchor> anchor = MakeMTCAnchor({});
-  ASSERT_TRUE(anchor);
-
-  CertificateTrust trust = anchor->CertTrust();
+TEST_F(TrustedSubtreeSetTest, MtcCaCertTrustNoSubtrees) {
+  CertificateTrust trust = MakeMtcCaTrust({});
   ASSERT_TRUE(trust.trusted_subtrees);
   EXPECT_EQ(trust.ToDebugString(), "TRUSTED_ANCHOR+trusted_subtrees(none)");
 }
@@ -495,99 +326,6 @@ TEST_F(TrustedSubtreeSetTest, NonMTCCertTrust) {
     EXPECT_EQ(trust.ToDebugString().find("trusted_subtrees"),
               std::string::npos);
   }
-}
-
-TEST_F(TrustedSubtreeSetTest, MTCAnchorInvalidSubtrees) {
-  EXPECT_FALSE(
-      MakeMTCAnchor({{1, {MakeSubtree(8, 12, 1), MakeSubtree(0, 4, 2)}}}));
-}
-
-TEST(MTCAnchorTest, Create) {
-  std::shared_ptr<const ParsedCertificate> ca_cert =
-      ReadCryptoX509MTCTestCert("ca_cert.pem");
-  ASSERT_TRUE(ca_cert);
-  CertificateTrust trust = CertificateTrust::ForTrustAnchor();
-  trust.trusted_subtrees = TrustedSubtreeSet::Create({});
-  ASSERT_TRUE(trust.trusted_subtrees);
-
-  std::optional<MTCAnchor> anchor = MTCAnchor::Create(ca_cert, trust);
-  ASSERT_TRUE(anchor);
-  EXPECT_EQ(anchor->AsCert(), ca_cert);
-  EXPECT_TRUE(anchor->CertTrust().IsTrustAnchor());
-  EXPECT_EQ(anchor->CertTrust().trusted_subtrees, trust.trusted_subtrees);
-  static const uint8_t kExpectedCaId[] = {0x81, 0xfd, 0x59, 0x01};
-  EXPECT_EQ(Span(anchor->ca_id()), Span(kExpectedCaId));
-  EXPECT_EQ(anchor->ca_signature_algorithm(), SignatureAlgorithm::kMldsa44);
-  EXPECT_EQ(anchor->ca_key(), Span(ca_cert->tbs().spki_tlv));
-  EXPECT_EQ(anchor->NormalizedSubject(),
-            Span<const uint8_t>(ca_cert->normalized_subject()));
-
-  // The MTCAnchor shares ownership of the certificate, so it remains usable
-  // after the caller's reference is released.
-  der::Input spki = ca_cert->tbs().spki_tlv;
-  ca_cert = nullptr;
-  EXPECT_EQ(Span(anchor->ca_id()), Span(kExpectedCaId));
-  EXPECT_EQ(anchor->ca_key(), Span(spki));
-
-  TrustStoreInMemory store;
-  EXPECT_TRUE(store.AddMTCTrustAnchor(std::make_shared<MTCAnchor>(*anchor)));
-}
-
-TEST(MTCAnchorTest, CreateNotMtcCa) {
-  // A draft-05 MTC CA certificate is not recognized as an MTC CA.
-  std::shared_ptr<const ParsedCertificate> draft05_cert =
-      ReadCryptoX509MTCTestCert("old_draft_version/ca_cert.pem");
-  ASSERT_TRUE(draft05_cert);
-  CertificateTrust trust = CertificateTrust::ForTrustAnchor();
-  EXPECT_FALSE(MTCAnchor::Create(draft05_cert, trust));
-
-  ParsedCertificateList chain;
-  ASSERT_TRUE(ReadCertChainFromFile(
-      "testdata/verify_certificate_chain_unittest/key-rollover/oldchain.pem",
-      &chain));
-  ASSERT_FALSE(chain.empty());
-  EXPECT_FALSE(MTCAnchor::Create(chain.back(), trust));
-}
-
-// Tests that an MTCAnchor created from MTC CA fields is backed by an MTC CA
-// certificate, which copies of the MTCAnchor share ownership of.
-TEST(MTCAnchorTest, FromFields) {
-  static const uint8_t kCaId[] = {42};
-  UniquePtr<CRYPTO_BUFFER> ca_key = ReadCryptoX509MtcTestCaKey();
-  ASSERT_TRUE(ca_key);
-  Span<const uint8_t> ca_key_der(CRYPTO_BUFFER_data(ca_key.get()),
-                                 CRYPTO_BUFFER_len(ca_key.get()));
-
-  std::shared_ptr<const MTCAnchor> anchor = MTCAnchor::CreatePlants07(
-      kCaId, SignatureAlgorithm::kMldsa65, UpRef(ca_key),
-      std::vector<LogTrustedSubtrees>());
-  ASSERT_TRUE(anchor);
-  ASSERT_TRUE(anchor->AsCert());
-  EXPECT_EQ(Span(anchor->AsCert()->tbs().spki_tlv), ca_key_der);
-
-  MTCAnchor copy = *anchor;
-  anchor = nullptr;
-  EXPECT_EQ(copy.ca_id(), Span(kCaId));
-  EXPECT_EQ(copy.ca_signature_algorithm(), SignatureAlgorithm::kMldsa65);
-  EXPECT_EQ(copy.ca_key(), ca_key_der);
-  EXPECT_TRUE(copy.CertTrust().IsTrustAnchor());
-  EXPECT_TRUE(copy.CertTrust().trusted_subtrees);
-}
-
-TEST(MTCAnchorTest, FromInvalidFields) {
-  static const uint8_t kInvalidCaId[] = {0x80, 0x01};
-  UniquePtr<CRYPTO_BUFFER> ca_key = ReadCryptoX509MtcTestCaKey();
-  ASSERT_TRUE(ca_key);
-  EXPECT_FALSE(MTCAnchor::CreatePlants07(
-      kInvalidCaId, SignatureAlgorithm::kMldsa44, UpRef(ca_key),
-      std::vector<LogTrustedSubtrees>()));
-
-  // The CA key must be a SubjectPublicKeyInfo.
-  static const uint8_t kCaId[] = {42};
-  UniquePtr<CRYPTO_BUFFER> invalid_key(CRYPTO_BUFFER_new({}, 0, nullptr));
-  EXPECT_FALSE(MTCAnchor::CreatePlants07(kCaId, SignatureAlgorithm::kMldsa44,
-                                         UpRef(invalid_key),
-                                         std::vector<LogTrustedSubtrees>()));
 }
 
 }  // namespace

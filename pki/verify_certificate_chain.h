@@ -121,22 +121,9 @@ class OPENSSL_EXPORT VerifyCertificateChainDelegate {
   // `mtc_ca_cert`. `valid_additional_cosigners` will contain the cosigner_ids
   // of the additional valid cosigners, if any, and will not contain the MTC
   // CA's ID.
-  //
-  // TODO(crbug.com/575507260): Make this pure virtual once callers no longer
-  // override `IsCosignatureVerificationResultAcceptable`. Until then, the
-  // default implementation returns false.
   virtual bool IsMTCCosignatureVerificationResultAcceptable(
       const ParsedCertificate& mtc_ca_cert,
-      std::vector<std::vector<uint8_t>> valid_additional_cosigners);
-
-  // Deprecated version of `IsMTCCosignatureVerificationResultAcceptable` that
-  // takes an MTCAnchor.
-  //
-  // TODO(crbug.com/575507260): Remove this once callers override
-  // `IsMTCCosignatureVerificationResultAcceptable` instead.
-  virtual bool IsCosignatureVerificationResultAcceptable(
-      const MTCAnchor* mtc_anchor,
-      std::vector<std::vector<uint8_t>> valid_additional_cosigners);
+      std::vector<std::vector<uint8_t>> valid_additional_cosigners) = 0;
 
   // This is called during verification or path building to decide if debug
   // logs will be sent to the delegate. No calls to DebugLog (below) will be
@@ -314,20 +301,6 @@ class OPENSSL_EXPORT VerifyCertificateChainDelegate {
 // validation.
 OPENSSL_EXPORT void VerifyCertificateChain(
     const ParsedCertificateList &certs, const CertificateTrust &last_cert_trust,
-    VerifyCertificateChainDelegate *delegate, const der::GeneralizedTime &time,
-    KeyPurpose required_key_purpose,
-    InitialExplicitPolicy initial_explicit_policy,
-    const std::set<der::Input> &user_initial_policy_set,
-    InitialPolicyMappingInhibit initial_policy_mapping_inhibit,
-    InitialAnyPolicyInhibit initial_any_policy_inhibit,
-    std::set<der::Input> *user_constrained_policy_set, CertPathErrors *errors);
-
-// Same as above, but takes the trust as a TrustAnchor rather than
-// CertificateTrust.
-//
-// TODO(crbug.com/575507260): Remove this once callers use CertificateTrust.
-OPENSSL_EXPORT void VerifyCertificateChain(
-    const ParsedCertificateList &certs, const TrustAnchor &trust_anchor,
     VerifyCertificateChainDelegate *delegate, const der::GeneralizedTime &time,
     KeyPurpose required_key_purpose,
     InitialExplicitPolicy initial_explicit_policy,

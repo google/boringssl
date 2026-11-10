@@ -74,29 +74,14 @@ class OPENSSL_EXPORT TrustStoreInMemory : public TrustStore {
   void AddCertificateWithUnspecifiedTrust(
       std::shared_ptr<const ParsedCertificate> cert);
 
-  // Adds a trusted MTC anchor to the store, as its certificate with its trust.
-  // Returns false if the store already contains an MTC anchor with the same
-  // subject.
-  //
-  // TODO(crbug.com/575507260): Remove this once callers add MTC CA
-  // certificates with AddCertificate().
-  [[nodiscard]] bool AddMTCTrustAnchor(
-      std::shared_ptr<const MTCAnchor> mtc_anchor);
-
   // TrustStore implementation:
   void SyncGetIssuersOf(const ParsedCertificate *cert,
                         ParsedCertificateList *issuers) override;
   CertificateTrust GetTrust(const ParsedCertificate *cert) override;
-  std::shared_ptr<const MTCAnchor> GetTrustedMTCIssuerOf(
-      const ParsedCertificate *cert) override;
 
   // Returns true if the trust store contains the given ParsedCertificate
   // (matches by DER).
   bool Contains(const ParsedCertificate *cert) const;
-
-  // Returns true if the trust store contains a trusted MTC CA certificate with
-  // the same subject as `anchor`.
-  bool ContainsMTCAnchor(const MTCAnchor *anchor) const;
 
  private:
   struct Entry {
@@ -113,10 +98,6 @@ class OPENSSL_EXPORT TrustStoreInMemory : public TrustStore {
   // Returns the `Entry` matching `cert`, or `nullptr` if not in the trust
   // store.
   const Entry *GetEntry(const ParsedCertificate *cert) const;
-
-  // Returns the trusted MTC CA `Entry` with normalized subject `subject`, or
-  // `nullptr` if there is none.
-  const Entry* GetMTCAnchorEntry(der::Input subject) const;
 };
 
 BSSL_NAMESPACE_END

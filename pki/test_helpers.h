@@ -163,6 +163,19 @@ std::shared_ptr<const ParsedCertificate> ReadCryptoX509MTCTestCert(
 // but do not verify cosignatures with it.
 UniquePtr<CRYPTO_BUFFER> ReadCryptoX509MtcTestCaKey();
 
+// Returns an MTC CA certificate with CA ID `ca_id` (a DER-encoded RELATIVE-OID,
+// without the ASN.1 header), CA cosigner algorithm `ca_signature_algorithm`, CA
+// cosigner key `ca_key` (a DER-encoded SubjectPublicKeyInfo), and the widest
+// valid serial number range. Returns nullptr on error.
+std::shared_ptr<const ParsedCertificate> MakeMtcCaCertificate(
+    Span<const uint8_t> ca_id, SignatureAlgorithm ca_signature_algorithm,
+    const CRYPTO_BUFFER* ca_key);
+
+// Returns the CertificateTrust for an MTC CA trust anchor with trusted subtrees
+// `log_trusted_subtrees`, which must be valid.
+CertificateTrust MakeMtcCaTrust(
+    std::vector<LogTrustedSubtrees> log_trusted_subtrees);
+
 // Asserts that `actual_errors` matches `expected_errors_str`.
 //
 // This is a helper function to simplify rebasing the error expectations when

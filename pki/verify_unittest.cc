@@ -309,9 +309,10 @@ TEST_F(VerifyMTCTest, SignaturelessMTC) {
   std::vector<LogTrustedSubtrees> subtrees = {
       {kLogNumber, {generic_cert_subtree_}},
   };
-  auto mtc_anchor = MTCAnchor::CreatePlants07(
-      MakeSpan(kCaId), SignatureAlgorithm::kMldsa44, UpRef(ca_spki_), subtrees);
-  ASSERT_TRUE(trust_store->trust_store->AddMTCTrustAnchor(mtc_anchor));
+  std::shared_ptr<const ParsedCertificate> ca_cert = MakeMtcCaCertificate(
+      MakeSpan(kCaId), SignatureAlgorithm::kMldsa44, ca_spki_.get());
+  ASSERT_TRUE(ca_cert);
+  trust_store->trust_store->AddCertificate(ca_cert, MakeMtcCaTrust(subtrees));
 
   CertificateVerifyOptions opts;
   VerifyError error;
@@ -340,9 +341,10 @@ TEST_F(VerifyMTCTest, ExplicitlyDistrustedLeaf) {
   std::vector<LogTrustedSubtrees> subtrees = {
       {kLogNumber, {generic_cert_subtree_}},
   };
-  auto mtc_anchor = MTCAnchor::CreatePlants07(
-      MakeSpan(kCaId), SignatureAlgorithm::kMldsa44, UpRef(ca_spki_), subtrees);
-  ASSERT_TRUE(trust_store->trust_store->AddMTCTrustAnchor(mtc_anchor));
+  std::shared_ptr<const ParsedCertificate> ca_cert = MakeMtcCaCertificate(
+      MakeSpan(kCaId), SignatureAlgorithm::kMldsa44, ca_spki_.get());
+  ASSERT_TRUE(ca_cert);
+  trust_store->trust_store->AddCertificate(ca_cert, MakeMtcCaTrust(subtrees));
 
   CertificateVerifyOptions opts;
   VerifyError error;
@@ -356,9 +358,10 @@ TEST_F(VerifyMTCTest, WrongProof) {
   std::vector<LogTrustedSubtrees> subtrees = {
       {kLogNumber, {generic_cert_subtree_}},
   };
-  auto mtc_anchor = MTCAnchor::CreatePlants07(
-      MakeSpan(kCaId), SignatureAlgorithm::kMldsa44, UpRef(ca_spki_), subtrees);
-  ASSERT_TRUE(trust_store->trust_store->AddMTCTrustAnchor(mtc_anchor));
+  std::shared_ptr<const ParsedCertificate> ca_cert = MakeMtcCaCertificate(
+      MakeSpan(kCaId), SignatureAlgorithm::kMldsa44, ca_spki_.get());
+  ASSERT_TRUE(ca_cert);
+  trust_store->trust_store->AddCertificate(ca_cert, MakeMtcCaTrust(subtrees));
 
   CertificateVerifyOptions opts;
   VerifyError error;
@@ -373,9 +376,10 @@ TEST_F(VerifyMTCTest, UnusedBit) {
   std::vector<LogTrustedSubtrees> subtrees = {
       {kLogNumber, {generic_cert_subtree_}},
   };
-  auto mtc_anchor = MTCAnchor::CreatePlants07(
-      MakeSpan(kCaId), SignatureAlgorithm::kMldsa44, UpRef(ca_spki_), subtrees);
-  ASSERT_TRUE(trust_store->trust_store->AddMTCTrustAnchor(mtc_anchor));
+  std::shared_ptr<const ParsedCertificate> ca_cert = MakeMtcCaCertificate(
+      MakeSpan(kCaId), SignatureAlgorithm::kMldsa44, ca_spki_.get());
+  ASSERT_TRUE(ca_cert);
+  trust_store->trust_store->AddCertificate(ca_cert, MakeMtcCaTrust(subtrees));
 
   CertificateVerifyOptions opts;
   VerifyError error;
@@ -393,10 +397,10 @@ TEST_F(VerifyMTCTest, WrongCaId) {
   std::vector<LogTrustedSubtrees> subtrees = {
       {kLogNumber, {generic_cert_subtree_}},
   };
-  auto mtc_anchor = MTCAnchor::CreatePlants07(MakeSpan(kCaBitflipId),
-                                              SignatureAlgorithm::kMldsa44,
-                                              UpRef(ca_spki_), subtrees);
-  ASSERT_TRUE(trust_store->trust_store->AddMTCTrustAnchor(mtc_anchor));
+  std::shared_ptr<const ParsedCertificate> ca_cert = MakeMtcCaCertificate(
+      MakeSpan(kCaBitflipId), SignatureAlgorithm::kMldsa44, ca_spki_.get());
+  ASSERT_TRUE(ca_cert);
+  trust_store->trust_store->AddCertificate(ca_cert, MakeMtcCaTrust(subtrees));
 
   CertificateVerifyOptions opts;
   VerifyError error;
@@ -412,9 +416,10 @@ TEST_F(VerifyMTCTest, ExpiredMTC) {
   std::vector<LogTrustedSubtrees> subtrees = {
       {kLogNumber, {generic_cert_subtree_}},
   };
-  auto mtc_anchor = MTCAnchor::CreatePlants07(
-      MakeSpan(kCaId), SignatureAlgorithm::kMldsa44, UpRef(ca_spki_), subtrees);
-  ASSERT_TRUE(trust_store->trust_store->AddMTCTrustAnchor(mtc_anchor));
+  std::shared_ptr<const ParsedCertificate> ca_cert = MakeMtcCaCertificate(
+      MakeSpan(kCaId), SignatureAlgorithm::kMldsa44, ca_spki_.get());
+  ASSERT_TRUE(ca_cert);
+  trust_store->trust_store->AddCertificate(ca_cert, MakeMtcCaTrust(subtrees));
 
   CertificateVerifyOptions opts;
   opts.trust_store = trust_store.get();
@@ -433,8 +438,8 @@ TEST_F(VerifyMTCTest, ExpiredMTC) {
 }
 
 TEST_F(VerifyMTCTest, TrustStoreConfiguration) {
-  // Test that an MTC isn't trusted if there's no MTCAnchor set on the trust
-  // store.
+  // Test that an MTC isn't trusted if there's no MTC CA trust anchor in the
+  // trust store.
   std::unique_ptr<VerifyTrustStore> trust_store = EmptyTrustStore();
 
   CertificateVerifyOptions opts;
@@ -444,8 +449,8 @@ TEST_F(VerifyMTCTest, TrustStoreConfiguration) {
   EXPECT_EQ(error.Code(), VerifyError::StatusCode::PATH_NOT_FOUND);
 }
 
-TEST_F(VerifyMTCTest, BadMTCAnchorHash) {
-  // Test that an MTC isn't trusted if the MTCAnchor's TrustedSubtree has the
+TEST_F(VerifyMTCTest, BadTrustedSubtreeHash) {
+  // Test that an MTC isn't trusted if the MTC CA's trusted subtree has the
   // wrong hash. Configure the trust store to trust the MTC anchor with the
   // landmark subtree for `generic_cert_`.
   std::unique_ptr<VerifyTrustStore> trust_store = EmptyTrustStore();
@@ -453,9 +458,10 @@ TEST_F(VerifyMTCTest, BadMTCAnchorHash) {
       {kLogNumber, {generic_cert_subtree_}},
   };
   subtrees[0].trusted_subtrees[0].hash[0] ^= 1;
-  auto mtc_anchor = MTCAnchor::CreatePlants07(
-      MakeSpan(kCaId), SignatureAlgorithm::kMldsa44, UpRef(ca_spki_), subtrees);
-  ASSERT_TRUE(trust_store->trust_store->AddMTCTrustAnchor(mtc_anchor));
+  std::shared_ptr<const ParsedCertificate> ca_cert = MakeMtcCaCertificate(
+      MakeSpan(kCaId), SignatureAlgorithm::kMldsa44, ca_spki_.get());
+  ASSERT_TRUE(ca_cert);
+  trust_store->trust_store->AddCertificate(ca_cert, MakeMtcCaTrust(subtrees));
 
   CertificateVerifyOptions opts;
   VerifyError error;
@@ -468,7 +474,7 @@ TEST_F(VerifyMTCTest, BadMTCAnchorHash) {
 TEST_F(VerifyMTCTest, SubtreeRangesMatch) {
   // generic_cert_ and leaf_b_ have proofs to subtree ranges with the same start
   // but different ends. Check that CertificateVerify only succeeds if the trust
-  // store has the right MTCAnchor.
+  // store has the right trusted subtree.
   std::vector<LogTrustedSubtrees> trusted_subtrees_a = {
       {kLogNumber, {generic_cert_subtree_}},
   };
@@ -476,15 +482,16 @@ TEST_F(VerifyMTCTest, SubtreeRangesMatch) {
       {kLogNumber, {leaf_b_subtree_}},
   };
 
-  auto mtc_anchor_a =
-      MTCAnchor::CreatePlants07(MakeSpan(kCaId), SignatureAlgorithm::kMldsa44,
-                                UpRef(ca_spki_), trusted_subtrees_a);
-  auto mtc_anchor_b =
-      MTCAnchor::CreatePlants07(MakeSpan(kCaId), SignatureAlgorithm::kMldsa44,
-                                UpRef(ca_spki_), trusted_subtrees_b);
+  std::shared_ptr<const ParsedCertificate> ca_cert_a = MakeMtcCaCertificate(
+      MakeSpan(kCaId), SignatureAlgorithm::kMldsa44, ca_spki_.get());
+  ASSERT_TRUE(ca_cert_a);
+  std::shared_ptr<const ParsedCertificate> ca_cert_b = MakeMtcCaCertificate(
+      MakeSpan(kCaId), SignatureAlgorithm::kMldsa44, ca_spki_.get());
+  ASSERT_TRUE(ca_cert_b);
 
   std::unique_ptr<VerifyTrustStore> trust_store_a = EmptyTrustStore();
-  ASSERT_TRUE(trust_store_a->trust_store->AddMTCTrustAnchor(mtc_anchor_a));
+  trust_store_a->trust_store->AddCertificate(
+      ca_cert_a, MakeMtcCaTrust(trusted_subtrees_a));
   {
     CertificateVerifyOptions opts;
     VerifyError error;
@@ -502,7 +509,8 @@ TEST_F(VerifyMTCTest, SubtreeRangesMatch) {
   }
 
   std::unique_ptr<VerifyTrustStore> trust_store_b = EmptyTrustStore();
-  ASSERT_TRUE(trust_store_b->trust_store->AddMTCTrustAnchor(mtc_anchor_b));
+  trust_store_b->trust_store->AddCertificate(
+      ca_cert_b, MakeMtcCaTrust(trusted_subtrees_b));
   {
     CertificateVerifyOptions opts;
     VerifyError error;
@@ -525,10 +533,11 @@ TEST_F(VerifyMTCTest, MultipleSubtrees) {
       {kLogNumber,
        {generic_cert_subtree_, leaf_b_subtree_, leaf_c_subtree_}},
   };
-  auto mtc_anchor = MTCAnchor::CreatePlants07(
-      MakeSpan(kCaId), SignatureAlgorithm::kMldsa44, UpRef(ca_spki_), subtrees);
+  std::shared_ptr<const ParsedCertificate> ca_cert = MakeMtcCaCertificate(
+      MakeSpan(kCaId), SignatureAlgorithm::kMldsa44, ca_spki_.get());
+  ASSERT_TRUE(ca_cert);
   std::unique_ptr<VerifyTrustStore> trust_store = EmptyTrustStore();
-  ASSERT_TRUE(trust_store->trust_store->AddMTCTrustAnchor(mtc_anchor));
+  trust_store->trust_store->AddCertificate(ca_cert, MakeMtcCaTrust(subtrees));
 
   // Check that generic_cert_, leaf_b_, and leaf_c_ are all trusted.
   std::vector<std::string> leafs = {generic_cert_, leaf_b_, leaf_c_};

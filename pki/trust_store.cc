@@ -24,16 +24,12 @@
 #include <utility>
 
 #include <openssl/base.h>
-#include <openssl/bytestring.h>
 #include <openssl/mem.h>
-#include <openssl/pool.h>
 #include <openssl/span.h>
 
-#include "encode_certificate.h"
 #include "merkle_tree.h"
 #include "parse_certificate.h"
 #include "parsed_certificate.h"
-#include "signature_algorithm.h"
 #include "string_util.h"
 
 BSSL_NAMESPACE_BEGIN
@@ -284,95 +280,6 @@ std::optional<CertificateTrust> CertificateTrust::FromDebugString(
   }
 
   return trust;
-}
-
-// static
-std::optional<MTCAnchor> MTCAnchor::Create(
-    std::shared_ptr<const ParsedCertificate> cert, CertificateTrust trust) {
-  if (!cert->mtc_ca_info()) {
-    return std::nullopt;
-  }
-  return std::optional<MTCAnchor>(std::in_place, Token(), std::move(cert),
-                                  std::move(trust));
-}
-
-// static
-std::shared_ptr<const MTCAnchor> MTCAnchor::CreatePlants07(
-    Span<const uint8_t> ca_id, SignatureAlgorithm ca_signature_algorithm,
-    UniquePtr<CRYPTO_BUFFER> ca_key,
-    std::vector<LogTrustedSubtrees> log_trusted_subtrees) {
-  CBS ca_id_cbs(ca_id);
-  if (!CBS_is_valid_asn1_relative_oid(&ca_id_cbs)) {
-    return nullptr;
-  }
-  CertificateTrust trust = CertificateTrust::ForTrustAnchor();
-  trust.trusted_subtrees =
-      TrustedSubtreeSet::Create(std::move(log_trusted_subtrees));
-  if (!trust.trusted_subtrees) {
-    return nullptr;
-  }
-  // The fields do not include a serial number range, so allow all valid serial
-  // numbers (mtcMinSerial..mtcMaxSerial).
-  UniquePtr<CRYPTO_BUFFER> cert_der = EncodeMtcCaCertificate(
-      ca_id, ca_signature_algorithm,
-      Span(CRYPTO_BUFFER_data(ca_key.get()), CRYPTO_BUFFER_len(ca_key.get())),
-      /*min_serial=*/uint64_t{1} << 48, /*max_serial=*/UINT64_MAX,
-      /*pool=*/nullptr);
-  if (!cert_der) {
-    return nullptr;
-  }
-  std::shared_ptr<const ParsedCertificate> cert = ParsedCertificate::Create(
-      std::move(cert_der), ParseCertificateOptions{}, nullptr);
-  return std::make_shared<const MTCAnchor>(Token(), std::move(cert),
-                                           std::move(trust));
-}
-
-MTCAnchor::MTCAnchor(Token, std::shared_ptr<const ParsedCertificate> cert,
-                     CertificateTrust trust)
-    : cert_(std::move(cert)), trust_(std::move(trust)) {
-  BSSL_CHECK(cert_ && cert_->mtc_ca_info());
-}
-
-Span<const uint8_t> MTCAnchor::ca_id() const {
-  return cert_->mtc_ca_info()->ca_id;
-}
-
-std::optional<SignatureAlgorithm> MTCAnchor::ca_signature_algorithm() const {
-  return ParseSignatureAlgorithm(cert_->mtc_ca_info()->ca_cosign_algorithm_tlv);
-}
-
-Span<const uint8_t> MTCAnchor::ca_key() const {
-  return cert_->tbs().spki_tlv;
-}
-
-Span<const uint8_t> MTCAnchor::NormalizedSubject() const {
-  return cert_->normalized_subject();
-}
-
-std::optional<TreeHashConstSpan> MTCAnchor::SubtreeHash(
-    uint16_t log_number, Subtree target_range) const {
-  if (trust_.trusted_subtrees == nullptr) {
-    return std::nullopt;
-  }
-  return trust_.trusted_subtrees->LookupSubtreeHash(log_number, target_range);
-}
-
-std::string MTCAnchor::TrustedSubtreesDebugString() const {
-  if (trust_.trusted_subtrees == nullptr) {
-    return "Invalid";
-  }
-  return trust_.trusted_subtrees->DebugString();
-}
-
-const CertificateTrust &TrustAnchor::CertTrust() const { return trust_; }
-
-std::shared_ptr<const MTCAnchor> TrustAnchor::MTCAnchor() const {
-  return mtc_anchor_;
-}
-
-std::shared_ptr<const MTCAnchor> TrustStore::GetTrustedMTCIssuerOf(
-    const ParsedCertificate *cert) {
-  return nullptr;
 }
 
 void TrustStore::AsyncGetIssuersOf(const ParsedCertificate *cert,

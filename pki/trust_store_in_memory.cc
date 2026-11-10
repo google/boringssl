@@ -16,7 +16,6 @@
 
 #include <openssl/span.h>
 
-#include <optional>
 #include <string_view>
 #include <utility>
 
@@ -59,14 +58,6 @@ void TrustStoreInMemory::AddCertificateWithUnspecifiedTrust(
     std::shared_ptr<const ParsedCertificate> cert) {
   AddCertificate(std::move(cert), CertificateTrust::ForUnspecified());
 }
-bool TrustStoreInMemory::AddMTCTrustAnchor(
-    std::shared_ptr<const MTCAnchor> mtc_anchor) {
-  if (GetMTCAnchorEntry(mtc_anchor->NormalizedSubject())) {
-    return false;
-  }
-  AddCertificate(mtc_anchor->AsCert(), mtc_anchor->CertTrust());
-  return true;
-}
 
 void TrustStoreInMemory::SyncGetIssuersOf(const ParsedCertificate *cert,
                                           ParsedCertificateList *issuers) {
@@ -88,26 +79,8 @@ CertificateTrust TrustStoreInMemory::GetTrust(const ParsedCertificate *cert) {
   return entry ? entry->trust : CertificateTrust::ForUnspecified();
 }
 
-std::shared_ptr<const MTCAnchor> TrustStoreInMemory::GetTrustedMTCIssuerOf(
-    const ParsedCertificate *cert) {
-  const Entry* entry = GetMTCAnchorEntry(cert->normalized_issuer());
-  if (!entry) {
-    return nullptr;
-  }
-  std::optional<MTCAnchor> anchor =
-      MTCAnchor::Create(entry->cert, entry->trust);
-  if (!anchor) {
-    return nullptr;
-  }
-  return std::make_shared<const MTCAnchor>(std::move(*anchor));
-}
-
 bool TrustStoreInMemory::Contains(const ParsedCertificate *cert) const {
   return GetEntry(cert) != nullptr;
-}
-
-bool TrustStoreInMemory::ContainsMTCAnchor(const MTCAnchor *anchor) const {
-  return GetMTCAnchorEntry(anchor->NormalizedSubject()) != nullptr;
 }
 
 void TrustStoreInMemory::AddCertificate(
@@ -128,17 +101,6 @@ const TrustStoreInMemory::Entry *TrustStoreInMemory::GetEntry(
     if (cert == it->second.cert.get() ||
         cert->der_cert() == it->second.cert->der_cert()) {
       // NOTE: ambiguity when there are duplicate entries.
-      return &it->second;
-    }
-  }
-  return nullptr;
-}
-
-const TrustStoreInMemory::Entry* TrustStoreInMemory::GetMTCAnchorEntry(
-    der::Input subject) const {
-  auto range = entries_.equal_range(BytesAsStringView(subject));
-  for (auto it = range.first; it != range.second; ++it) {
-    if (it->second.cert->mtc_ca_info() && it->second.trust.IsTrustAnchor()) {
       return &it->second;
     }
   }

@@ -18,7 +18,6 @@
 #include <array>
 #include <memory>
 #include <optional>
-#include <utility>
 
 #include <openssl/base.h>
 #include <openssl/pool.h>
@@ -200,150 +199,6 @@ struct OPENSSL_EXPORT CertificateTrust {
   std::shared_ptr<const TrustedSubtreeSet> trusted_subtrees;
 };
 
-// MTCAnchor is an MTC CA (draft-ietf-plants-merkle-tree-certs) trust anchor:
-// an MTC CA certificate (a ParsedCertificate with an MTC CA extension) and the
-// CertificateTrust for it. It shares ownership of the certificate and the
-// CertificateTrust's trusted subtrees. The MTC CA fields are read from the
-// certificate's MTC CA extension.
-//
-// This class is deprecated. An MTC CA trust anchor is represented by its MTC CA
-// certificate and CertificateTrust, like any other trust anchor.
-//
-// TODO(crbug.com/575507260): Remove this once callers no longer use it.
-class OPENSSL_EXPORT MTCAnchor {
- public:
-  enum MtcSpecVersion {
-    // draft-ietf-plants-merkle-tree-certs-07
-    kPlants07
-  };
-
-  class Token {
-   private:
-    explicit Token() = default;
-    friend MTCAnchor;
-  };
-
-  // Returns an MTCAnchor for the MTC CA certificate `cert`, trusted with
-  // `trust`, or nullopt if `cert` does not have an MTC CA extension. `cert`
-  // must be non-null.
-  //
-  // TODO(crbug.com/575507260): Remove this compatibility shim once callers no
-  // longer use it.
-  static std::optional<MTCAnchor> Create(
-      std::shared_ptr<const ParsedCertificate> cert, CertificateTrust trust);
-
-  // Legacy code path for MTC CAs configured by individual fields rather than by
-  // a certificate. This builds an MTC CA certificate from the fields (see
-  // `EncodeMtcCaCertificate`), with the widest valid serial number range, and
-  // returns an MTCAnchor for it, trusted as a trust anchor with
-  // `log_trusted_subtrees`.
-  //
-  // `ca_id` is a valid DER-encoded relative OID specifying the CA's ID.
-  // `ca_signature_algorithm` and `ca_key` configure the CA cosigner key.
-  // `ca_key` must be a DER-encoded SubjectPublicKeyInfo.
-  // The `log_trusted_subtrees` must be sorted by log number, and each
-  // `trusted_subtrees` within must be sorted by their subtree ranges.
-  // Returns nullptr on error.
-  //
-  // TODO(crbug.com/575507260): Remove this once callers configure MTC CAs by
-  // certificate.
-  static std::shared_ptr<const MTCAnchor> CreatePlants07(
-      Span<const uint8_t> ca_id, SignatureAlgorithm ca_signature_algorithm,
-      UniquePtr<CRYPTO_BUFFER> ca_key,
-      std::vector<LogTrustedSubtrees> log_trusted_subtrees);
-
-  // This constructor is conceptually private, but needs to be public for
-  // make_shared to work. Uses the "passkey idiom" to prevent callers outside
-  // of the class from calling it.
-  // Outside callers should use the Create* static method(s).
-  MTCAnchor(Token, std::shared_ptr<const ParsedCertificate> cert,
-            CertificateTrust trust);
-
-  // Accessors that return `Span` point into the certificate, so they are only
-  // valid while any copy of the certificate is alive. Note that this
-  // `MTCAnchor` may be the only owner of the certificate.
-
-  // Returns the spec version of the MTC CA. Only the draft-07 MTC CA extension
-  // is supported.
-  MtcSpecVersion spec_version() const { return kPlants07; }
-
-  // Returns the DER-encoded contents (without ASN.1 header bytes) of the CA's
-  // ID as a RELATIVE-OID.
-  Span<const uint8_t> ca_id() const;
-
-  // Returns the CA cosigner's signature algorithm, or nullopt if it is not
-  // supported.
-  std::optional<SignatureAlgorithm> ca_signature_algorithm() const;
-
-  // Returns the CA cosigner's DER-encoded SubjectPublicKeyInfo.
-  Span<const uint8_t> ca_key() const;
-
-  Span<const uint8_t> NormalizedSubject() const;
-
-  const CertificateTrust &CertTrust() const { return trust_; }
-
-  // Returns the MTC CA certificate. This is never null.
-  const std::shared_ptr<const ParsedCertificate> &AsCert() const {
-    return cert_;
-  }
-
-  // Looks up a `target_range`'s subtree hash within the trusted subtrees for
-  // `log_number`. Returns std::nullopt if not found, including if `CertTrust()`
-  // does not have trusted subtrees.
-  std::optional<TreeHashConstSpan> SubtreeHash(uint16_t log_number,
-                                               Subtree target_range) const;
-  std::string TrustedSubtreesDebugString() const;
-
- private:
-  // Non-null, and has an MTC CA extension.
-  std::shared_ptr<const ParsedCertificate> cert_;
-  CertificateTrust trust_;
-};
-
-// A TrustAnchor contains information about how a trust anchor is trusted and
-// what is trusted.
-//
-// TODO(crbug.com/575507260): This class was formerly the first step of a large
-// refactor to use TrustAnchor in place of a (ParsedCertificate,
-// CertificateTrust) tuple as some trust information, e.g. MTC anchors, was not
-// representable by such a tuple.
-// Original internal TrustAnchor design doc:
-// https://docs.google.com/document/d/1wqHAmZqtF8oJzNObFBm41lzDt2JWRhjM32A3z6ampJE/edit
-//
-// The current plan is to align with the X.509 certificate representation of MTC
-// CAs in draft-ietf-plants-merkle-tree-certs-05 and up, and make the
-// (ParsedCertificate, CertificateTrust) representation work for all trust
-// anchors. After migrating to the X.509 representation, TrustAnchor will be
-// removed.
-class OPENSSL_EXPORT TrustAnchor {
- public:
-  // Creates a default TrustAnchor with an unspecified CertificateTrust.
-  TrustAnchor() = default;
-
-  // Creates a TrustAnchor with no associated MTCAnchor.
-  explicit TrustAnchor(CertificateTrust trust)
-      : TrustAnchor(std::move(trust), nullptr) {}
-
-  // Creates a TrustAnchor with an associated MTCAnchor.
-  TrustAnchor(CertificateTrust trust,
-              std::shared_ptr<const MTCAnchor> mtc_anchor)
-      : trust_(std::move(trust)), mtc_anchor_(std::move(mtc_anchor)) {}
-
-  // TODO(nharper): Temporarily add ParsedCertificate member and accessor.
-
-  // TODO(nharper): Add accessors to get information about the trust anchor that
-  // is currently found in the ParsedCertificate:
-  // - `der::Input NormalizedSubject() const;`
-  // - `UniquePtr<EVP_PKEY> PublicKey() const;`
-
-  const CertificateTrust &CertTrust() const;
-  std::shared_ptr<const bssl::MTCAnchor> MTCAnchor() const;
-
- private:
-  CertificateTrust trust_;
-  std::shared_ptr<const bssl::MTCAnchor> mtc_anchor_ = nullptr;
-};
-
 // Interface for finding intermediates / trust anchors, and testing the
 // trustedness of certificates.
 class OPENSSL_EXPORT TrustStore : public CertIssuerSource {
@@ -353,18 +208,8 @@ class OPENSSL_EXPORT TrustStore : public CertIssuerSource {
   TrustStore(const TrustStore &) = delete;
   TrustStore &operator=(const TrustStore &) = delete;
 
-  // Returns the trusted of `cert`, which must be non-null.
+  // Returns the trust of `cert`, which must be non-null.
   virtual CertificateTrust GetTrust(const ParsedCertificate *cert) = 0;
-
-  // Returns the MTC anchor that issued `cert`, if one exists.
-  //
-  // This is no longer used by the path builder, which finds MTC CA
-  // certificates through `SyncGetIssuersOf` and `GetTrust` like any other
-  // issuer.
-  //
-  // TODO(crbug.com/575507260): Remove this once callers no longer override it.
-  virtual std::shared_ptr<const MTCAnchor> GetTrustedMTCIssuerOf(
-      const ParsedCertificate *cert);
 
   // Disable async issuers for TrustStore, as it isn't needed.
   void AsyncGetIssuersOf(const ParsedCertificate *cert,
