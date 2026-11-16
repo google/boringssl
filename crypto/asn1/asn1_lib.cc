@@ -388,7 +388,7 @@ size_t ASN1_STRING_get_length(const ASN1_STRING *str) { return str->length; }
 
 int ASN1_STRING_type(const ASN1_STRING *str) { return str->type; }
 
-unsigned char *ASN1_STRING_data(ASN1_STRING *str) { return str->data; }
+const uint8_t *ASN1_STRING_data(const ASN1_STRING *str) { return str->data; }
 
 const unsigned char *ASN1_STRING_get0_data(const ASN1_STRING *str) {
   return str->data;

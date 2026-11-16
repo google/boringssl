@@ -1811,7 +1811,7 @@ OPENSSL_EXPORT void ASN1_STRING_TABLE_cleanup(void);
 // type. See the documentation for `ASN1_STRING` for details.
 //
 // Prefer `ASN1_STRING_get0_data`. See crbug.com/574019297.
-OPENSSL_EXPORT unsigned char *ASN1_STRING_data(ASN1_STRING *str);
+OPENSSL_EXPORT const uint8_t *ASN1_STRING_data(const ASN1_STRING *str);
 
 // ASN1_STRING_length returns the length of `str`, in bytes. Prefer
 // `ASN1_STRING_get_length`.
