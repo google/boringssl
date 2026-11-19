@@ -44,12 +44,14 @@ constexpr uint8_t kSid[] = {0x7e, 0x4b, 0x47, 0x91, 0xd6, 0xa8, 0xef, 0x01,
 
 struct CPACERun {
   bool Run() {
+    auto alice_pw = SecretCopy(alice_password);
+    auto bob_pw = SecretCopy(bob_password);
     UniquePtr<CPACE_CTX> alice(CPACE_CTX_new(
-        cpace_role_initiator, alice_password.data(), alice_password.size(),
+        cpace_role_initiator, alice_pw.data(), alice_pw.size(),
         alice_channel_id.data(), alice_channel_id.size(), alice_aad.data(),
         alice_aad.size(), alice_sid.data(), alice_sid.size()));
     UniquePtr<CPACE_CTX> bob(CPACE_CTX_new(
-        cpace_role_responder, bob_password.data(), bob_password.size(),
+        cpace_role_responder, bob_pw.data(), bob_pw.size(),
         bob_channel_id.data(), bob_channel_id.size(), bob_aad.data(),
         bob_aad.size(), bob_sid.data(), bob_sid.size()));
 
@@ -87,6 +89,8 @@ struct CPACERun {
       return false;
     }
 
+    CONSTTIME_DECLASSIFY(alice_key, sizeof(alice_key));
+    CONSTTIME_DECLASSIFY(bob_key, sizeof(bob_key));
     key_matches_ = (CRYPTO_memcmp(alice_key, bob_key, sizeof(alice_key)) == 0);
     sid_matches_ = !pass_sid_out || (CRYPTO_memcmp(alice_sid_out, bob_sid_out,
                                                    sizeof(alice_sid_out)) == 0);
@@ -278,12 +282,14 @@ void RunExchange(Span<const uint8_t> ya_priv, Span<const uint8_t> yb_priv,
 
   if (!ya_priv.empty()) {
     OPENSSL_memcpy(alice_impl->our_private_key, ya_priv.data(), 32);
+    CONSTTIME_SECRET(alice_impl->our_private_key, 32);
   }
   OPENSSL_memcpy(alice_impl->our_public_key, ya_msg.data(), 32);
   alice_impl->state = CpaceCtx::cpace_state_msg_generated;
 
   if (!yb_priv.empty()) {
     OPENSSL_memcpy(bob_impl->our_private_key, yb_priv.data(), 32);
+    CONSTTIME_SECRET(bob_impl->our_private_key, 32);
   }
   OPENSSL_memcpy(bob_impl->our_public_key, yb_msg.data(), 32);
   bob_impl->state = CpaceCtx::cpace_state_msg_generated;
@@ -295,6 +301,8 @@ void RunExchange(Span<const uint8_t> ya_priv, Span<const uint8_t> yb_priv,
                                 alice_isk, alice_sid_out));
   ASSERT_TRUE(CPACE_process_msg(bob.get(), ya_msg.data(), kAda, sizeof(kAda),
                                 bob_isk, bob_sid_out));
+  CONSTTIME_DECLASSIFY(alice_isk, sizeof(alice_isk));
+  CONSTTIME_DECLASSIFY(bob_isk, sizeof(bob_isk));
 
   if (!expected_isk.empty()) {
     EXPECT_EQ(Bytes(alice_isk), Bytes(expected_isk));

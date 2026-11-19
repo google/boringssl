@@ -369,6 +369,7 @@ int SPAKE2_generate_msg(SPAKE2_CTX *ctx, uint8_t *out, size_t *out_len,
 
   uint8_t private_tmp[64];
   RAND_bytes(private_tmp, sizeof(private_tmp));
+  CONSTTIME_SECRET(private_tmp, sizeof(private_tmp));
   x25519_sc_reduce(private_tmp);
   // Multiply by the cofactor (eight) so that we'll clear it when operating on
   // the peer's point later in the protocol.
@@ -427,7 +428,7 @@ int SPAKE2_generate_msg(SPAKE2_CTX *ctx, uint8_t *out, size_t *out_len,
                 constant_time_eq_w(password_scalar.words[0] & 4, 4));
     scalar_add(&password_scalar, &tmp);
 
-    assert((password_scalar.words[0] & 7) == 0);
+    declassify_assert((password_scalar.words[0] & 7) == 0);
   }
 
   OPENSSL_memcpy(ctx->password_scalar, password_scalar.words,
@@ -449,6 +450,7 @@ int SPAKE2_generate_msg(SPAKE2_CTX *ctx, uint8_t *out, size_t *out_len,
   ge_p2 Pstar_proj;
   x25519_ge_p1p1_to_p2(&Pstar_proj, &Pstar);
   x25519_ge_tobytes(ctx->my_msg, &Pstar_proj);
+  CONSTTIME_DECLASSIFY(ctx->my_msg, sizeof(ctx->my_msg));
 
   OPENSSL_memcpy(out, ctx->my_msg, sizeof(ctx->my_msg));
   *out_len = sizeof(ctx->my_msg);

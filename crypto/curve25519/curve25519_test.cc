@@ -149,9 +149,10 @@ TEST(Curve25519Test, MapToCurveElligator2RFC9380) {
     std::reverse(expected_qy.begin(), expected_qy.end());
 
     uint8_t qx[32], qy[32];
+    CONSTTIME_SECRET(u_bytes.data(), u_bytes.size());
     map_to_curve_curve25519_elligator2(qx, qy, u_bytes.data());
-    EXPECT_EQ(Bytes(qx), Bytes(expected_qx));
-    EXPECT_EQ(Bytes(qy), Bytes(expected_qy));
+    EXPECT_EQ(Bytes(Declassified(qx)), Bytes(expected_qx));
+    EXPECT_EQ(Bytes(Declassified(qy)), Bytes(expected_qy));
   }
 }
 
@@ -166,9 +167,10 @@ TEST(Curve25519Test, CPaceX25519GeneratorTest) {
       0x29, 0xfa, 0x29, 0xbe, 0xbd, 0x51, 0x09, 0x25, 0x12, 0xa7, 0x82,
       0x9f, 0xdd, 0xe7, 0xd3, 0x14, 0xb6, 0x2f, 0x05, 0xa7, 0x3f};
 
+  auto u_secret = SecretCopy(u_bytes);
   uint8_t g[32], v[32];
-  map_to_curve_curve25519_elligator2(g, v, u_bytes);
-  EXPECT_EQ(Bytes(g), Bytes(expected_g));
+  map_to_curve_curve25519_elligator2(g, v, u_secret.data());
+  EXPECT_EQ(Bytes(Declassified(g)), Bytes(expected_g));
 }
 
 #endif

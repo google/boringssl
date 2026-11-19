@@ -61,6 +61,9 @@ struct SPAKE2Run {
     uint8_t bob_msg[SPAKE2_MAX_MSG_SIZE];
     size_t alice_msg_len, bob_msg_len;
 
+    CONSTTIME_SECRET(alice_password.data(), alice_password.size());
+    CONSTTIME_SECRET(bob_password.data(), bob_password.size());
+
     if (!SPAKE2_generate_msg(
             alice.get(), alice_msg, &alice_msg_len, sizeof(alice_msg),
             reinterpret_cast<const uint8_t *>(alice_password.data()),
@@ -87,6 +90,8 @@ struct SPAKE2Run {
       return false;
     }
 
+    CONSTTIME_DECLASSIFY(alice_key, alice_key_len);
+    CONSTTIME_DECLASSIFY(bob_key, bob_key_len);
     key_matches_ = (alice_key_len == bob_key_len &&
                     OPENSSL_memcmp(alice_key, bob_key, alice_key_len) == 0);
 

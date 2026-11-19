@@ -263,7 +263,7 @@ void fe_sq_tt(fe *h, const fe *f) {
 //
 // Preconditions: b in {0,1}.
 void fe_cswap(fe *f, fe *g, fe_limb_t b) {
-  b = 0 - b;
+  b = value_barrier_w(0 - b);
   for (unsigned i = 0; i < FE_NUM_LIMBS; i++) {
     fe_limb_t x = f->v[i] ^ g->v[i];
     x &= b;
@@ -296,7 +296,7 @@ void fe_cmov(fe_loose *f, const fe_loose *g, fe_limb_t b) {
   // TODO(davidben): Switch to fiat's calling convention, or ask fiat to emit a
   // different one.
 
-  b = 0 - b;
+  b = value_barrier_w(0 - b);
   for (unsigned i = 0; i < FE_NUM_LIMBS; i++) {
     fe_limb_t x = f->v[i] ^ g->v[i];
     x &= b;
@@ -309,7 +309,7 @@ void fe_cmov(fe_loose *f, const fe_loose *g, fe_limb_t b) {
 //
 // Preconditions: b in {0,1}.
 void fe_cmov(fe *f, const fe *g, fe_limb_t b) {
-  b = 0 - b;
+  b = value_barrier_w(0 - b);
   for (unsigned i = 0; i < FE_NUM_LIMBS; i++) {
     fe_limb_t x = f->v[i] ^ g->v[i];
     x &= b;

@@ -56,6 +56,7 @@ CPACE_CTX *CPACE_CTX_new(enum cpace_role_t role, const uint8_t *password,
 void CPACE_CTX_free(CPACE_CTX *ctx) { Delete(bssl::FromOpaque(ctx)); }
 
 namespace {
+
 constexpr uint64_t leb128_len(uint64_t len) {
   if (len < 128) {
     return 1;
@@ -85,6 +86,7 @@ void push_lv_to_hasher(SHA512_CTX &hasher, bssl::Span<const uint8_t> data) {
   SHA512_Update(&hasher, lv_tag, lv_tag_len);
   SHA512_Update(&hasher, data.data(), data.size());
 }
+
 }  // namespace
 
 
@@ -132,7 +134,9 @@ bool bssl::CpaceCtx::ComputeMessage(uint8_t msg[CPACE_MSG_LEN]) {
   map_to_curve_curve25519_elligator2(g, v, gen_str_hash);
   // sample_scalar() = sample_random_bytes(G.field_size_bytes)
   RAND_bytes(our_private_key, 32);
+  CONSTTIME_SECRET(our_private_key, sizeof(our_private_key));
   auto rc = X25519(our_public_key, our_private_key, g);
+  CONSTTIME_DECLASSIFY(our_public_key, sizeof(our_public_key));
   OPENSSL_memcpy(msg, our_public_key, 32);
   if (!rc) {
     // This will happen with negligible probability.
