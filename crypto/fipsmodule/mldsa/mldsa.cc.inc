@@ -1959,7 +1959,8 @@ inline int mldsa_parse_private_key(private_key<K, L> *priv, CBS *in) {
   vector_encode_signed_ntt<13, (1 << 12)>(t0_computed, &priv->t0_ntt);
   if (!CBS_mem_equal(&public_key_hash, priv->pub.public_key_hash,
                      sizeof(priv->pub.public_key_hash)) ||
-      !CBS_mem_equal(&t0_bytes, t0_computed, sizeof(t0_computed))) {
+      constant_time_declassify_int(CRYPTO_memcmp(
+          CBS_data(&t0_bytes), t0_computed, sizeof(t0_computed))) != 0) {
     return 0;
   }
 
