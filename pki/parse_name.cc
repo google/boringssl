@@ -198,7 +198,8 @@ bool ReadRdn(der::Parser *parser, RelativeDistinguishedName *out) {
 bool ParseName(der::Input name_tlv, RDNSequence *out) {
   der::Parser name_parser(name_tlv);
   der::Input name_value;
-  if (!name_parser.ReadTag(CBS_ASN1_SEQUENCE, &name_value)) {
+  if (!name_parser.ReadTag(CBS_ASN1_SEQUENCE, &name_value) ||
+      name_parser.HasMore()) {
     return false;
   }
   return ParseNameValue(name_value, out);

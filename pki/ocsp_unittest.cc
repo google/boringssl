@@ -395,6 +395,58 @@ TEST_P(CreateOCSPGetURLTest, Basic) {
   EXPECT_EQ(request_data, decoded_string);
 }
 
+TEST(OCSPParseTest, ResponderIDByNameTrailingData) {
+  // SEQUENCE {
+  //   [1] {
+  //     SEQUENCE {
+  //       SET {
+  //         SEQUENCE {
+  //           OBJECT_IDENTIFIER { 2.5.4.3 }
+  //           UTF8String { "Responder" }
+  //         }
+  //       }
+  //     }
+  //   }
+  //   GeneralizedTime { "20260101000000Z" }
+  //   SEQUENCE {}
+  // }
+  const uint8_t kValid[] = {
+      0x30, 0x2b, 0xa1, 0x16, 0x30, 0x14, 0x31, 0x12, 0x30, 0x10, 0x06, 0x03,
+      0x55, 0x04, 0x03, 0x0c, 0x09, 0x52, 0x65, 0x73, 0x70, 0x6f, 0x6e, 0x64,
+      0x65, 0x72, 0x18, 0x0f, 0x32, 0x30, 0x32, 0x36, 0x30, 0x31, 0x30, 0x31,
+      0x30, 0x30, 0x30, 0x30, 0x30, 0x30, 0x5a, 0x30, 0x00};
+  OCSPResponseData response_data;
+  ASSERT_TRUE(ParseOCSPResponseData(der::Input(kValid), &response_data));
+  EXPECT_EQ(response_data.responder_id.type,
+            OCSPResponseData::ResponderType::NAME);
+
+  // Same as above, but with trailing data after the Name.
+  //
+  // SEQUENCE {
+  //   [1] {
+  //     SEQUENCE {
+  //       SET {
+  //         SEQUENCE {
+  //           OBJECT_IDENTIFIER { 2.5.4.3 }
+  //           UTF8String { "Responder" }
+  //         }
+  //       }
+  //     }
+  //     # invalid, trailing data after the Name
+  //     NULL {}
+  //   }
+  //   GeneralizedTime { "20260101000000Z" }
+  //   SEQUENCE {}
+  // }
+  const uint8_t kTrailingData[] = {
+      0x30, 0x2d, 0xa1, 0x18, 0x30, 0x14, 0x31, 0x12, 0x30, 0x10, 0x06, 0x03,
+      0x55, 0x04, 0x03, 0x0c, 0x09, 0x52, 0x65, 0x73, 0x70, 0x6f, 0x6e, 0x64,
+      0x65, 0x72, 0x05, 0x00, 0x18, 0x0f, 0x32, 0x30, 0x32, 0x36, 0x30, 0x31,
+      0x30, 0x31, 0x30, 0x30, 0x30, 0x30, 0x30, 0x30, 0x5a, 0x30, 0x00};
+  EXPECT_FALSE(
+      ParseOCSPResponseData(der::Input(kTrailingData), &response_data));
+}
+
 }  // namespace
 
 BSSL_NAMESPACE_END

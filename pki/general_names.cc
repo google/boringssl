@@ -109,7 +109,7 @@ std::unique_ptr<GeneralNames> GeneralNames::CreateFromValue(
   der::Parser parser(input);
   CBS_ASN1_TAG tag;
   der::Input value;
-  if (!parser.ReadTagAndValue(&tag, &value)) {
+  if (!parser.ReadTagAndValue(&tag, &value) || parser.HasMore()) {
     return false;
   }
   GeneralNameTypes name_type = GENERAL_NAME_NONE;

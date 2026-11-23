@@ -345,4 +345,18 @@ TEST(GeneralNames, RegisteredIDs) {
                       });
 }
 
+TEST(GeneralNames, ParseGeneralNameTrailingData) {
+  // [2 PRIMITIVE] { "example.com" }
+  // # invalid, trailing data after the GeneralName
+  // NULL {}
+  const uint8_t der[] = {0x82, 0x0b, 0x65, 0x78, 0x61, 0x6d, 0x70, 0x6c,
+                         0x65, 0x2e, 0x63, 0x6f, 0x6d, 0x05, 0x00};
+  GeneralNames names;
+  CertErrors errors;
+  EXPECT_TRUE(ParseGeneralName(der::Input(der).first(sizeof(der) - 2),
+                               GeneralNames::IP_ADDRESS_ONLY, &names, &errors));
+  EXPECT_FALSE(ParseGeneralName(der::Input(der), GeneralNames::IP_ADDRESS_ONLY,
+                                &names, &errors));
+}
+
 BSSL_NAMESPACE_END

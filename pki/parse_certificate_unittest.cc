@@ -666,6 +666,33 @@ TEST(ParseAuthorityInfoAccess, EmptySequence) {
                                             &ocsp_uris));
 }
 
+TEST(ParseAuthorityInfoAccess, TrailingData) {
+  // SEQUENCE {
+  //   SEQUENCE {
+  //     OBJECT_IDENTIFIER { 1.3.6.1.5.5.7.48.1 }
+  //     [6 PRIMITIVE] { "http://ocsp.example.com" }
+  //   }
+  // }
+  // # invalid, trailing data after the AuthorityInfoAccessSyntax
+  // NULL {}
+  const uint8_t der[] = {0x30, 0x25, 0x30, 0x23, 0x06, 0x08, 0x2b, 0x06, 0x01,
+                         0x05, 0x05, 0x07, 0x30, 0x01, 0x86, 0x17, 0x68, 0x74,
+                         0x74, 0x70, 0x3a, 0x2f, 0x2f, 0x6f, 0x63, 0x73, 0x70,
+                         0x2e, 0x65, 0x78, 0x61, 0x6d, 0x70, 0x6c, 0x65, 0x2e,
+                         0x63, 0x6f, 0x6d, 0x05, 0x00};
+
+  std::vector<AuthorityInfoAccessDescription> access_descriptions;
+  EXPECT_TRUE(ParseAuthorityInfoAccess(der::Input(der).first(sizeof(der) - 2),
+                                       &access_descriptions));
+  EXPECT_FALSE(ParseAuthorityInfoAccess(der::Input(der), &access_descriptions));
+
+  std::vector<std::string_view> ca_issuers_uris, ocsp_uris;
+  EXPECT_TRUE(ParseAuthorityInfoAccessURIs(
+      der::Input(der).first(sizeof(der) - 2), &ca_issuers_uris, &ocsp_uris));
+  EXPECT_FALSE(ParseAuthorityInfoAccessURIs(der::Input(der), &ca_issuers_uris,
+                                            &ocsp_uris));
+}
+
 // Test fixture for testing ParseCrlDistributionPoints.
 //
 // Test data is encoded in certificate files. This fixture is responsible for

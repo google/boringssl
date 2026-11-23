@@ -261,6 +261,30 @@ TEST_P(CheckCRLTest, FromFile) {
   EXPECT_EQ(CRLRevocationStatus::UNKNOWN, revocation_status);
 }
 
+TEST(ParseIssuingDistributionPointTest, TrailingData) {
+  // SEQUENCE {
+  //   [2 PRIMITIVE] { `ff` }
+  // }
+  const uint8_t kValid[] = {0x30, 0x03, 0x82, 0x01, 0xff};
+  std::unique_ptr<GeneralNames> distribution_point_names;
+  ContainedCertsType only_contains_cert_type;
+  ASSERT_TRUE(ParseIssuingDistributionPoint(
+      der::Input(kValid), &distribution_point_names, &only_contains_cert_type));
+  EXPECT_EQ(only_contains_cert_type, ContainedCertsType::CA_CERTS);
+
+  // Same as above, but with trailing data after the IssuingDistributionPoint.
+  //
+  // SEQUENCE {
+  //   [2 PRIMITIVE] { `ff` }
+  // }
+  // # invalid, trailing data after the IssuingDistributionPoint
+  // NULL {}
+  const uint8_t kTrailingData[] = {0x30, 0x03, 0x82, 0x01, 0xff, 0x05, 0x00};
+  EXPECT_FALSE(ParseIssuingDistributionPoint(der::Input(kTrailingData),
+                                             &distribution_point_names,
+                                             &only_contains_cert_type));
+}
+
 }  // namespace
 
 BSSL_NAMESPACE_END

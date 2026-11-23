@@ -391,4 +391,23 @@ TEST(ParseNameTest, RFC2253FormatUTF8) {
   ASSERT_EQ("SN=Lu\\C4\\8Di\\C4\\87", output);
 }
 
+TEST(ParseNameTest, TrailingData) {
+  // SEQUENCE {
+  //   SET {
+  //     SEQUENCE {
+  //       OBJECT_IDENTIFIER { 2.5.4.3 }
+  //       UTF8String { "Name" }
+  //     }
+  //   }
+  // }
+  // # invalid, trailing data after the Name
+  // NULL {}
+  const uint8_t der[] = {0x30, 0x0f, 0x31, 0x0d, 0x30, 0x0b, 0x06,
+                         0x03, 0x55, 0x04, 0x03, 0x0c, 0x04, 0x4e,
+                         0x61, 0x6d, 0x65, 0x05, 0x00};
+  RDNSequence rdn;
+  EXPECT_TRUE(ParseName(der::Input(der).first(sizeof(der) - 2), &rdn));
+  EXPECT_FALSE(ParseName(der::Input(der), &rdn));
+}
+
 BSSL_NAMESPACE_END

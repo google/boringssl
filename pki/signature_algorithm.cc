@@ -467,6 +467,9 @@ std::optional<SignatureAlgorithm> ParseRsaPss(der::Input params) {
   CBS cbs;
   CBS_init(&cbs, input.data(), input.size());
   const EVP_MD *md = EVP_parse_digest_algorithm(&cbs);
+  if (md == nullptr || CBS_len(&cbs) != 0) {
+    return false;
+  }
 
   if (md == EVP_sha1()) {
     *out = DigestAlgorithm::Sha1;

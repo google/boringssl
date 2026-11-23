@@ -254,6 +254,14 @@ bool ParseResponderID(der::Input raw_tlv, OCSPResponseData::ResponderID *out) {
   }
 
   if (id_tag == (CBS_ASN1_CONTEXT_SPECIFIC | CBS_ASN1_CONSTRUCTED | 1)) {
+    der::Parser name_parser(id_input);
+    if (!name_parser.SkipTag(CBS_ASN1_SEQUENCE)) {
+      return false;
+    }
+    if (name_parser.HasMore()) {
+      return false;
+    }
+
     out->type = OCSPResponseData::ResponderType::NAME;
     out->name = id_input;
   } else if (id_tag == (CBS_ASN1_CONTEXT_SPECIFIC | CBS_ASN1_CONSTRUCTED | 2)) {

@@ -216,7 +216,8 @@ bool ParseIssuingDistributionPoint(
   der::Parser idp_extension_value_parser(extension_value);
   // IssuingDistributionPoint ::= SEQUENCE {
   der::Parser idp_parser;
-  if (!idp_extension_value_parser.ReadSequence(&idp_parser)) {
+  if (!idp_extension_value_parser.ReadSequence(&idp_parser) ||
+      idp_extension_value_parser.HasMore()) {
     return false;
   }
 

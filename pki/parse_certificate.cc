@@ -831,7 +831,7 @@ bool ParseAuthorityInfoAccess(
   //    AuthorityInfoAccessSyntax  ::=
   //            SEQUENCE SIZE (1..MAX) OF AccessDescription
   der::Parser sequence_parser;
-  if (!parser.ReadSequence(&sequence_parser)) {
+  if (!parser.ReadSequence(&sequence_parser) || parser.HasMore()) {
     return false;
   }
   if (!sequence_parser.HasMore()) {
