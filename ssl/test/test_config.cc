@@ -2715,6 +2715,8 @@ bssl::UniquePtr<SSL> TestConfig::NewSSL(
 
   // The compliance policy must be the last thing configured to have defined
   // behavior.
+  //
+  // TODO(crbug.com/574464202): Remove these flags along with the API.
   struct {
     const bool *setting;
     ssl_compliance_policy_t policy;

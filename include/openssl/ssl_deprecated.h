@@ -784,6 +784,281 @@ OPENSSL_EXPORT void SSL_CTX_set0_buffer_pool(SSL_CTX *ctx,
                                              CRYPTO_BUFFER_POOL *pool);
 
 
+// Compliance policy configurations
+//
+// A compliance policy configures a fixed bundle of TLS parameters with a single
+// call. These functions are deprecated. Callers should instead configure the
+// parameters directly. The documentation of each policy below gives code that
+// is equivalent to applying the policy to an `SSL_CTX`. To configure an `SSL`
+// instead, use the corresponding `SSL_*` functions.
+//
+// TODO(crbug.com/574464202): Remove these functions once callers have migrated.
+
+enum ssl_compliance_policy_t BORINGSSL_ENUM_INT {
+  // ssl_compliance_policy_none does nothing. However, since setting this
+  // doesn't undo other policies it's an error to try and set it.
+  ssl_compliance_policy_none,
+
+  // ssl_compliance_policy_fips_202205 configures a TLS connection to use:
+  //   * TLS 1.2 or 1.3
+  //   * For TLS 1.2, only ECDHE_[RSA|ECDSA]_WITH_AES_*_GCM_SHA*.
+  //   * For TLS 1.3, only AES-GCM
+  //   * P-256 or P-384 for key agreement.
+  //   * For server signatures, only PKCS#1/PSS with SHA256/384/512, or ECDSA
+  //     with P-256 or P-384 and SHA256/SHA384.
+  //
+  // Note: this policy can be configured even if BoringSSL has not been built in
+  // FIPS mode. Call `FIPS_mode` to check that.
+  //
+  // Note: this setting aids with compliance with NIST requirements but does not
+  // guarantee it. Careful reading of SP 800-52r2 is recommended.
+  //
+  // This is equivalent to configuring `ctx` as follows:
+  //
+  //   static bool ConfigureFIPS202205(SSL_CTX *ctx) {
+  //     static const char kTLS12Ciphers[] =
+  //         "TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256:"
+  //         "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256:"
+  //         "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384:"
+  //         "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384";
+  //     static const uint16_t kTLS13Ciphers[] = {
+  //         SSL_CIPHER_AES_128_GCM_SHA256, SSL_CIPHER_AES_256_GCM_SHA384};
+  //     static const uint32_t kTLS13CipherFlags[] = {
+  //         SSL_CIPHER_FLAG_EQUAL_PREFERENCE_WITH_NEXT, 0};
+  //     static const uint16_t kGroups[] = {SSL_GROUP_SECP256R1,
+  //                                        SSL_GROUP_SECP384R1};
+  //     static const uint16_t kSigAlgs[] = {
+  //         SSL_SIGN_RSA_PKCS1_SHA256,       SSL_SIGN_RSA_PKCS1_SHA384,
+  //         SSL_SIGN_RSA_PKCS1_SHA512,       SSL_SIGN_ECDSA_SECP256R1_SHA256,
+  //         SSL_SIGN_ECDSA_SECP384R1_SHA384, SSL_SIGN_RSA_PSS_RSAE_SHA256,
+  //         SSL_SIGN_RSA_PSS_RSAE_SHA384,    SSL_SIGN_RSA_PSS_RSAE_SHA512};
+  //     return SSL_CTX_set_min_proto_version(ctx, TLS1_2_VERSION) &&
+  //            SSL_CTX_set_max_proto_version(ctx, TLS1_3_VERSION) &&
+  //            SSL_CTX_set_strict_cipher_list(ctx, kTLS12Ciphers) &&
+  //            SSL_CTX_set1_tls13_ciphers(ctx, kTLS13Ciphers,
+  //                                       kTLS13CipherFlags,
+  //                                       std::size(kTLS13Ciphers)) &&
+  //            SSL_CTX_set1_group_ids(ctx, kGroups, std::size(kGroups)) &&
+  //            SSL_CTX_set_signing_algorithm_prefs(ctx, kSigAlgs,
+  //                                                std::size(kSigAlgs)) &&
+  //            SSL_CTX_set_verify_algorithm_prefs(ctx, kSigAlgs,
+  //                                               std::size(kSigAlgs));
+  //   }
+  ssl_compliance_policy_fips_202205,
+
+  // ssl_compliance_policy_fips_202609 configures a TLS connection to use:
+  //   * TLS 1.2 or 1.3
+  //   * For TLS 1.2, only ECDHE_[RSA|ECDSA]_WITH_AES_*_GCM_SHA*.
+  //   * For TLS 1.3, only AES-GCM
+  //   * X25519MLKEM768 or ML-KEM-1024, or P-256 or P-384 for key agreement,
+  //     selecting X25519MLKEM768 or ML-KEM-1024 based on client preference.
+  //   * For server signatures, only PKCS#1/PSS with SHA256/384/512, or ECDSA
+  //     with P-256 or P-384 and SHA256/SHA384.
+  //
+  // Note: this policy can be configured even if BoringSSL has not been built in
+  // FIPS mode. Call `FIPS_mode` to check that.
+  //
+  // Note: this setting aids with compliance with NIST requirements but does not
+  // guarantee it. Careful reading of SP 800-52r2 is recommended.
+  //
+  // This is equivalent to configuring `ctx` as follows:
+  //
+  //   static bool ConfigureFIPS202609(SSL_CTX *ctx) {
+  //     static const char kTLS12Ciphers[] =
+  //         "TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256:"
+  //         "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256:"
+  //         "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384:"
+  //         "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384";
+  //     static const uint16_t kTLS13Ciphers[] = {
+  //         SSL_CIPHER_AES_128_GCM_SHA256, SSL_CIPHER_AES_256_GCM_SHA384};
+  //     static const uint32_t kTLS13CipherFlags[] = {
+  //         SSL_CIPHER_FLAG_EQUAL_PREFERENCE_WITH_NEXT, 0};
+  //     static const uint16_t kGroups[] = {
+  //         SSL_GROUP_X25519_MLKEM768, SSL_GROUP_MLKEM1024,
+  //         SSL_GROUP_SECP256R1, SSL_GROUP_SECP384R1};
+  //     static const uint32_t kGroupFlags[] = {
+  //         SSL_GROUP_FLAG_EQUAL_PREFERENCE_WITH_NEXT, 0, 0, 0};
+  //     static const uint16_t kSigAlgs[] = {
+  //         SSL_SIGN_RSA_PKCS1_SHA256,       SSL_SIGN_RSA_PKCS1_SHA384,
+  //         SSL_SIGN_RSA_PKCS1_SHA512,       SSL_SIGN_ECDSA_SECP256R1_SHA256,
+  //         SSL_SIGN_ECDSA_SECP384R1_SHA384, SSL_SIGN_RSA_PSS_RSAE_SHA256,
+  //         SSL_SIGN_RSA_PSS_RSAE_SHA384,    SSL_SIGN_RSA_PSS_RSAE_SHA512};
+  //     SSL_CTX_set_options(ctx, SSL_OP_CIPHER_SERVER_PREFERENCE);
+  //     return SSL_CTX_set_min_proto_version(ctx, TLS1_2_VERSION) &&
+  //            SSL_CTX_set_max_proto_version(ctx, TLS1_3_VERSION) &&
+  //            SSL_CTX_set_strict_cipher_list(ctx, kTLS12Ciphers) &&
+  //            SSL_CTX_set1_tls13_ciphers(ctx, kTLS13Ciphers,
+  //                                       kTLS13CipherFlags,
+  //                                       std::size(kTLS13Ciphers)) &&
+  //            SSL_CTX_set1_group_ids_with_flags(ctx, kGroups, kGroupFlags,
+  //                                              std::size(kGroups)) &&
+  //            SSL_CTX_set_signing_algorithm_prefs(ctx, kSigAlgs,
+  //                                                std::size(kSigAlgs)) &&
+  //            SSL_CTX_set_verify_algorithm_prefs(ctx, kSigAlgs,
+  //                                               std::size(kSigAlgs));
+  //   }
+  ssl_compliance_policy_fips_202609,
+
+  // ssl_compliance_policy_wpa3_192_202304 configures a TLS connection to use:
+  //   * TLS 1.2 or 1.3.
+  //   * For TLS 1.2, only TLS_ECDHE_[ECDSA|RSA]_WITH_AES_256_GCM_SHA384.
+  //   * For TLS 1.3, only AES-256-GCM.
+  //   * P-384 for key agreement.
+  //   * For handshake signatures, only ECDSA with P-384 and SHA-384, or RSA
+  //     with SHA-384 or SHA-512.
+  //
+  // No limitations on the certificate chain nor leaf public key are imposed,
+  // other than by the supported signature algorithms. But WPA3's "192-bit"
+  // mode requires at least P-384 or 3072-bit along the chain. The caller must
+  // enforce this themselves on the verified chain using functions such as
+  // `X509_STORE_CTX_get0_chain`.
+  //
+  // Note that this setting is less secure than the default. The
+  // implementation risks of using a more obscure primitive like P-384
+  // dominate other considerations.
+  //
+  // This is equivalent to configuring `ctx` as follows:
+  //
+  //   static bool ConfigureWPA3_192_202304(SSL_CTX *ctx) {
+  //     static const char kTLS12Ciphers[] =
+  //         "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384:"
+  //         "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384";
+  //     static const uint16_t kTLS13Ciphers[] = {
+  //         SSL_CIPHER_AES_256_GCM_SHA384};
+  //     static const uint16_t kGroups[] = {SSL_GROUP_SECP384R1};
+  //     static const uint16_t kSigAlgs[] = {
+  //         SSL_SIGN_RSA_PKCS1_SHA384, SSL_SIGN_RSA_PKCS1_SHA512,
+  //         SSL_SIGN_ECDSA_SECP384R1_SHA384, SSL_SIGN_RSA_PSS_RSAE_SHA384,
+  //         SSL_SIGN_RSA_PSS_RSAE_SHA512};
+  //     return SSL_CTX_set_min_proto_version(ctx, TLS1_2_VERSION) &&
+  //            SSL_CTX_set_max_proto_version(ctx, TLS1_3_VERSION) &&
+  //            SSL_CTX_set_strict_cipher_list(ctx, kTLS12Ciphers) &&
+  //            SSL_CTX_set1_tls13_ciphers(ctx, kTLS13Ciphers, nullptr,
+  //                                       std::size(kTLS13Ciphers)) &&
+  //            SSL_CTX_set1_group_ids(ctx, kGroups, std::size(kGroups)) &&
+  //            SSL_CTX_set_signing_algorithm_prefs(ctx, kSigAlgs,
+  //                                                std::size(kSigAlgs)) &&
+  //            SSL_CTX_set_verify_algorithm_prefs(ctx, kSigAlgs,
+  //                                               std::size(kSigAlgs));
+  //   }
+  ssl_compliance_policy_wpa3_192_202304,
+
+  // ssl_compliance_policy_cnsa_202407 configures a TLS connection to use:
+  //   * For TLS 1.3, AES-256-GCM over AES-128-GCM over ChaCha20-Poly1305.
+  //
+  // I.e. it ensures that AES-GCM will be used whenever the client supports it.
+  // The cipher suite configuration mini-language can be used to similarly
+  // configure prior TLS versions if they are enabled.
+  //
+  // This is equivalent to configuring `ctx` as follows:
+  //
+  //   static bool ConfigureCNSA202407(SSL_CTX *ctx) {
+  //     static const uint16_t kTLS13Ciphers[] = {
+  //         SSL_CIPHER_AES_256_GCM_SHA384, SSL_CIPHER_AES_128_GCM_SHA256,
+  //         SSL_CIPHER_CHACHA20_POLY1305_SHA256};
+  //     return SSL_CTX_set1_tls13_ciphers(ctx, kTLS13Ciphers, nullptr,
+  //                                       std::size(kTLS13Ciphers));
+  //   }
+  ssl_compliance_policy_cnsa_202407,
+
+  // ssl_compliance_policy_cnsa1_202603 configures a TLS connection to use:
+  //   * TLS 1.2 or TLS 1.3.
+  //   * For TLS 1.2, only TLS_ECDHE_[ECDSA|RSA]_WITH_AES_256_GCM_SHA384 or
+  //     TLS_RSA_WITH_AES_256_GCM_SHA384.
+  //   * For TLS 1.3, only AES-256-GCM.
+  //   * ML-KEM-1024 or P-384 for key agreement, preferring ML-KEM-1024 if the
+  //     client supports it.
+  //   * For handshake signatures, only ECDSA with P-384 and SHA-384, or RSA
+  //     with SHA-384.
+  //
+  // Note: this setting aids with compliance with CNSA requirements but does not
+  // guarantee it. Careful reading of RFC 9151 is recommended.
+  //
+  // This is equivalent to configuring `ctx` as follows:
+  //
+  //   static bool ConfigureCNSA1_202603(SSL_CTX *ctx) {
+  //     static const char kTLS12Ciphers[] =
+  //         "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384:"
+  //         "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384:"
+  //         "TLS_RSA_WITH_AES_256_GCM_SHA384";
+  //     static const uint16_t kTLS13Ciphers[] = {
+  //         SSL_CIPHER_AES_256_GCM_SHA384};
+  //     static const uint16_t kGroups[] = {SSL_GROUP_MLKEM1024,
+  //                                        SSL_GROUP_SECP384R1};
+  //     static const uint16_t kSigAlgs[] = {SSL_SIGN_ECDSA_SECP384R1_SHA384,
+  //                                         SSL_SIGN_RSA_PSS_RSAE_SHA384,
+  //                                         SSL_SIGN_RSA_PKCS1_SHA384};
+  //     SSL_CTX_set_options(ctx, SSL_OP_CIPHER_SERVER_PREFERENCE);
+  //     return SSL_CTX_set_min_proto_version(ctx, TLS1_2_VERSION) &&
+  //            SSL_CTX_set_max_proto_version(ctx, TLS1_3_VERSION) &&
+  //            SSL_CTX_set_strict_cipher_list(ctx, kTLS12Ciphers) &&
+  //            SSL_CTX_set1_tls13_ciphers(ctx, kTLS13Ciphers, nullptr,
+  //                                       std::size(kTLS13Ciphers)) &&
+  //            SSL_CTX_set1_group_ids(ctx, kGroups, std::size(kGroups)) &&
+  //            SSL_CTX_set_signing_algorithm_prefs(ctx, kSigAlgs,
+  //                                                std::size(kSigAlgs)) &&
+  //            SSL_CTX_set_verify_algorithm_prefs(ctx, kSigAlgs,
+  //                                               std::size(kSigAlgs));
+  //   }
+  ssl_compliance_policy_cnsa1_202603,
+
+  // ssl_compliance_policy_cnsa2_202603 configures a TLS connection to use:
+  //   * Only TLS 1.3, with AES-256-GCM.
+  //   * Only ML-KEM-1024 for key agreement.
+  //   * For handshake signatures, only ECDSA with P-384 and SHA-384, or RSA
+  //     with SHA-384.
+  //
+  // Note: this setting aids with compliance with CNSA requirements but does not
+  // guarantee it. Careful reading of draft-becker-cnsa2-tls-profile is
+  // recommended.
+  //
+  // This is equivalent to configuring `ctx` as follows:
+  //
+  //   static bool ConfigureCNSA2_202603(SSL_CTX *ctx) {
+  //     static const uint16_t kTLS13Ciphers[] = {
+  //         SSL_CIPHER_AES_256_GCM_SHA384};
+  //     static const uint16_t kGroups[] = {SSL_GROUP_MLKEM1024};
+  //     static const uint16_t kSigAlgs[] = {SSL_SIGN_ECDSA_SECP384R1_SHA384,
+  //                                         SSL_SIGN_RSA_PSS_RSAE_SHA384,
+  //                                         SSL_SIGN_RSA_PKCS1_SHA384};
+  //     return SSL_CTX_set_min_proto_version(ctx, TLS1_3_VERSION) &&
+  //            SSL_CTX_set_max_proto_version(ctx, TLS1_3_VERSION) &&
+  //            SSL_CTX_set1_tls13_ciphers(ctx, kTLS13Ciphers, nullptr,
+  //                                       std::size(kTLS13Ciphers)) &&
+  //            SSL_CTX_set1_group_ids(ctx, kGroups, std::size(kGroups)) &&
+  //            SSL_CTX_set_signing_algorithm_prefs(ctx, kSigAlgs,
+  //                                                std::size(kSigAlgs)) &&
+  //            SSL_CTX_set_verify_algorithm_prefs(ctx, kSigAlgs,
+  //                                               std::size(kSigAlgs));
+  //   }
+  ssl_compliance_policy_cnsa2_202603,
+};
+
+// SSL_CTX_set_compliance_policy configures various aspects of `ctx` based on
+// the given policy requirements. Subsequently calling other functions that
+// configure `ctx` may override `policy`, or may not. This should be the final
+// configuration function called in order to have defined behaviour matching the
+// configuration profile documented for `policy` above. It's a fatal error if
+// `policy` is `ssl_compliance_policy_none`.
+OPENSSL_EXPORT int SSL_CTX_set_compliance_policy(
+    SSL_CTX *ctx, enum ssl_compliance_policy_t policy);
+
+// SSL_CTX_get_compliance_policy returns the compliance policy configured on
+// `ctx`.
+OPENSSL_EXPORT enum ssl_compliance_policy_t SSL_CTX_get_compliance_policy(
+    const SSL_CTX *ctx);
+
+// SSL_set_compliance_policy acts the same as `SSL_CTX_set_compliance_policy`,
+// but only configures a single `SSL*`.
+OPENSSL_EXPORT int SSL_set_compliance_policy(
+    SSL *ssl, enum ssl_compliance_policy_t policy);
+
+// SSL_get_compliance_policy returns the compliance policy configured on
+// `ssl`.
+OPENSSL_EXPORT enum ssl_compliance_policy_t SSL_get_compliance_policy(
+    const SSL *ssl);
+
+
 // Nodejs compatibility section (hidden).
 //
 // These defines exist for node.js, with the hope that we can eliminate the

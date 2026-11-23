@@ -3514,6 +3514,8 @@ struct SSL_CONFIG {
 
   // compliance_policy limits the set of ciphers that can be selected when
   // negotiating a TLS 1.3 connection.
+  //
+  // TODO(crbug.com/574464202): This API is deprecated. Remove this.
   enum ssl_compliance_policy_t compliance_policy = ssl_compliance_policy_none;
 
   // server_padding_request, if set by the client, indicates that the client
@@ -4153,6 +4155,8 @@ class SSLContext : public ssl_ctx_st, public RefCounted<SSLContext> {
 
   // compliance_policy limits the set of ciphers that can be selected when
   // negotiating a TLS 1.3 connection.
+  //
+  // TODO(crbug.com/574464202): This API is deprecated. Remove this.
   enum ssl_compliance_policy_t compliance_policy = ssl_compliance_policy_none;
 
   // verify_sigalgs, if not empty, is the set of signature algorithms
