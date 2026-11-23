@@ -17,9 +17,12 @@
 #include <openssl/bio.h>
 #include <openssl/bytestring.h>
 #include <openssl/crypto.h>
+#include <openssl/digest.h>
 #include <openssl/err.h>
 #include <openssl/evp.h>
+#include <openssl/hmac.h>
 #include <openssl/mem.h>
+#include <openssl/nid.h>
 #include <openssl/pkcs8.h>
 #include <openssl/span.h>
 #include <openssl/stack.h>
@@ -27,6 +30,7 @@
 
 #include "../test/test_data.h"
 #include "../test/test_util.h"
+#include "internal.h"
 
 
 BSSL_NAMESPACE_BEGIN
@@ -683,6 +687,146 @@ TEST(PKCS12Test, MissingContent) {
     EXPECT_FALSE(PKCS12_get_key_and_certs(&key, certs.get(), &cbs, ""));
   }
 }
+
+// These tests use internal functions that are not exported from the shared
+// library.
+#if !defined(BORINGSSL_SHARED_LIBRARY)
+
+// Locations in which `MakePKCS12WithTrailingData` can insert trailing data.
+enum class PKCS12TrailingData {
+  kNone,
+  kPFX,
+  kAuthSafe,
+  kAuthSafeContent,
+  kMacData,
+  kDigestInfo,
+  kSafeBagValue,
+  kCertBag,
+  kCertValue,
+};
+
+// MakePKCS12WithTrailingData returns an unencrypted PKCS#12 file, MACed with
+// `kPassword`, containing `kTestCert` in a single CertBag. If `where` is not
+// `kNone`, one trailing byte is appended to the specified structure.
+std::vector<uint8_t> MakePKCS12WithTrailingData(PKCS12TrailingData where) {
+  static const uint8_t kData[] = {OBJ_ENC_pkcs7_data};
+  static const uint8_t kCertBag[] = {OBJ_ENC_certBag};
+  static const uint8_t kX509Certificate[] = {OBJ_ENC_x509Certificate};
+  static const uint8_t kSalt[] = {1, 2, 3, 4, 5, 6, 7, 8};
+  static const uint64_t kIterations = 2048;
+  auto maybe_add_trailing_data = [&](CBB *cbb, PKCS12TrailingData pos) {
+    return where != pos || CBB_add_u8(cbb, 0x00);
+  };
+
+  // Build the AuthenticatedSafe, which is the input to the MAC.
+  ScopedCBB authsafes_cbb;
+  CBB authsafes, content_info, wrapped_content, content, safe_contents,
+      safe_bag, wrapped_value, cert_bag, wrapped_cert;
+  if (!CBB_init(authsafes_cbb.get(), 0) ||
+      !CBB_add_asn1(authsafes_cbb.get(), &authsafes, CBS_ASN1_SEQUENCE) ||
+      !CBB_add_asn1(&authsafes, &content_info, CBS_ASN1_SEQUENCE) ||
+      !CBB_add_asn1_element(&content_info, CBS_ASN1_OBJECT, kData,
+                            sizeof(kData)) ||
+      !CBB_add_asn1(&content_info, &wrapped_content,
+                    CBS_ASN1_CONTEXT_SPECIFIC | CBS_ASN1_CONSTRUCTED | 0) ||
+      !CBB_add_asn1(&wrapped_content, &content, CBS_ASN1_OCTETSTRING) ||
+      !CBB_add_asn1(&content, &safe_contents, CBS_ASN1_SEQUENCE) ||
+      !CBB_add_asn1(&safe_contents, &safe_bag, CBS_ASN1_SEQUENCE) ||
+      !CBB_add_asn1_element(&safe_bag, CBS_ASN1_OBJECT, kCertBag,
+                            sizeof(kCertBag)) ||
+      !CBB_add_asn1(&safe_bag, &wrapped_value,
+                    CBS_ASN1_CONTEXT_SPECIFIC | CBS_ASN1_CONSTRUCTED | 0) ||
+      !CBB_add_asn1(&wrapped_value, &cert_bag, CBS_ASN1_SEQUENCE) ||
+      !CBB_add_asn1_element(&cert_bag, CBS_ASN1_OBJECT, kX509Certificate,
+                            sizeof(kX509Certificate)) ||
+      !CBB_add_asn1(&cert_bag, &wrapped_cert,
+                    CBS_ASN1_CONTEXT_SPECIFIC | CBS_ASN1_CONSTRUCTED | 0) ||
+      !CBB_add_asn1_octet_string(&wrapped_cert, kTestCert, sizeof(kTestCert)) ||
+      !maybe_add_trailing_data(&wrapped_cert, PKCS12TrailingData::kCertValue) ||
+      !maybe_add_trailing_data(&cert_bag, PKCS12TrailingData::kCertBag) ||
+      !maybe_add_trailing_data(&wrapped_value,
+                               PKCS12TrailingData::kSafeBagValue) ||
+      !CBB_flush(authsafes_cbb.get())) {
+    return {};
+  }
+
+  const EVP_MD *md = EVP_sha256();
+  uint8_t mac_key[EVP_MAX_MD_SIZE];
+  uint8_t mac[EVP_MAX_MD_SIZE];
+  unsigned mac_len;
+  if (!pkcs12_key_gen(kPassword, strlen(kPassword), kSalt, sizeof(kSalt),
+                      PKCS12_MAC_ID, kIterations, EVP_MD_size(md), mac_key,
+                      md) ||
+      !HMAC(md, mac_key, EVP_MD_size(md), CBB_data(authsafes_cbb.get()),
+            CBB_len(authsafes_cbb.get()), mac, &mac_len)) {
+    return {};
+  }
+
+  ScopedCBB cbb;
+  CBB pfx, authsafe, wrapped_authsafes, mac_data, digest_info;
+  if (!CBB_init(cbb.get(), 0) ||
+      !CBB_add_asn1(cbb.get(), &pfx, CBS_ASN1_SEQUENCE) ||
+      !CBB_add_asn1_uint64(&pfx, 3) ||
+      !CBB_add_asn1(&pfx, &authsafe, CBS_ASN1_SEQUENCE) ||
+      !CBB_add_asn1_element(&authsafe, CBS_ASN1_OBJECT, kData, sizeof(kData)) ||
+      !CBB_add_asn1(&authsafe, &wrapped_authsafes,
+                    CBS_ASN1_CONTEXT_SPECIFIC | CBS_ASN1_CONSTRUCTED | 0) ||
+      !CBB_add_asn1_octet_string(&wrapped_authsafes,
+                                 CBB_data(authsafes_cbb.get()),
+                                 CBB_len(authsafes_cbb.get())) ||
+      !maybe_add_trailing_data(&wrapped_authsafes,
+                               PKCS12TrailingData::kAuthSafeContent) ||
+      !maybe_add_trailing_data(&authsafe, PKCS12TrailingData::kAuthSafe) ||
+      !CBB_add_asn1(&pfx, &mac_data, CBS_ASN1_SEQUENCE) ||
+      !CBB_add_asn1(&mac_data, &digest_info, CBS_ASN1_SEQUENCE) ||
+      !EVP_marshal_digest_algorithm(&digest_info, md) ||
+      !CBB_add_asn1_octet_string(&digest_info, mac, mac_len) ||
+      !maybe_add_trailing_data(&digest_info, PKCS12TrailingData::kDigestInfo) ||
+      !CBB_add_asn1_octet_string(&mac_data, kSalt, sizeof(kSalt)) ||
+      !CBB_add_asn1_uint64(&mac_data, kIterations) ||
+      !maybe_add_trailing_data(&mac_data, PKCS12TrailingData::kMacData) ||
+      !maybe_add_trailing_data(&pfx, PKCS12TrailingData::kPFX) ||
+      !CBB_flush(cbb.get())) {
+    return {};
+  }
+  return std::vector<uint8_t>(CBB_data(cbb.get()),
+                              CBB_data(cbb.get()) + CBB_len(cbb.get()));
+}
+
+TEST(PKCS12Test, TrailingData) {
+  auto parse = [](Span<const uint8_t> der) {
+    UniquePtr<STACK_OF(X509)> certs(sk_X509_new_null());
+    EVP_PKEY *key = nullptr;
+    CBS cbs(der);
+    bool ok = certs != nullptr &&
+              PKCS12_get_key_and_certs(&key, certs.get(), &cbs, kPassword);
+    EVP_PKEY_free(key);
+    return ok;
+  };
+
+  std::vector<uint8_t> der =
+      MakePKCS12WithTrailingData(PKCS12TrailingData::kNone);
+  ASSERT_FALSE(der.empty());
+  EXPECT_TRUE(parse(der));
+
+  for (auto where : {
+           PKCS12TrailingData::kPFX,
+           PKCS12TrailingData::kAuthSafe,
+           PKCS12TrailingData::kAuthSafeContent,
+           PKCS12TrailingData::kMacData,
+           PKCS12TrailingData::kDigestInfo,
+           PKCS12TrailingData::kSafeBagValue,
+           PKCS12TrailingData::kCertBag,
+           PKCS12TrailingData::kCertValue,
+       }) {
+    SCOPED_TRACE(static_cast<int>(where));
+    der = MakePKCS12WithTrailingData(where);
+    ASSERT_FALSE(der.empty());
+    EXPECT_FALSE(parse(der));
+  }
+}
+
+#endif  // !BORINGSSL_SHARED_LIBRARY
 
 }  // namespace
 BSSL_NAMESPACE_END
