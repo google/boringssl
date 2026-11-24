@@ -260,6 +260,8 @@ void CRYPTO_poly1305_finish(poly1305_state *statep, uint8_t mac[16]) {
     poly1305_update(state, state->buf, state->buf_used);
   }
 
+  // h1..h4 are 26-bit, but h0 may have excess bits. We need a fully-reduced
+  // value. First, carry the excess bits across each limb.
   b = state->h0 >> 26;
   state->h0 = state->h0 & 0x3ffffff;
   state->h1 += b;
@@ -274,8 +276,20 @@ void CRYPTO_poly1305_finish(poly1305_state *statep, uint8_t mac[16]) {
   state->h4 += b;
   b = state->h4 >> 26;
   state->h4 = state->h4 & 0x3ffffff;
+
+  // This may carry beyond 130 bits. Reduce to clear the carry bit.
   state->h0 += b * 5;
 
+  // Reduction may have given h0 one more excess bit, so carry again.
+  b = state->h0 >> 26;
+  state->h0 = state->h0 & 0x3ffffff;
+  state->h1 += b;
+  // h1 cannot overflow 26 bits here. For `b` to be non-zero, h1 must have
+  // overflowed in the first carry chain, leaving it less than 2^6.
+  declassify_assert(state->h1 >> 26 == 0);
+
+  // Each limb is 26-bit, but the overall value may be >= p. Compute
+  // g = h - p = h + 5 - 2^130.
   g0 = state->h0 + 5;
   b = g0 >> 26;
   g0 &= 0x3ffffff;
@@ -290,6 +304,7 @@ void CRYPTO_poly1305_finish(poly1305_state *statep, uint8_t mac[16]) {
   g3 &= 0x3ffffff;
   g4 = state->h4 + b - (1 << 26);
 
+  // Select h or h - p as appropriate.
   b = (g4 >> 31) - 1;
   nb = ~b;
   state->h0 = (state->h0 & nb) | (g0 & b);
