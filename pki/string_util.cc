@@ -126,9 +126,6 @@ bool Base64Encode(const std::string_view &input, std::string *output) {
   len = EVP_EncodeBlock(reinterpret_cast<uint8_t *>(encoded.data()),
                         reinterpret_cast<const uint8_t *>(input.data()),
                         input.size());
-  if (!len) {
-    return false;
-  }
   output->assign(encoded.data(), len);
   return true;
 }

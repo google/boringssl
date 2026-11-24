@@ -149,6 +149,34 @@ TEST(StringUtilTest, SplitString) {
             std::vector<std::string_view>({"abc", "", "def"}));
 }
 
+TEST(StringUtilTest, Base64Encode) {
+  static constexpr struct {
+    std::string_view input;
+    const char *expected;
+  } kTests[] = {
+      // Default-constructed string_view has null data().
+      {std::string_view(), ""},
+      // Test vectors from RFC 4648, section 10.
+      {"", ""},
+      {"f", "Zg=="},
+      {"fo", "Zm8="},
+      {"foo", "Zm9v"},
+      {"foob", "Zm9vYg=="},
+      {"fooba", "Zm9vYmE="},
+      {"foobar", "Zm9vYmFy"},
+      // Binary data with an embedded NUL and '+'/'/' in the output.
+      {std::string_view("\x00\xff\xfe", 3), "AP/+"},
+  };
+  for (const auto &t : kTests) {
+    SCOPED_TRACE(t.expected);
+    // Pre-populate `out` to verify that `Base64Encode` overwrites it,
+    // including for empty inputs.
+    std::string out = "initial";
+    EXPECT_TRUE(bssl::string_util::Base64Encode(t.input, &out));
+    EXPECT_EQ(out, t.expected);
+  }
+}
+
 }  // namespace
 
 BSSL_NAMESPACE_END
