@@ -61,6 +61,8 @@ class CheckOCSPTest : public ::testing::TestWithParam<TestParams> {};
 const TestParams kTestParams[] = {
     {"good_response.pem", OCSPRevocationStatus::GOOD,
      OCSPVerifyResult::PROVIDED},
+    {"good_response_issuer_name_normalization.pem", OCSPRevocationStatus::GOOD,
+     OCSPVerifyResult::PROVIDED},
     {"good_response_sha256.pem", OCSPRevocationStatus::GOOD,
      OCSPVerifyResult::PROVIDED},
     {"good_response_invalid_serial.pem", OCSPRevocationStatus::GOOD,

@@ -66,12 +66,16 @@ type certInfo struct {
 }
 
 func makeNameDER(commonName string) []byte {
+	return makeNameDERWithTag(commonName, cbasn1.UTF8String)
+}
+
+func makeNameDERWithTag(commonName string, tag cbasn1.Tag) []byte {
 	var b cryptobyte.Builder
 	b.AddASN1(cbasn1.SEQUENCE, func(b *cryptobyte.Builder) {
 		b.AddASN1(cbasn1.SET, func(b *cryptobyte.Builder) {
 			b.AddASN1(cbasn1.SEQUENCE, func(b *cryptobyte.Builder) {
 				b.AddASN1ObjectIdentifier(oidCommonName)
-				b.AddASN1(cbasn1.UTF8String, func(b *cryptobyte.Builder) {
+				b.AddASN1(tag, func(b *cryptobyte.Builder) {
 					b.AddBytes([]byte(commonName))
 				})
 			})
@@ -104,6 +108,9 @@ type certOptions struct {
 	extraExtensions []pkix.Extension
 	notBefore       time.Time
 	notAfter        time.Time
+	// issuerName, if not nil, is the encoded issuer name to use in place of the
+	// signer's subject name.
+	issuerName []byte
 }
 
 func createCertWithOptions(opts certOptions) *certInfo {
@@ -139,6 +146,11 @@ func createCertWithOptions(opts certOptions) *certInfo {
 	if opts.signer != nil {
 		issuerTmpl = opts.signer.cert
 		issuerKey = opts.signer.key
+		if opts.issuerName != nil {
+			issuerCopy := *issuerTmpl
+			issuerCopy.RawSubject = opts.issuerName
+			issuerTmpl = &issuerCopy
+		}
 	} else {
 		issuerTmpl = tmpl
 		issuerKey = privKey
@@ -307,7 +319,7 @@ type singleResponse struct {
 
 func marshalSingleResponse(b *cryptobyte.Builder, resp singleResponse) {
 	issuer := resp.cert.issuer
-	nameHash := sha1.Sum(issuer.cert.RawSubject)
+	nameHash := sha1.Sum(resp.cert.cert.RawIssuer)
 	keyHash := sha1.Sum(extractSPKBitStringBytes(issuer.cert.RawSubjectPublicKeyInfo))
 
 	b.AddASN1(cbasn1.SEQUENCE, func(respB *cryptobyte.Builder) {
@@ -524,7 +536,7 @@ func createOCSPResponse(resp *ocspResponse) []byte {
 }
 
 func createOCSPRequest(issuer, cert *certInfo) []byte {
-	nameHash := sha1.Sum(issuer.cert.RawSubject)
+	nameHash := sha1.Sum(cert.cert.RawIssuer)
 	keyHash := sha1.Sum(extractSPKBitStringBytes(issuer.cert.RawSubjectPublicKeyInfo))
 
 	var b cryptobyte.Builder
@@ -1054,6 +1066,26 @@ representable in OCSP.`,
 		create(ocspResponse{
 			responses: []singleResponse{
 				{cert: cert, status: statusUnknown, trailingDataInStatus: true},
+			},
+		}),
+	)
+
+	// The issuer field is a different name from the issuer's subject (but they
+	// match under RFC 5280 section 7.1 normalization), so CertID.issuerNameHash
+	// must be computed from the certificate's issuer field.
+	certIssuerNameEncoding := createCertWithOptions(certOptions{
+		name:       "Test Cert",
+		keyPath:    "cert.key",
+		signer:     ca,
+		issuerName: makeNameDERWithTag("Test Intermediate CA", cbasn1.PrintableString),
+	})
+	store(
+		"good_response_issuer_name_normalization",
+		"Is a valid response for a cert whose issuer name differs from the issuer's subject name (but they normalize the same)",
+		ca, certIssuerNameEncoding,
+		create(ocspResponse{
+			responses: []singleResponse{
+				{cert: certIssuerNameEncoding, status: statusGood},
 			},
 		}),
 	)
