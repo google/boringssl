@@ -1386,17 +1386,30 @@ static enum ssl_hs_wait_t do_send_client_key_exchange(SSL_HANDSHAKE *hs) {
       return ssl_hs_error;
     }
 
-    char identity[PSK_MAX_IDENTITY_LEN + 1];
+    // `max_identity_len` includes the NUL terminator, so pass
+    // `PSK_MAX_IDENTITY_LEN + 1` to allow identities up to
+    // `PSK_MAX_IDENTITY_LEN` bytes. Allocate one extra guard byte so callbacks
+    // that treat `max_identity_len` as excluding the NUL terminator (matching
+    // OpenSSL's implementation and BoringSSL's previous documentation) or omit
+    // the NUL terminator do not overflow the buffer.
+    char identity[PSK_MAX_IDENTITY_LEN + 2];
     OPENSSL_memset(identity, 0, sizeof(identity));
     psk_len = hs->config->psk_client_callback(
-        ssl, hs->peer_psk_identity_hint.get(), identity, sizeof(identity), psk,
-        sizeof(psk));
+        ssl, hs->peer_psk_identity_hint.get(), identity, sizeof(identity) - 1,
+        psk, sizeof(psk));
     if (psk_len == 0) {
       OPENSSL_PUT_ERROR(SSL, SSL_R_PSK_IDENTITY_NOT_FOUND);
       ssl_send_alert(ssl, SSL3_AL_FATAL, SSL_AD_HANDSHAKE_FAILURE);
       return ssl_hs_error;
     }
     assert(psk_len <= PSK_MAX_PSK_LEN);
+
+    size_t identity_len = OPENSSL_strnlen(identity, sizeof(identity));
+    if (identity_len > PSK_MAX_IDENTITY_LEN) {
+      OPENSSL_PUT_ERROR(SSL, SSL_R_DATA_LENGTH_TOO_LONG);
+      ssl_send_alert(ssl, SSL3_AL_FATAL, SSL_AD_INTERNAL_ERROR);
+      return ssl_hs_error;
+    }
 
     hs->new_session->psk_identity.reset(OPENSSL_strdup(identity));
     if (hs->new_session->psk_identity == nullptr) {
@@ -1406,8 +1419,7 @@ static enum ssl_hs_wait_t do_send_client_key_exchange(SSL_HANDSHAKE *hs) {
     // Write out psk_identity.
     CBB child;
     if (!CBB_add_u16_length_prefixed(&body, &child) ||
-        !CBB_add_bytes(&child, (const uint8_t *)identity,
-                       OPENSSL_strnlen(identity, sizeof(identity))) ||
+        !CBB_add_bytes(&child, (const uint8_t *)identity, identity_len) ||
         !CBB_flush(&body)) {
       return ssl_hs_error;
     }
