@@ -30,8 +30,11 @@ Routines for which assembly-level optimization is not necessary are written in
 thus translated expects.
 
 The P256 point doubling and addition are implemented in this manner in
-p256_coord.br.c.inc. This code originates from Fiat Cryptogaphy commit
-6e22d333861d51c7f6baa0826648a2215d0c333f file src/Bedrock/P256.v
+p256_point.br.c.inc. This code is generated from Fiat Cryptography commit
+007ed4cbe0e262e3951e53180b4ae07ce15bafb0 file src/Bedrock/P256.v, printed with
+https://github.com/mit-plv/bedrock2/pull/599 so stack allocations are
+word-aligned (`BR_STACKALLOC_ALIGN`) and can be passed to field arithmetic that
+takes word pointers.
 Field arithmetic operations are dispatched in p256_field.c.inc to
 platform-specific code including assembly, fiat-crypto-generated C, and
 Bedrock-generated C.

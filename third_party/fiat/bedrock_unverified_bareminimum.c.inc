@@ -4,6 +4,12 @@
 static_assert(sizeof(br_word_t) == sizeof(br_signed_t), "");
 static_assert(UINTPTR_MAX <= BR_WORD_MAX, "");
 
+// Word-align stackalloc buffers so they can be passed to external code that
+// takes word pointers.
+#ifndef BR_STACKALLOC_ALIGN
+#define BR_STACKALLOC_ALIGN alignas(br_word_t)
+#endif
+
 // "An object shall have its stored value accessed only ... a character type."
 
 static inline br_word_t _br_load1(br_word_t a) {

@@ -19,7 +19,14 @@ typedef int32_t br_signed_t;
 #error "Must define either OPENSSL_32_BIT or OPENSSL_64_BIT"
 #endif
 
-static_assert(sizeof(br_word_t) == sizeof(bssl::crypto_word_t));
+static_assert(std::is_same_v<br_word_t, bssl::crypto_word_t>);
+
+// br_word_ptr converts the Bedrock address `a` to a word pointer for code
+// outside Bedrock, such as Fiat field arithmetic. `a` must be word-aligned.
+static inline br_word_t *br_word_ptr(br_word_t a) {
+  assert(a % alignof(br_word_t) == 0);
+  return reinterpret_cast<br_word_t *>(a);
+}
 
 // Scalar memory operations
 
@@ -28,16 +35,18 @@ static_assert(sizeof(br_word_t) == sizeof(bssl::crypto_word_t));
 // Bulk memory operations
 
 static inline void br_memcpy(br_word_t d, br_word_t s, br_word_t n) {
-  bssl::OPENSSL_memcpy((void *)d, (const void *)s, n);
+  bssl::OPENSSL_memcpy(reinterpret_cast<void *>(d),
+                       reinterpret_cast<const void *>(s), n);
 }
 
 static inline void br_memset(br_word_t d, br_word_t v, br_word_t n) {
-  bssl::OPENSSL_memset((void *)d, v, n);
+  bssl::OPENSSL_memset(reinterpret_cast<void *>(d), v, n);
 }
 
 static inline void br_memcxor(uintptr_t d, uintptr_t s, uintptr_t n,
                               uintptr_t mask) {
-  bssl::constant_time_conditional_memxor((void *)d, (void *)s, n, mask);
+  bssl::constant_time_conditional_memxor(
+      reinterpret_cast<void *>(d), reinterpret_cast<const void *>(s), n, mask);
 }
 
 // CPU Arithmetic
@@ -60,11 +69,11 @@ static inline br_word_t br_full_sub(br_word_t x, br_word_t y, br_word_t borrow,
 
 static inline br_word_t br_full_mul(br_word_t a, br_word_t b, br_word_t *_low) {
 #if BR_WORD_MAX == UINT32_MAX
-  uint64_t r = (uint64_t)a * b;
+  uint64_t r = uint64_t{a} * b;
   *_low = r;
   return r >> 32;
 #elif defined(BORINGSSL_HAS_UINT128)
-  bssl::uint128_t r = (bssl::uint128_t)a * b;
+  bssl::uint128_t r = bssl::uint128_t{a} * b;
   *_low = r;
   return r >> 64;
 #elif defined(_M_X64)
@@ -92,7 +101,8 @@ static inline br_word_t br_declassify(br_word_t a) {
 }
 
 static inline br_word_t br_broadcast_negative(br_word_t x) {
-  return br_value_barrier((br_signed_t)x >> (sizeof(br_word_t) * 8 - 1));
+  return br_value_barrier(static_cast<br_signed_t>(x) >>
+                          (sizeof(br_word_t) * 8 - 1));
 }
 
 static inline br_word_t br_broadcast_nonzero(br_word_t x) {

@@ -170,15 +170,16 @@ static void fiat_p256_point_double(fiat_p256_felem x_out, fiat_p256_felem y_out,
                                    const fiat_p256_felem x_in,
                                    const fiat_p256_felem y_in,
                                    const fiat_p256_felem z_in) {
-  uint8_t out[3*32], in[3*32];
+  fiat_p256_felem out[3], in[3];
   static_assert(sizeof(fiat_p256_felem) == 32);
-  OPENSSL_memcpy(&in[0], x_in, 32);
-  OPENSSL_memcpy(&in[32], y_in, 32);
-  OPENSSL_memcpy(&in[64], z_in, 32);
-  p256_point_double((br_word_t)out, (br_word_t)in);
-  OPENSSL_memcpy(x_out, &out[0], 32);
-  OPENSSL_memcpy(y_out, &out[32], 32);
-  OPENSSL_memcpy(z_out, &out[64], 32);
+  OPENSSL_memcpy(in[0], x_in, 32);
+  OPENSSL_memcpy(in[1], y_in, 32);
+  OPENSSL_memcpy(in[2], z_in, 32);
+  p256_point_double(reinterpret_cast<br_word_t>(out),
+                    reinterpret_cast<br_word_t>(in));
+  OPENSSL_memcpy(x_out, out[0], 32);
+  OPENSSL_memcpy(y_out, out[1], 32);
+  OPENSSL_memcpy(z_out, out[2], 32);
 }
 
 static void fiat_p256_point_add(fiat_p256_felem x3, fiat_p256_felem y3,
@@ -188,19 +189,20 @@ static void fiat_p256_point_add(fiat_p256_felem x3, fiat_p256_felem y3,
                                 const fiat_p256_felem x2,
                                 const fiat_p256_felem y2,
                                 const fiat_p256_felem z2) {
-  uint8_t out[3 * 32], in1[3 * 32], in2[3 * 32];
+  fiat_p256_felem out[3], in1[3], in2[3];
   static_assert(sizeof(fiat_p256_felem) == 32);
-  OPENSSL_memcpy(&in1[0], x1, 32);
-  OPENSSL_memcpy(&in1[32], y1, 32);
-  OPENSSL_memcpy(&in1[64], z1, 32);
-  OPENSSL_memcpy(&in2[0], x2, 32);
-  OPENSSL_memcpy(&in2[32], y2, 32);
-  OPENSSL_memcpy(&in2[64], z2, 32);
-  p256_point_add_vartime_if_doubling((br_word_t)out, (br_word_t)in1,
-                                     (br_word_t)in2);
-  OPENSSL_memcpy(x3, &out[0], 32);
-  OPENSSL_memcpy(y3, &out[32], 32);
-  OPENSSL_memcpy(z3, &out[64], 32);
+  OPENSSL_memcpy(in1[0], x1, 32);
+  OPENSSL_memcpy(in1[1], y1, 32);
+  OPENSSL_memcpy(in1[2], z1, 32);
+  OPENSSL_memcpy(in2[0], x2, 32);
+  OPENSSL_memcpy(in2[1], y2, 32);
+  OPENSSL_memcpy(in2[2], z2, 32);
+  p256_point_add_vartime_if_doubling(reinterpret_cast<br_word_t>(out),
+                                     reinterpret_cast<br_word_t>(in1),
+                                     reinterpret_cast<br_word_t>(in2));
+  OPENSSL_memcpy(x3, out[0], 32);
+  OPENSSL_memcpy(y3, out[1], 32);
+  OPENSSL_memcpy(z3, out[2], 32);
 }
 #include "./p256_table.h"
 
