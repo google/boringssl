@@ -37,16 +37,16 @@ using namespace bssl;
 
 BSSL_NAMESPACE_BEGIN
 
-DEFINE_LHASH_OF(ASN1_OBJECT)
+DEFINE_LHASH_OF(DynamicASN1Object)
 
 BSSL_NAMESPACE_END
 
 static StaticMutex global_added_lock;
 // These globals are protected by `global_added_lock`.
-static LHASH_OF(ASN1_OBJECT) *global_added_by_data = nullptr;
-static LHASH_OF(ASN1_OBJECT) *global_added_by_nid = nullptr;
-static LHASH_OF(ASN1_OBJECT) *global_added_by_short_name = nullptr;
-static LHASH_OF(ASN1_OBJECT) *global_added_by_long_name = nullptr;
+static LHASH_OF(DynamicASN1Object) *global_added_by_data = nullptr;
+static LHASH_OF(DynamicASN1Object) *global_added_by_nid = nullptr;
+static LHASH_OF(DynamicASN1Object) *global_added_by_short_name = nullptr;
+static LHASH_OF(DynamicASN1Object) *global_added_by_long_name = nullptr;
 
 static StaticMutex global_next_nid_lock;
 static unsigned global_next_nid = NUM_NID;
@@ -61,39 +61,42 @@ ASN1_OBJECT *OBJ_dup(const ASN1_OBJECT *o) {
     return nullptr;
   }
 
-  if (!(o->flags & ASN1_OBJECT_FLAG_DYNAMIC)) {
+  if (!(FromOpaque(o)->flags & ASN1_OBJECT_FLAG_DYNAMIC)) {
     // TODO(fork): this is a little dangerous.
     return const_cast<ASN1_OBJECT *>(o);
   }
 
+  const auto *src = static_cast<const DynamicASN1Object *>(FromOpaque(o));
   UniquePtr<ASN1_OBJECT> r(ASN1_OBJECT_new());
   if (r == nullptr) {
     OPENSSL_PUT_ERROR(OBJ, ERR_R_ASN1_LIB);
     return nullptr;
   }
+  auto *dst = static_cast<DynamicASN1Object *>(FromOpaque(r.get()));
 
   // All fields of the object will be allocated.
-  r->flags = o->flags | ASN1_OBJECT_FLAG_DYNAMIC |
-             ASN1_OBJECT_FLAG_DYNAMIC_STRINGS | ASN1_OBJECT_FLAG_DYNAMIC_DATA;
+  dst->flags = src->flags | ASN1_OBJECT_FLAG_DYNAMIC |
+               ASN1_OBJECT_FLAG_DYNAMIC_STRINGS | ASN1_OBJECT_FLAG_DYNAMIC_DATA;
 
-  r->data = reinterpret_cast<uint8_t *>(OPENSSL_memdup(o->data, o->length));
-  if (o->length != 0 && r->data == nullptr) {
+  dst->data =
+      reinterpret_cast<uint8_t *>(OPENSSL_memdup(src->data, src->length));
+  if (src->length != 0 && dst->data == nullptr) {
     return nullptr;
   }
 
-  r->length = o->length;
-  r->nid = o->nid;
+  dst->length = src->length;
+  dst->nid = src->nid;
 
-  if (o->ln != nullptr) {
-    r->ln = OPENSSL_strdup(o->ln);
-    if (r->ln == nullptr) {
+  if (src->ln != nullptr) {
+    dst->ln = OPENSSL_strdup(src->ln);
+    if (dst->ln == nullptr) {
       return nullptr;
     }
   }
 
-  if (o->sn != nullptr) {
-    r->sn = OPENSSL_strdup(o->sn);
-    if (r->sn == nullptr) {
+  if (src->sn != nullptr) {
+    dst->sn = OPENSSL_strdup(src->sn);
+    if (dst->sn == nullptr) {
       return nullptr;
     }
   }
@@ -102,31 +105,17 @@ ASN1_OBJECT *OBJ_dup(const ASN1_OBJECT *o) {
 }
 
 int OBJ_cmp(const ASN1_OBJECT *a, const ASN1_OBJECT *b) {
-  if (a->length < b->length) {
+  size_t a_len = OBJ_length(a);
+  size_t b_len = OBJ_length(b);
+  if (a_len < b_len) {
     return -1;
-  } else if (a->length > b->length) {
+  } else if (a_len > b_len) {
     return 1;
   }
-  return OPENSSL_memcmp(a->data, b->data, a->length);
+  return OPENSSL_memcmp(OBJ_get0_data(a), OBJ_get0_data(b), a_len);
 }
 
-const uint8_t *OBJ_get0_data(const ASN1_OBJECT *obj) {
-  if (obj == nullptr) {
-    return nullptr;
-  }
-
-  return obj->data;
-}
-
-size_t OBJ_length(const ASN1_OBJECT *obj) {
-  if (obj == nullptr || obj->length < 0) {
-    return 0;
-  }
-
-  return (size_t)obj->length;
-}
-
-static const ASN1_OBJECT *get_builtin_object(int nid) {
+static const BuiltinASN1Object *get_builtin_object(int nid) {
   // `NID_undef` is stored separately, so all the indices are off by one. The
   // caller of this function must have a valid built-in, non-undef NID.
   BSSL_CHECK(nid > 0 && nid < NUM_NID);
@@ -147,14 +136,21 @@ int OBJ_obj2nid(const ASN1_OBJECT *obj) {
     return NID_undef;
   }
 
-  if (obj->nid != 0) {
-    return obj->nid;
+  const ASN1ObjectBase *base = FromOpaque(obj);
+  if (base->flags & ASN1_OBJECT_FLAG_BUILTIN) {
+    return base->builtin_nid;
+  }
+
+  const auto *dyn = static_cast<const DynamicASN1Object *>(base);
+  if (dyn->nid != 0) {
+    return dyn->nid;
   }
 
   {
     MutexReadLock lock(&global_added_lock);
     if (global_added_by_data != nullptr) {
-      ASN1_OBJECT *match = lh_ASN1_OBJECT_retrieve(global_added_by_data, obj);
+      DynamicASN1Object *match =
+          lh_DynamicASN1Object_retrieve(global_added_by_data, dyn);
       if (match != nullptr) {
         return match->nid;
       }
@@ -168,7 +164,7 @@ int OBJ_obj2nid(const ASN1_OBJECT *obj) {
     return NID_undef;
   }
 
-  return get_builtin_object(*nid_ptr)->nid;
+  return *nid_ptr;
 }
 
 int OBJ_cbs2nid(const CBS *cbs) {
@@ -176,8 +172,7 @@ int OBJ_cbs2nid(const CBS *cbs) {
     return NID_undef;
   }
 
-  ASN1_OBJECT obj;
-  OPENSSL_memset(&obj, 0, sizeof(obj));
+  DynamicASN1Object obj;
   obj.data = CBS_data(cbs);
   obj.length = (int)CBS_len(cbs);
 
@@ -191,17 +186,17 @@ static int short_name_cmp(const void *key, const void *element) {
   const char *name = (const char *)key;
   uint16_t nid = *((const uint16_t *)element);
 
-  return strcmp(name, get_builtin_object(nid)->sn);
+  return strcmp(name, &kObjectStrings[kObjectNames[nid].sn_offset]);
 }
 
 int OBJ_sn2nid(const char *short_name) {
   {
     MutexReadLock lock(&global_added_lock);
     if (global_added_by_short_name != nullptr) {
-      ASN1_OBJECT templ;
+      DynamicASN1Object templ;
       templ.sn = short_name;
-      ASN1_OBJECT *match =
-          lh_ASN1_OBJECT_retrieve(global_added_by_short_name, &templ);
+      DynamicASN1Object *match =
+          lh_DynamicASN1Object_retrieve(global_added_by_short_name, &templ);
       if (match != nullptr) {
         return match->nid;
       }
@@ -215,7 +210,7 @@ int OBJ_sn2nid(const char *short_name) {
     return NID_undef;
   }
 
-  return get_builtin_object(*nid_ptr)->nid;
+  return *nid_ptr;
 }
 
 // long_name_cmp is called to search the kNIDsInLongNameOrder array. The
@@ -225,17 +220,17 @@ static int long_name_cmp(const void *key, const void *element) {
   const char *name = (const char *)key;
   uint16_t nid = *((const uint16_t *)element);
 
-  return strcmp(name, get_builtin_object(nid)->ln);
+  return strcmp(name, &kObjectStrings[kObjectNames[nid].ln_offset]);
 }
 
 int OBJ_ln2nid(const char *long_name) {
   {
     MutexReadLock lock(&global_added_lock);
     if (global_added_by_long_name != nullptr) {
-      ASN1_OBJECT templ;
+      DynamicASN1Object templ;
       templ.ln = long_name;
-      ASN1_OBJECT *match =
-          lh_ASN1_OBJECT_retrieve(global_added_by_long_name, &templ);
+      DynamicASN1Object *match =
+          lh_DynamicASN1Object_retrieve(global_added_by_long_name, &templ);
       if (match != nullptr) {
         return match->nid;
       }
@@ -249,7 +244,7 @@ int OBJ_ln2nid(const char *long_name) {
     return NID_undef;
   }
 
-  return get_builtin_object(*nid_ptr)->nid;
+  return *nid_ptr;
 }
 
 int OBJ_txt2nid(const char *s) {
@@ -265,19 +260,23 @@ int OBJ_txt2nid(const char *s) {
 OPENSSL_EXPORT int OBJ_nid2cbb(CBB *out, int nid) {
   const ASN1_OBJECT *obj = OBJ_nid2obj(nid);
   return obj != nullptr &&
-         CBB_add_asn1_element(out, CBS_ASN1_OBJECT, obj->data, obj->length);
+         CBB_add_asn1_element(out, CBS_ASN1_OBJECT, OBJ_get0_data(obj),
+                              OBJ_length(obj));
 }
 
 const ASN1_OBJECT *OBJ_get_undef() {
-  static const ASN1_OBJECT kUndef = {
-      /*sn=*/SN_undef,
-      /*ln=*/LN_undef,
-      /*nid=*/NID_undef,
-      /*length=*/0,
-      /*data=*/nullptr,
-      /*flags=*/0,
-  };
+  static constexpr BuiltinASN1Object kUndef(NID_undef, 0, {});
   return &kUndef;
+}
+
+static DynamicASN1Object *lookup_added_by_nid(int nid) {
+  MutexReadLock lock(&global_added_lock);
+  if (global_added_by_nid != nullptr) {
+    DynamicASN1Object templ;
+    templ.nid = nid;
+    return lh_DynamicASN1Object_retrieve(global_added_by_nid, &templ);
+  }
+  return nullptr;
 }
 
 ASN1_OBJECT *OBJ_nid2obj(int nid) {
@@ -286,46 +285,61 @@ ASN1_OBJECT *OBJ_nid2obj(int nid) {
   }
 
   if (nid > 0 && nid < NUM_NID) {
-    const ASN1_OBJECT *obj = get_builtin_object(nid);
-    if (nid != NID_undef && obj->nid == NID_undef) {
+    const BuiltinASN1Object *obj = get_builtin_object(nid);
+    if (obj->builtin_nid == NID_undef) {
       OPENSSL_PUT_ERROR(OBJ, OBJ_R_UNKNOWN_NID);
       return nullptr;
     }
     return (ASN1_OBJECT *)obj;
   }
 
-  {
-    MutexReadLock lock(&global_added_lock);
-    if (global_added_by_nid != nullptr) {
-      ASN1_OBJECT templ;
-      templ.nid = nid;
-      ASN1_OBJECT *match = lh_ASN1_OBJECT_retrieve(global_added_by_nid, &templ);
-      if (match != nullptr) {
-        return match;
-      }
-    }
+  if (DynamicASN1Object *match = lookup_added_by_nid(nid)) {
+    return match;
   }
 
   OPENSSL_PUT_ERROR(OBJ, OBJ_R_UNKNOWN_NID);
   return nullptr;
 }
 
+// OBJ_nid2sn and OBJ_nid2ln index `kObjectNames` directly (using
+// `kInvalidNameOffset` to detect deleted-NID holes) instead of calling
+// `OBJ_nid2obj`, so callers that only map NIDs to names allow the static linker
+// to dead-strip `kObjects`.
 const char *OBJ_nid2sn(int nid) {
-  const ASN1_OBJECT *obj = OBJ_nid2obj(nid);
-  if (obj == nullptr) {
-    return nullptr;
+  if (nid >= 0 && nid < NUM_NID) {
+    uint16_t offset = kObjectNames[nid].sn_offset;
+    if (offset == kInvalidNameOffset) {
+      OPENSSL_PUT_ERROR(OBJ, OBJ_R_UNKNOWN_NID);
+      return nullptr;
+    }
+    return &kObjectStrings[offset];
   }
 
-  return obj->sn;
+  if (const DynamicASN1Object *match = lookup_added_by_nid(nid)) {
+    return match->sn;
+  }
+
+  OPENSSL_PUT_ERROR(OBJ, OBJ_R_UNKNOWN_NID);
+  return nullptr;
 }
 
 const char *OBJ_nid2ln(int nid) {
-  const ASN1_OBJECT *obj = OBJ_nid2obj(nid);
-  if (obj == nullptr) {
-    return nullptr;
+  // See comment on `OBJ_nid2sn`.
+  if (nid >= 0 && nid < NUM_NID) {
+    uint16_t offset = kObjectNames[nid].ln_offset;
+    if (offset == kInvalidNameOffset) {
+      OPENSSL_PUT_ERROR(OBJ, OBJ_R_UNKNOWN_NID);
+      return nullptr;
+    }
+    return &kObjectStrings[offset];
   }
 
-  return obj->ln;
+  if (const DynamicASN1Object *match = lookup_added_by_nid(nid)) {
+    return match->ln;
+  }
+
+  OPENSSL_PUT_ERROR(OBJ, OBJ_R_UNKNOWN_NID);
+  return nullptr;
 }
 
 static ASN1_OBJECT *create_object_with_text_oid(int (*get_nid)(),
@@ -377,7 +391,7 @@ int OBJ_obj2txt(char *out, int out_len, const ASN1_OBJECT *obj,
                 int always_return_oid) {
   // Python depends on the empty OID successfully encoding as the empty
   // string.
-  if (obj == nullptr || obj->length == 0) {
+  if (obj == nullptr || OBJ_length(obj) == 0) {
     return strlcpy_int(out, "", out_len);
   }
 
@@ -395,7 +409,7 @@ int OBJ_obj2txt(char *out, int out_len, const ASN1_OBJECT *obj,
   }
 
   CBS cbs;
-  CBS_init(&cbs, obj->data, obj->length);
+  CBS_init(&cbs, OBJ_get0_data(obj), OBJ_length(obj));
   char *txt = CBS_asn1_oid_to_text(&cbs);
   if (txt == nullptr) {
     if (out_len > 0) {
@@ -409,52 +423,59 @@ int OBJ_obj2txt(char *out, int out_len, const ASN1_OBJECT *obj,
   return ret;
 }
 
-static uint32_t hash_nid(const ASN1_OBJECT *obj) { return obj->nid; }
+static uint32_t hash_nid(const DynamicASN1Object *obj) { return obj->nid; }
 
-static int cmp_nid(const ASN1_OBJECT *a, const ASN1_OBJECT *b) {
+static int cmp_nid(const DynamicASN1Object *a, const DynamicASN1Object *b) {
   return a->nid - b->nid;
 }
 
-static uint32_t hash_data(const ASN1_OBJECT *obj) {
+static uint32_t hash_data(const DynamicASN1Object *obj) {
   return OPENSSL_hash32(obj->data, obj->length);
 }
 
-static uint32_t hash_short_name(const ASN1_OBJECT *obj) {
+static int cmp_data(const DynamicASN1Object *a, const DynamicASN1Object *b) {
+  return OBJ_cmp(a, b);
+}
+
+static uint32_t hash_short_name(const DynamicASN1Object *obj) {
   return OPENSSL_strhash(obj->sn);
 }
 
-static int cmp_short_name(const ASN1_OBJECT *a, const ASN1_OBJECT *b) {
+static int cmp_short_name(const DynamicASN1Object *a,
+                          const DynamicASN1Object *b) {
   return strcmp(a->sn, b->sn);
 }
 
-static uint32_t hash_long_name(const ASN1_OBJECT *obj) {
+static uint32_t hash_long_name(const DynamicASN1Object *obj) {
   return OPENSSL_strhash(obj->ln);
 }
 
-static int cmp_long_name(const ASN1_OBJECT *a, const ASN1_OBJECT *b) {
+static int cmp_long_name(const DynamicASN1Object *a,
+                         const DynamicASN1Object *b) {
   return strcmp(a->ln, b->ln);
 }
 
 // obj_add_object inserts `obj` into the various global hashes for run-time
 // added objects. It returns one on success or zero otherwise.
 static int obj_add_object(ASN1_OBJECT *obj) {
-  obj->flags &= ~(ASN1_OBJECT_FLAG_DYNAMIC | ASN1_OBJECT_FLAG_DYNAMIC_STRINGS |
-                  ASN1_OBJECT_FLAG_DYNAMIC_DATA);
+  ASN1ObjectBase *base = FromOpaque(obj);
+  BSSL_CHECK(!(base->flags & ASN1_OBJECT_FLAG_BUILTIN));
+  auto *dyn = static_cast<DynamicASN1Object *>(base);
 
   MutexWriteLock lock(&global_added_lock);
   if (global_added_by_nid == nullptr) {
-    global_added_by_nid = lh_ASN1_OBJECT_new(hash_nid, cmp_nid);
+    global_added_by_nid = lh_DynamicASN1Object_new(hash_nid, cmp_nid);
   }
   if (global_added_by_data == nullptr) {
-    global_added_by_data = lh_ASN1_OBJECT_new(hash_data, OBJ_cmp);
+    global_added_by_data = lh_DynamicASN1Object_new(hash_data, cmp_data);
   }
   if (global_added_by_short_name == nullptr) {
     global_added_by_short_name =
-        lh_ASN1_OBJECT_new(hash_short_name, cmp_short_name);
+        lh_DynamicASN1Object_new(hash_short_name, cmp_short_name);
   }
   if (global_added_by_long_name == nullptr) {
     global_added_by_long_name =
-        lh_ASN1_OBJECT_new(hash_long_name, cmp_long_name);
+        lh_DynamicASN1Object_new(hash_long_name, cmp_long_name);
   }
 
   if (global_added_by_nid == nullptr ||         //
@@ -468,16 +489,27 @@ static int obj_add_object(ASN1_OBJECT *obj) {
   // that was evicted from the hashes) because we don't have a reference count
   // on ASN1_OBJECT values. Also, we should never have duplicates nids and so
   // should always have objects in `global_added_by_nid`.
-  ASN1_OBJECT *old_object;
-  int ok = lh_ASN1_OBJECT_insert(global_added_by_nid, &old_object, obj);
-  if (obj->length != 0 && obj->data != nullptr) {
-    ok &= lh_ASN1_OBJECT_insert(global_added_by_data, &old_object, obj);
+  DynamicASN1Object *old_object;
+  if (!lh_DynamicASN1Object_insert(global_added_by_nid, &old_object, dyn)) {
+    return 0;
   }
-  if (obj->sn != nullptr) {
-    ok &= lh_ASN1_OBJECT_insert(global_added_by_short_name, &old_object, obj);
+
+  // Clear the dynamic flags once `dyn` is owned by the global hash tables, so
+  // an earlier allocation failure still lets `OBJ_create` free it cleanly.
+  dyn->flags &= ~(ASN1_OBJECT_FLAG_DYNAMIC | ASN1_OBJECT_FLAG_DYNAMIC_STRINGS |
+                  ASN1_OBJECT_FLAG_DYNAMIC_DATA);
+
+  int ok = 1;
+  if (dyn->length != 0 && dyn->data != nullptr) {
+    ok &= lh_DynamicASN1Object_insert(global_added_by_data, &old_object, dyn);
   }
-  if (obj->ln != nullptr) {
-    ok &= lh_ASN1_OBJECT_insert(global_added_by_long_name, &old_object, obj);
+  if (dyn->sn != nullptr) {
+    ok &= lh_DynamicASN1Object_insert(global_added_by_short_name, &old_object,
+                                      dyn);
+  }
+  if (dyn->ln != nullptr) {
+    ok &= lh_DynamicASN1Object_insert(global_added_by_long_name, &old_object,
+                                      dyn);
   }
   return ok;
 }
@@ -486,9 +518,10 @@ int OBJ_create(const char *oid, const char *short_name, const char *long_name) {
   ASN1_OBJECT *op =
       create_object_with_text_oid(obj_next_nid, oid, short_name, long_name);
   if (op == nullptr || !obj_add_object(op)) {
+    ASN1_OBJECT_free(op);
     return NID_undef;
   }
-  return op->nid;
+  return asn1_object_nid(op);
 }
 
 void OBJ_cleanup() {}

@@ -18,8883 +18,3289 @@
 BSSL_NAMESPACE_BEGIN
 #define NUM_NID 981
 
-static const uint8_t kObjectData[] = {
-    /* NID_rsadsi */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    /* NID_pkcs */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    /* NID_md2 */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x02,
-    0x02,
-    /* NID_md5 */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x02,
-    0x05,
-    /* NID_rc4 */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x03,
-    0x04,
-    /* NID_rsaEncryption */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x01,
-    0x01,
-    /* NID_md2WithRSAEncryption */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x01,
-    0x02,
-    /* NID_md5WithRSAEncryption */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x01,
-    0x04,
-    /* NID_pbeWithMD2AndDES_CBC */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x05,
-    0x01,
-    /* NID_pbeWithMD5AndDES_CBC */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x05,
-    0x03,
-    /* NID_X500 */
-    0x55,
-    /* NID_X509 */
-    0x55,
-    0x04,
-    /* NID_commonName */
-    0x55,
-    0x04,
-    0x03,
-    /* NID_countryName */
-    0x55,
-    0x04,
-    0x06,
-    /* NID_localityName */
-    0x55,
-    0x04,
-    0x07,
-    /* NID_stateOrProvinceName */
-    0x55,
-    0x04,
-    0x08,
-    /* NID_organizationName */
-    0x55,
-    0x04,
-    0x0a,
-    /* NID_organizationalUnitName */
-    0x55,
-    0x04,
-    0x0b,
-    /* NID_rsa */
-    0x55,
-    0x08,
-    0x01,
-    0x01,
-    /* NID_pkcs7 */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x07,
-    /* NID_pkcs7_data */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x07,
-    0x01,
-    /* NID_pkcs7_signed */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x07,
-    0x02,
-    /* NID_pkcs7_enveloped */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x07,
-    0x03,
-    /* NID_pkcs7_signedAndEnveloped */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x07,
-    0x04,
-    /* NID_pkcs7_digest */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x07,
-    0x05,
-    /* NID_pkcs7_encrypted */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x07,
-    0x06,
-    /* NID_pkcs3 */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x03,
-    /* NID_dhKeyAgreement */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x03,
-    0x01,
-    /* NID_des_ecb */
-    0x2b,
-    0x0e,
-    0x03,
-    0x02,
-    0x06,
-    /* NID_des_cfb64 */
-    0x2b,
-    0x0e,
-    0x03,
-    0x02,
-    0x09,
-    /* NID_des_cbc */
-    0x2b,
-    0x0e,
-    0x03,
-    0x02,
-    0x07,
-    /* NID_des_ede_ecb */
-    0x2b,
-    0x0e,
-    0x03,
-    0x02,
-    0x11,
-    /* NID_idea_cbc */
-    0x2b,
-    0x06,
-    0x01,
-    0x04,
-    0x01,
-    0x81,
-    0x3c,
-    0x07,
-    0x01,
-    0x01,
-    0x02,
-    /* NID_rc2_cbc */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x03,
-    0x02,
-    /* NID_sha */
-    0x2b,
-    0x0e,
-    0x03,
-    0x02,
-    0x12,
-    /* NID_shaWithRSAEncryption */
-    0x2b,
-    0x0e,
-    0x03,
-    0x02,
-    0x0f,
-    /* NID_des_ede3_cbc */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x03,
-    0x07,
-    /* NID_des_ofb64 */
-    0x2b,
-    0x0e,
-    0x03,
-    0x02,
-    0x08,
-    /* NID_pkcs9 */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x09,
-    /* NID_pkcs9_emailAddress */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x09,
-    0x01,
-    /* NID_pkcs9_unstructuredName */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x09,
-    0x02,
-    /* NID_pkcs9_contentType */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x09,
-    0x03,
-    /* NID_pkcs9_messageDigest */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x09,
-    0x04,
-    /* NID_pkcs9_signingTime */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x09,
-    0x05,
-    /* NID_pkcs9_countersignature */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x09,
-    0x06,
-    /* NID_pkcs9_challengePassword */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x09,
-    0x07,
-    /* NID_pkcs9_unstructuredAddress */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x09,
-    0x08,
-    /* NID_pkcs9_extCertAttributes */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x09,
-    0x09,
-    /* NID_netscape */
-    0x60,
-    0x86,
-    0x48,
-    0x01,
-    0x86,
-    0xf8,
-    0x42,
-    /* NID_netscape_cert_extension */
-    0x60,
-    0x86,
-    0x48,
-    0x01,
-    0x86,
-    0xf8,
-    0x42,
-    0x01,
-    /* NID_netscape_data_type */
-    0x60,
-    0x86,
-    0x48,
-    0x01,
-    0x86,
-    0xf8,
-    0x42,
-    0x02,
-    /* NID_sha1 */
-    0x2b,
-    0x0e,
-    0x03,
-    0x02,
-    0x1a,
-    /* NID_sha1WithRSAEncryption */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x01,
-    0x05,
-    /* NID_dsaWithSHA */
-    0x2b,
-    0x0e,
-    0x03,
-    0x02,
-    0x0d,
-    /* NID_dsa_2 */
-    0x2b,
-    0x0e,
-    0x03,
-    0x02,
-    0x0c,
-    /* NID_pbeWithSHA1AndRC2_CBC */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x05,
-    0x0b,
-    /* NID_id_pbkdf2 */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x05,
-    0x0c,
-    /* NID_dsaWithSHA1_2 */
-    0x2b,
-    0x0e,
-    0x03,
-    0x02,
-    0x1b,
-    /* NID_netscape_cert_type */
-    0x60,
-    0x86,
-    0x48,
-    0x01,
-    0x86,
-    0xf8,
-    0x42,
-    0x01,
-    0x01,
-    /* NID_netscape_base_url */
-    0x60,
-    0x86,
-    0x48,
-    0x01,
-    0x86,
-    0xf8,
-    0x42,
-    0x01,
-    0x02,
-    /* NID_netscape_revocation_url */
-    0x60,
-    0x86,
-    0x48,
-    0x01,
-    0x86,
-    0xf8,
-    0x42,
-    0x01,
-    0x03,
-    /* NID_netscape_ca_revocation_url */
-    0x60,
-    0x86,
-    0x48,
-    0x01,
-    0x86,
-    0xf8,
-    0x42,
-    0x01,
-    0x04,
-    /* NID_netscape_renewal_url */
-    0x60,
-    0x86,
-    0x48,
-    0x01,
-    0x86,
-    0xf8,
-    0x42,
-    0x01,
-    0x07,
-    /* NID_netscape_ca_policy_url */
-    0x60,
-    0x86,
-    0x48,
-    0x01,
-    0x86,
-    0xf8,
-    0x42,
-    0x01,
-    0x08,
-    /* NID_netscape_ssl_server_name */
-    0x60,
-    0x86,
-    0x48,
-    0x01,
-    0x86,
-    0xf8,
-    0x42,
-    0x01,
-    0x0c,
-    /* NID_netscape_comment */
-    0x60,
-    0x86,
-    0x48,
-    0x01,
-    0x86,
-    0xf8,
-    0x42,
-    0x01,
-    0x0d,
-    /* NID_netscape_cert_sequence */
-    0x60,
-    0x86,
-    0x48,
-    0x01,
-    0x86,
-    0xf8,
-    0x42,
-    0x02,
-    0x05,
-    /* NID_id_ce */
-    0x55,
-    0x1d,
-    /* NID_subject_key_identifier */
-    0x55,
-    0x1d,
-    0x0e,
-    /* NID_key_usage */
-    0x55,
-    0x1d,
-    0x0f,
-    /* NID_private_key_usage_period */
-    0x55,
-    0x1d,
-    0x10,
-    /* NID_subject_alt_name */
-    0x55,
-    0x1d,
-    0x11,
-    /* NID_issuer_alt_name */
-    0x55,
-    0x1d,
-    0x12,
-    /* NID_basic_constraints */
-    0x55,
-    0x1d,
-    0x13,
-    /* NID_crl_number */
-    0x55,
-    0x1d,
-    0x14,
-    /* NID_certificate_policies */
-    0x55,
-    0x1d,
-    0x20,
-    /* NID_authority_key_identifier */
-    0x55,
-    0x1d,
-    0x23,
-    /* NID_bf_cbc */
-    0x2b,
-    0x06,
-    0x01,
-    0x04,
-    0x01,
-    0x97,
-    0x55,
-    0x01,
-    0x02,
-    /* NID_mdc2 */
-    0x55,
-    0x08,
-    0x03,
-    0x65,
-    /* NID_mdc2WithRSA */
-    0x55,
-    0x08,
-    0x03,
-    0x64,
-    /* NID_givenName */
-    0x55,
-    0x04,
-    0x2a,
-    /* NID_surname */
-    0x55,
-    0x04,
-    0x04,
-    /* NID_initials */
-    0x55,
-    0x04,
-    0x2b,
-    /* NID_crl_distribution_points */
-    0x55,
-    0x1d,
-    0x1f,
-    /* NID_md5WithRSA */
-    0x2b,
-    0x0e,
-    0x03,
-    0x02,
-    0x03,
-    /* NID_serialNumber */
-    0x55,
-    0x04,
-    0x05,
-    /* NID_title */
-    0x55,
-    0x04,
-    0x0c,
-    /* NID_description */
-    0x55,
-    0x04,
-    0x0d,
-    /* NID_cast5_cbc */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf6,
-    0x7d,
-    0x07,
-    0x42,
-    0x0a,
-    /* NID_pbeWithMD5AndCast5_CBC */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf6,
-    0x7d,
-    0x07,
-    0x42,
-    0x0c,
-    /* NID_dsaWithSHA1 */
-    0x2a,
-    0x86,
-    0x48,
-    0xce,
-    0x38,
-    0x04,
-    0x03,
-    /* NID_sha1WithRSA */
-    0x2b,
-    0x0e,
-    0x03,
-    0x02,
-    0x1d,
-    /* NID_dsa */
-    0x2a,
-    0x86,
-    0x48,
-    0xce,
-    0x38,
-    0x04,
-    0x01,
-    /* NID_ripemd160 */
-    0x2b,
-    0x24,
-    0x03,
-    0x02,
-    0x01,
-    /* NID_ripemd160WithRSA */
-    0x2b,
-    0x24,
-    0x03,
-    0x03,
-    0x01,
-    0x02,
-    /* NID_rc5_cbc */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x03,
-    0x08,
-    /* NID_zlib_compression */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x09,
-    0x10,
-    0x03,
-    0x08,
-    /* NID_ext_key_usage */
-    0x55,
-    0x1d,
-    0x25,
-    /* NID_id_pkix */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    /* NID_id_kp */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x03,
-    /* NID_server_auth */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x03,
-    0x01,
-    /* NID_client_auth */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x03,
-    0x02,
-    /* NID_code_sign */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x03,
-    0x03,
-    /* NID_email_protect */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x03,
-    0x04,
-    /* NID_time_stamp */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x03,
-    0x08,
-    /* NID_ms_code_ind */
-    0x2b,
-    0x06,
-    0x01,
-    0x04,
-    0x01,
-    0x82,
-    0x37,
-    0x02,
-    0x01,
-    0x15,
-    /* NID_ms_code_com */
-    0x2b,
-    0x06,
-    0x01,
-    0x04,
-    0x01,
-    0x82,
-    0x37,
-    0x02,
-    0x01,
-    0x16,
-    /* NID_ms_ctl_sign */
-    0x2b,
-    0x06,
-    0x01,
-    0x04,
-    0x01,
-    0x82,
-    0x37,
-    0x0a,
-    0x03,
-    0x01,
-    /* NID_ms_sgc */
-    0x2b,
-    0x06,
-    0x01,
-    0x04,
-    0x01,
-    0x82,
-    0x37,
-    0x0a,
-    0x03,
-    0x03,
-    /* NID_ms_efs */
-    0x2b,
-    0x06,
-    0x01,
-    0x04,
-    0x01,
-    0x82,
-    0x37,
-    0x0a,
-    0x03,
-    0x04,
-    /* NID_ns_sgc */
-    0x60,
-    0x86,
-    0x48,
-    0x01,
-    0x86,
-    0xf8,
-    0x42,
-    0x04,
-    0x01,
-    /* NID_delta_crl */
-    0x55,
-    0x1d,
-    0x1b,
-    /* NID_crl_reason */
-    0x55,
-    0x1d,
-    0x15,
-    /* NID_invalidity_date */
-    0x55,
-    0x1d,
-    0x18,
-    /* NID_sxnet */
-    0x2b,
-    0x65,
-    0x01,
-    0x04,
-    0x01,
-    /* NID_pbe_WithSHA1And128BitRC4 */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x0c,
-    0x01,
-    0x01,
-    /* NID_pbe_WithSHA1And40BitRC4 */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x0c,
-    0x01,
-    0x02,
-    /* NID_pbe_WithSHA1And3_Key_TripleDES_CBC */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x0c,
-    0x01,
-    0x03,
-    /* NID_pbe_WithSHA1And2_Key_TripleDES_CBC */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x0c,
-    0x01,
-    0x04,
-    /* NID_pbe_WithSHA1And128BitRC2_CBC */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x0c,
-    0x01,
-    0x05,
-    /* NID_pbe_WithSHA1And40BitRC2_CBC */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x0c,
-    0x01,
-    0x06,
-    /* NID_keyBag */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x0c,
-    0x0a,
-    0x01,
-    0x01,
-    /* NID_pkcs8ShroudedKeyBag */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x0c,
-    0x0a,
-    0x01,
-    0x02,
-    /* NID_certBag */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x0c,
-    0x0a,
-    0x01,
-    0x03,
-    /* NID_crlBag */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x0c,
-    0x0a,
-    0x01,
-    0x04,
-    /* NID_secretBag */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x0c,
-    0x0a,
-    0x01,
-    0x05,
-    /* NID_safeContentsBag */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x0c,
-    0x0a,
-    0x01,
-    0x06,
-    /* NID_friendlyName */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x09,
-    0x14,
-    /* NID_localKeyID */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x09,
-    0x15,
-    /* NID_x509Certificate */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x09,
-    0x16,
-    0x01,
-    /* NID_sdsiCertificate */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x09,
-    0x16,
-    0x02,
-    /* NID_x509Crl */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x09,
-    0x17,
-    0x01,
-    /* NID_pbes2 */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x05,
-    0x0d,
-    /* NID_pbmac1 */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x05,
-    0x0e,
-    /* NID_hmacWithSHA1 */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x02,
-    0x07,
-    /* NID_id_qt_cps */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x02,
-    0x01,
-    /* NID_id_qt_unotice */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x02,
-    0x02,
-    /* NID_SMIMECapabilities */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x09,
-    0x0f,
-    /* NID_pbeWithMD2AndRC2_CBC */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x05,
-    0x04,
-    /* NID_pbeWithMD5AndRC2_CBC */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x05,
-    0x06,
-    /* NID_pbeWithSHA1AndDES_CBC */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x05,
-    0x0a,
-    /* NID_ms_ext_req */
-    0x2b,
-    0x06,
-    0x01,
-    0x04,
-    0x01,
-    0x82,
-    0x37,
-    0x02,
-    0x01,
-    0x0e,
-    /* NID_ext_req */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x09,
-    0x0e,
-    /* NID_name */
-    0x55,
-    0x04,
-    0x29,
-    /* NID_dnQualifier */
-    0x55,
-    0x04,
-    0x2e,
-    /* NID_id_pe */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x01,
-    /* NID_id_ad */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x30,
-    /* NID_info_access */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x01,
-    0x01,
-    /* NID_ad_OCSP */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x30,
-    0x01,
-    /* NID_ad_ca_issuers */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x30,
-    0x02,
-    /* NID_OCSP_sign */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x03,
-    0x09,
-    /* NID_member_body */
-    0x2a,
-    /* NID_ISO_US */
-    0x2a,
-    0x86,
-    0x48,
-    /* NID_X9_57 */
-    0x2a,
-    0x86,
-    0x48,
-    0xce,
-    0x38,
-    /* NID_X9cm */
-    0x2a,
-    0x86,
-    0x48,
-    0xce,
-    0x38,
-    0x04,
-    /* NID_pkcs1 */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x01,
-    /* NID_pkcs5 */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x05,
-    /* NID_SMIME */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x09,
-    0x10,
-    /* NID_id_smime_mod */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x09,
-    0x10,
-    0x00,
-    /* NID_id_smime_ct */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x09,
-    0x10,
-    0x01,
-    /* NID_id_smime_aa */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x09,
-    0x10,
-    0x02,
-    /* NID_id_smime_alg */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x09,
-    0x10,
-    0x03,
-    /* NID_id_smime_cd */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x09,
-    0x10,
-    0x04,
-    /* NID_id_smime_spq */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x09,
-    0x10,
-    0x05,
-    /* NID_id_smime_cti */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x09,
-    0x10,
-    0x06,
-    /* NID_id_smime_mod_cms */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x09,
-    0x10,
-    0x00,
-    0x01,
-    /* NID_id_smime_mod_ess */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x09,
-    0x10,
-    0x00,
-    0x02,
-    /* NID_id_smime_mod_oid */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x09,
-    0x10,
-    0x00,
-    0x03,
-    /* NID_id_smime_mod_msg_v3 */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x09,
-    0x10,
-    0x00,
-    0x04,
-    /* NID_id_smime_mod_ets_eSignature_88 */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x09,
-    0x10,
-    0x00,
-    0x05,
-    /* NID_id_smime_mod_ets_eSignature_97 */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x09,
-    0x10,
-    0x00,
-    0x06,
-    /* NID_id_smime_mod_ets_eSigPolicy_88 */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x09,
-    0x10,
-    0x00,
-    0x07,
-    /* NID_id_smime_mod_ets_eSigPolicy_97 */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x09,
-    0x10,
-    0x00,
-    0x08,
-    /* NID_id_smime_ct_receipt */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x09,
-    0x10,
-    0x01,
-    0x01,
-    /* NID_id_smime_ct_authData */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x09,
-    0x10,
-    0x01,
-    0x02,
-    /* NID_id_smime_ct_publishCert */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x09,
-    0x10,
-    0x01,
-    0x03,
-    /* NID_id_smime_ct_TSTInfo */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x09,
-    0x10,
-    0x01,
-    0x04,
-    /* NID_id_smime_ct_TDTInfo */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x09,
-    0x10,
-    0x01,
-    0x05,
-    /* NID_id_smime_ct_contentInfo */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x09,
-    0x10,
-    0x01,
-    0x06,
-    /* NID_id_smime_ct_DVCSRequestData */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x09,
-    0x10,
-    0x01,
-    0x07,
-    /* NID_id_smime_ct_DVCSResponseData */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x09,
-    0x10,
-    0x01,
-    0x08,
-    /* NID_id_smime_aa_receiptRequest */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x09,
-    0x10,
-    0x02,
-    0x01,
-    /* NID_id_smime_aa_securityLabel */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x09,
-    0x10,
-    0x02,
-    0x02,
-    /* NID_id_smime_aa_mlExpandHistory */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x09,
-    0x10,
-    0x02,
-    0x03,
-    /* NID_id_smime_aa_contentHint */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x09,
-    0x10,
-    0x02,
-    0x04,
-    /* NID_id_smime_aa_msgSigDigest */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x09,
-    0x10,
-    0x02,
-    0x05,
-    /* NID_id_smime_aa_encapContentType */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x09,
-    0x10,
-    0x02,
-    0x06,
-    /* NID_id_smime_aa_contentIdentifier */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x09,
-    0x10,
-    0x02,
-    0x07,
-    /* NID_id_smime_aa_macValue */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x09,
-    0x10,
-    0x02,
-    0x08,
-    /* NID_id_smime_aa_equivalentLabels */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x09,
-    0x10,
-    0x02,
-    0x09,
-    /* NID_id_smime_aa_contentReference */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x09,
-    0x10,
-    0x02,
-    0x0a,
-    /* NID_id_smime_aa_encrypKeyPref */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x09,
-    0x10,
-    0x02,
-    0x0b,
-    /* NID_id_smime_aa_signingCertificate */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x09,
-    0x10,
-    0x02,
-    0x0c,
-    /* NID_id_smime_aa_smimeEncryptCerts */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x09,
-    0x10,
-    0x02,
-    0x0d,
-    /* NID_id_smime_aa_timeStampToken */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x09,
-    0x10,
-    0x02,
-    0x0e,
-    /* NID_id_smime_aa_ets_sigPolicyId */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x09,
-    0x10,
-    0x02,
-    0x0f,
-    /* NID_id_smime_aa_ets_commitmentType */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x09,
-    0x10,
-    0x02,
-    0x10,
-    /* NID_id_smime_aa_ets_signerLocation */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x09,
-    0x10,
-    0x02,
-    0x11,
-    /* NID_id_smime_aa_ets_signerAttr */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x09,
-    0x10,
-    0x02,
-    0x12,
-    /* NID_id_smime_aa_ets_otherSigCert */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x09,
-    0x10,
-    0x02,
-    0x13,
-    /* NID_id_smime_aa_ets_contentTimestamp */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x09,
-    0x10,
-    0x02,
-    0x14,
-    /* NID_id_smime_aa_ets_CertificateRefs */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x09,
-    0x10,
-    0x02,
-    0x15,
-    /* NID_id_smime_aa_ets_RevocationRefs */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x09,
-    0x10,
-    0x02,
-    0x16,
-    /* NID_id_smime_aa_ets_certValues */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x09,
-    0x10,
-    0x02,
-    0x17,
-    /* NID_id_smime_aa_ets_revocationValues */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x09,
-    0x10,
-    0x02,
-    0x18,
-    /* NID_id_smime_aa_ets_escTimeStamp */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x09,
-    0x10,
-    0x02,
-    0x19,
-    /* NID_id_smime_aa_ets_certCRLTimestamp */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x09,
-    0x10,
-    0x02,
-    0x1a,
-    /* NID_id_smime_aa_ets_archiveTimeStamp */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x09,
-    0x10,
-    0x02,
-    0x1b,
-    /* NID_id_smime_aa_signatureType */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x09,
-    0x10,
-    0x02,
-    0x1c,
-    /* NID_id_smime_aa_dvcs_dvc */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x09,
-    0x10,
-    0x02,
-    0x1d,
-    /* NID_id_smime_alg_ESDHwith3DES */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x09,
-    0x10,
-    0x03,
-    0x01,
-    /* NID_id_smime_alg_ESDHwithRC2 */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x09,
-    0x10,
-    0x03,
-    0x02,
-    /* NID_id_smime_alg_3DESwrap */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x09,
-    0x10,
-    0x03,
-    0x03,
-    /* NID_id_smime_alg_RC2wrap */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x09,
-    0x10,
-    0x03,
-    0x04,
-    /* NID_id_smime_alg_ESDH */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x09,
-    0x10,
-    0x03,
-    0x05,
-    /* NID_id_smime_alg_CMS3DESwrap */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x09,
-    0x10,
-    0x03,
-    0x06,
-    /* NID_id_smime_alg_CMSRC2wrap */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x09,
-    0x10,
-    0x03,
-    0x07,
-    /* NID_id_smime_cd_ldap */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x09,
-    0x10,
-    0x04,
-    0x01,
-    /* NID_id_smime_spq_ets_sqt_uri */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x09,
-    0x10,
-    0x05,
-    0x01,
-    /* NID_id_smime_spq_ets_sqt_unotice */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x09,
-    0x10,
-    0x05,
-    0x02,
-    /* NID_id_smime_cti_ets_proofOfOrigin */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x09,
-    0x10,
-    0x06,
-    0x01,
-    /* NID_id_smime_cti_ets_proofOfReceipt */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x09,
-    0x10,
-    0x06,
-    0x02,
-    /* NID_id_smime_cti_ets_proofOfDelivery */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x09,
-    0x10,
-    0x06,
-    0x03,
-    /* NID_id_smime_cti_ets_proofOfSender */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x09,
-    0x10,
-    0x06,
-    0x04,
-    /* NID_id_smime_cti_ets_proofOfApproval */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x09,
-    0x10,
-    0x06,
-    0x05,
-    /* NID_id_smime_cti_ets_proofOfCreation */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x09,
-    0x10,
-    0x06,
-    0x06,
-    /* NID_md4 */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x02,
-    0x04,
-    /* NID_id_pkix_mod */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x00,
-    /* NID_id_qt */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x02,
-    /* NID_id_it */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x04,
-    /* NID_id_pkip */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x05,
-    /* NID_id_alg */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x06,
-    /* NID_id_cmc */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x07,
-    /* NID_id_on */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x08,
-    /* NID_id_pda */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x09,
-    /* NID_id_aca */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x0a,
-    /* NID_id_qcs */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x0b,
-    /* NID_id_cct */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x0c,
-    /* NID_id_pkix1_explicit_88 */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x00,
-    0x01,
-    /* NID_id_pkix1_implicit_88 */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x00,
-    0x02,
-    /* NID_id_pkix1_explicit_93 */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x00,
-    0x03,
-    /* NID_id_pkix1_implicit_93 */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x00,
-    0x04,
-    /* NID_id_mod_crmf */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x00,
-    0x05,
-    /* NID_id_mod_cmc */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x00,
-    0x06,
-    /* NID_id_mod_kea_profile_88 */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x00,
-    0x07,
-    /* NID_id_mod_kea_profile_93 */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x00,
-    0x08,
-    /* NID_id_mod_cmp */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x00,
-    0x09,
-    /* NID_id_mod_qualified_cert_88 */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x00,
-    0x0a,
-    /* NID_id_mod_qualified_cert_93 */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x00,
-    0x0b,
-    /* NID_id_mod_attribute_cert */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x00,
-    0x0c,
-    /* NID_id_mod_timestamp_protocol */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x00,
-    0x0d,
-    /* NID_id_mod_ocsp */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x00,
-    0x0e,
-    /* NID_id_mod_dvcs */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x00,
-    0x0f,
-    /* NID_id_mod_cmp2000 */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x00,
-    0x10,
-    /* NID_biometricInfo */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x01,
-    0x02,
-    /* NID_qcStatements */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x01,
-    0x03,
-    /* NID_ac_auditEntity */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x01,
-    0x04,
-    /* NID_ac_targeting */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x01,
-    0x05,
-    /* NID_aaControls */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x01,
-    0x06,
-    /* NID_sbgp_ipAddrBlock */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x01,
-    0x07,
-    /* NID_sbgp_autonomousSysNum */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x01,
-    0x08,
-    /* NID_sbgp_routerIdentifier */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x01,
-    0x09,
-    /* NID_textNotice */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x02,
-    0x03,
-    /* NID_ipsecEndSystem */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x03,
-    0x05,
-    /* NID_ipsecTunnel */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x03,
-    0x06,
-    /* NID_ipsecUser */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x03,
-    0x07,
-    /* NID_dvcs */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x03,
-    0x0a,
-    /* NID_id_it_caProtEncCert */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x04,
-    0x01,
-    /* NID_id_it_signKeyPairTypes */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x04,
-    0x02,
-    /* NID_id_it_encKeyPairTypes */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x04,
-    0x03,
-    /* NID_id_it_preferredSymmAlg */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x04,
-    0x04,
-    /* NID_id_it_caKeyUpdateInfo */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x04,
-    0x05,
-    /* NID_id_it_currentCRL */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x04,
-    0x06,
-    /* NID_id_it_unsupportedOIDs */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x04,
-    0x07,
-    /* NID_id_it_subscriptionRequest */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x04,
-    0x08,
-    /* NID_id_it_subscriptionResponse */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x04,
-    0x09,
-    /* NID_id_it_keyPairParamReq */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x04,
-    0x0a,
-    /* NID_id_it_keyPairParamRep */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x04,
-    0x0b,
-    /* NID_id_it_revPassphrase */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x04,
-    0x0c,
-    /* NID_id_it_implicitConfirm */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x04,
-    0x0d,
-    /* NID_id_it_confirmWaitTime */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x04,
-    0x0e,
-    /* NID_id_it_origPKIMessage */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x04,
-    0x0f,
-    /* NID_id_regCtrl */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x05,
-    0x01,
-    /* NID_id_regInfo */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x05,
-    0x02,
-    /* NID_id_regCtrl_regToken */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x05,
-    0x01,
-    0x01,
-    /* NID_id_regCtrl_authenticator */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x05,
-    0x01,
-    0x02,
-    /* NID_id_regCtrl_pkiPublicationInfo */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x05,
-    0x01,
-    0x03,
-    /* NID_id_regCtrl_pkiArchiveOptions */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x05,
-    0x01,
-    0x04,
-    /* NID_id_regCtrl_oldCertID */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x05,
-    0x01,
-    0x05,
-    /* NID_id_regCtrl_protocolEncrKey */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x05,
-    0x01,
-    0x06,
-    /* NID_id_regInfo_utf8Pairs */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x05,
-    0x02,
-    0x01,
-    /* NID_id_regInfo_certReq */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x05,
-    0x02,
-    0x02,
-    /* NID_id_alg_des40 */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x06,
-    0x01,
-    /* NID_id_alg_noSignature */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x06,
-    0x02,
-    /* NID_id_alg_dh_sig_hmac_sha1 */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x06,
-    0x03,
-    /* NID_id_alg_dh_pop */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x06,
-    0x04,
-    /* NID_id_cmc_statusInfo */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x07,
-    0x01,
-    /* NID_id_cmc_identification */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x07,
-    0x02,
-    /* NID_id_cmc_identityProof */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x07,
-    0x03,
-    /* NID_id_cmc_dataReturn */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x07,
-    0x04,
-    /* NID_id_cmc_transactionId */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x07,
-    0x05,
-    /* NID_id_cmc_senderNonce */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x07,
-    0x06,
-    /* NID_id_cmc_recipientNonce */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x07,
-    0x07,
-    /* NID_id_cmc_addExtensions */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x07,
-    0x08,
-    /* NID_id_cmc_encryptedPOP */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x07,
-    0x09,
-    /* NID_id_cmc_decryptedPOP */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x07,
-    0x0a,
-    /* NID_id_cmc_lraPOPWitness */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x07,
-    0x0b,
-    /* NID_id_cmc_getCert */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x07,
-    0x0f,
-    /* NID_id_cmc_getCRL */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x07,
-    0x10,
-    /* NID_id_cmc_revokeRequest */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x07,
-    0x11,
-    /* NID_id_cmc_regInfo */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x07,
-    0x12,
-    /* NID_id_cmc_responseInfo */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x07,
-    0x13,
-    /* NID_id_cmc_queryPending */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x07,
-    0x15,
-    /* NID_id_cmc_popLinkRandom */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x07,
-    0x16,
-    /* NID_id_cmc_popLinkWitness */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x07,
-    0x17,
-    /* NID_id_cmc_confirmCertAcceptance */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x07,
-    0x18,
-    /* NID_id_on_personalData */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x08,
-    0x01,
-    /* NID_id_pda_dateOfBirth */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x09,
-    0x01,
-    /* NID_id_pda_placeOfBirth */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x09,
-    0x02,
-    /* NID_id_pda_gender */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x09,
-    0x03,
-    /* NID_id_pda_countryOfCitizenship */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x09,
-    0x04,
-    /* NID_id_pda_countryOfResidence */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x09,
-    0x05,
-    /* NID_id_aca_authenticationInfo */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x0a,
-    0x01,
-    /* NID_id_aca_accessIdentity */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x0a,
-    0x02,
-    /* NID_id_aca_chargingIdentity */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x0a,
-    0x03,
-    /* NID_id_aca_group */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x0a,
-    0x04,
-    /* NID_id_aca_role */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x0a,
-    0x05,
-    /* NID_id_qcs_pkixQCSyntax_v1 */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x0b,
-    0x01,
-    /* NID_id_cct_crs */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x0c,
-    0x01,
-    /* NID_id_cct_PKIData */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x0c,
-    0x02,
-    /* NID_id_cct_PKIResponse */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x0c,
-    0x03,
-    /* NID_ad_timeStamping */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x30,
-    0x03,
-    /* NID_ad_dvcs */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x30,
-    0x04,
-    /* NID_id_pkix_OCSP_basic */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x30,
-    0x01,
-    0x01,
-    /* NID_id_pkix_OCSP_Nonce */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x30,
-    0x01,
-    0x02,
-    /* NID_id_pkix_OCSP_CrlID */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x30,
-    0x01,
-    0x03,
-    /* NID_id_pkix_OCSP_acceptableResponses */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x30,
-    0x01,
-    0x04,
-    /* NID_id_pkix_OCSP_noCheck */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x30,
-    0x01,
-    0x05,
-    /* NID_id_pkix_OCSP_archiveCutoff */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x30,
-    0x01,
-    0x06,
-    /* NID_id_pkix_OCSP_serviceLocator */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x30,
-    0x01,
-    0x07,
-    /* NID_id_pkix_OCSP_extendedStatus */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x30,
-    0x01,
-    0x08,
-    /* NID_id_pkix_OCSP_valid */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x30,
-    0x01,
-    0x09,
-    /* NID_id_pkix_OCSP_path */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x30,
-    0x01,
-    0x0a,
-    /* NID_id_pkix_OCSP_trustRoot */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x30,
-    0x01,
-    0x0b,
-    /* NID_algorithm */
-    0x2b,
-    0x0e,
-    0x03,
-    0x02,
-    /* NID_rsaSignature */
-    0x2b,
-    0x0e,
-    0x03,
-    0x02,
-    0x0b,
-    /* NID_X500algorithms */
-    0x55,
-    0x08,
-    /* NID_org */
-    0x2b,
-    /* NID_dod */
-    0x2b,
-    0x06,
-    /* NID_iana */
-    0x2b,
-    0x06,
-    0x01,
-    /* NID_Directory */
-    0x2b,
-    0x06,
-    0x01,
-    0x01,
-    /* NID_Management */
-    0x2b,
-    0x06,
-    0x01,
-    0x02,
-    /* NID_Experimental */
-    0x2b,
-    0x06,
-    0x01,
-    0x03,
-    /* NID_Private */
-    0x2b,
-    0x06,
-    0x01,
-    0x04,
-    /* NID_Security */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    /* NID_SNMPv2 */
-    0x2b,
-    0x06,
-    0x01,
-    0x06,
-    /* NID_Mail */
-    0x2b,
-    0x06,
-    0x01,
-    0x07,
-    /* NID_Enterprises */
-    0x2b,
-    0x06,
-    0x01,
-    0x04,
-    0x01,
-    /* NID_dcObject */
-    0x2b,
-    0x06,
-    0x01,
-    0x04,
-    0x01,
-    0x8b,
-    0x3a,
-    0x82,
-    0x58,
-    /* NID_domainComponent */
-    0x09,
-    0x92,
-    0x26,
-    0x89,
-    0x93,
-    0xf2,
-    0x2c,
-    0x64,
-    0x01,
-    0x19,
-    /* NID_Domain */
-    0x09,
-    0x92,
-    0x26,
-    0x89,
-    0x93,
-    0xf2,
-    0x2c,
-    0x64,
-    0x04,
-    0x0d,
-    /* NID_selected_attribute_types */
-    0x55,
-    0x01,
-    0x05,
-    /* NID_clearance */
-    0x55,
-    0x01,
-    0x05,
-    0x37,
-    /* NID_md4WithRSAEncryption */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x01,
-    0x03,
-    /* NID_ac_proxying */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x01,
-    0x0a,
-    /* NID_sinfo_access */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x01,
-    0x0b,
-    /* NID_id_aca_encAttrs */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x0a,
-    0x06,
-    /* NID_role */
-    0x55,
-    0x04,
-    0x48,
-    /* NID_policy_constraints */
-    0x55,
-    0x1d,
-    0x24,
-    /* NID_target_information */
-    0x55,
-    0x1d,
-    0x37,
-    /* NID_no_rev_avail */
-    0x55,
-    0x1d,
-    0x38,
-    /* NID_ansi_X9_62 */
-    0x2a,
-    0x86,
-    0x48,
-    0xce,
-    0x3d,
-    /* NID_X9_62_prime_field */
-    0x2a,
-    0x86,
-    0x48,
-    0xce,
-    0x3d,
-    0x01,
-    0x01,
-    /* NID_X9_62_characteristic_two_field */
-    0x2a,
-    0x86,
-    0x48,
-    0xce,
-    0x3d,
-    0x01,
-    0x02,
-    /* NID_X9_62_id_ecPublicKey */
-    0x2a,
-    0x86,
-    0x48,
-    0xce,
-    0x3d,
-    0x02,
-    0x01,
-    /* NID_X9_62_prime192v1 */
-    0x2a,
-    0x86,
-    0x48,
-    0xce,
-    0x3d,
-    0x03,
-    0x01,
-    0x01,
-    /* NID_X9_62_prime192v2 */
-    0x2a,
-    0x86,
-    0x48,
-    0xce,
-    0x3d,
-    0x03,
-    0x01,
-    0x02,
-    /* NID_X9_62_prime192v3 */
-    0x2a,
-    0x86,
-    0x48,
-    0xce,
-    0x3d,
-    0x03,
-    0x01,
-    0x03,
-    /* NID_X9_62_prime239v1 */
-    0x2a,
-    0x86,
-    0x48,
-    0xce,
-    0x3d,
-    0x03,
-    0x01,
-    0x04,
-    /* NID_X9_62_prime239v2 */
-    0x2a,
-    0x86,
-    0x48,
-    0xce,
-    0x3d,
-    0x03,
-    0x01,
-    0x05,
-    /* NID_X9_62_prime239v3 */
-    0x2a,
-    0x86,
-    0x48,
-    0xce,
-    0x3d,
-    0x03,
-    0x01,
-    0x06,
-    /* NID_X9_62_prime256v1 */
-    0x2a,
-    0x86,
-    0x48,
-    0xce,
-    0x3d,
-    0x03,
-    0x01,
-    0x07,
-    /* NID_ecdsa_with_SHA1 */
-    0x2a,
-    0x86,
-    0x48,
-    0xce,
-    0x3d,
-    0x04,
-    0x01,
-    /* NID_ms_csp_name */
-    0x2b,
-    0x06,
-    0x01,
-    0x04,
-    0x01,
-    0x82,
-    0x37,
-    0x11,
-    0x01,
-    /* NID_aes_128_ecb */
-    0x60,
-    0x86,
-    0x48,
-    0x01,
-    0x65,
-    0x03,
-    0x04,
-    0x01,
-    0x01,
-    /* NID_aes_128_cbc */
-    0x60,
-    0x86,
-    0x48,
-    0x01,
-    0x65,
-    0x03,
-    0x04,
-    0x01,
-    0x02,
-    /* NID_aes_128_ofb128 */
-    0x60,
-    0x86,
-    0x48,
-    0x01,
-    0x65,
-    0x03,
-    0x04,
-    0x01,
-    0x03,
-    /* NID_aes_128_cfb128 */
-    0x60,
-    0x86,
-    0x48,
-    0x01,
-    0x65,
-    0x03,
-    0x04,
-    0x01,
-    0x04,
-    /* NID_aes_192_ecb */
-    0x60,
-    0x86,
-    0x48,
-    0x01,
-    0x65,
-    0x03,
-    0x04,
-    0x01,
-    0x15,
-    /* NID_aes_192_cbc */
-    0x60,
-    0x86,
-    0x48,
-    0x01,
-    0x65,
-    0x03,
-    0x04,
-    0x01,
-    0x16,
-    /* NID_aes_192_ofb128 */
-    0x60,
-    0x86,
-    0x48,
-    0x01,
-    0x65,
-    0x03,
-    0x04,
-    0x01,
-    0x17,
-    /* NID_aes_192_cfb128 */
-    0x60,
-    0x86,
-    0x48,
-    0x01,
-    0x65,
-    0x03,
-    0x04,
-    0x01,
-    0x18,
-    /* NID_aes_256_ecb */
-    0x60,
-    0x86,
-    0x48,
-    0x01,
-    0x65,
-    0x03,
-    0x04,
-    0x01,
-    0x29,
-    /* NID_aes_256_cbc */
-    0x60,
-    0x86,
-    0x48,
-    0x01,
-    0x65,
-    0x03,
-    0x04,
-    0x01,
-    0x2a,
-    /* NID_aes_256_ofb128 */
-    0x60,
-    0x86,
-    0x48,
-    0x01,
-    0x65,
-    0x03,
-    0x04,
-    0x01,
-    0x2b,
-    /* NID_aes_256_cfb128 */
-    0x60,
-    0x86,
-    0x48,
-    0x01,
-    0x65,
-    0x03,
-    0x04,
-    0x01,
-    0x2c,
-    /* NID_hold_instruction_code */
-    0x55,
-    0x1d,
-    0x17,
-    /* NID_hold_instruction_none */
-    0x2a,
-    0x86,
-    0x48,
-    0xce,
-    0x38,
-    0x02,
-    0x01,
-    /* NID_hold_instruction_call_issuer */
-    0x2a,
-    0x86,
-    0x48,
-    0xce,
-    0x38,
-    0x02,
-    0x02,
-    /* NID_hold_instruction_reject */
-    0x2a,
-    0x86,
-    0x48,
-    0xce,
-    0x38,
-    0x02,
-    0x03,
-    /* NID_data */
-    0x09,
-    /* NID_pss */
-    0x09,
-    0x92,
-    0x26,
-    /* NID_ucl */
-    0x09,
-    0x92,
-    0x26,
-    0x89,
-    0x93,
-    0xf2,
-    0x2c,
-    /* NID_pilot */
-    0x09,
-    0x92,
-    0x26,
-    0x89,
-    0x93,
-    0xf2,
-    0x2c,
-    0x64,
-    /* NID_pilotAttributeType */
-    0x09,
-    0x92,
-    0x26,
-    0x89,
-    0x93,
-    0xf2,
-    0x2c,
-    0x64,
-    0x01,
-    /* NID_pilotAttributeSyntax */
-    0x09,
-    0x92,
-    0x26,
-    0x89,
-    0x93,
-    0xf2,
-    0x2c,
-    0x64,
-    0x03,
-    /* NID_pilotObjectClass */
-    0x09,
-    0x92,
-    0x26,
-    0x89,
-    0x93,
-    0xf2,
-    0x2c,
-    0x64,
-    0x04,
-    /* NID_pilotGroups */
-    0x09,
-    0x92,
-    0x26,
-    0x89,
-    0x93,
-    0xf2,
-    0x2c,
-    0x64,
-    0x0a,
-    /* NID_iA5StringSyntax */
-    0x09,
-    0x92,
-    0x26,
-    0x89,
-    0x93,
-    0xf2,
-    0x2c,
-    0x64,
-    0x03,
-    0x04,
-    /* NID_caseIgnoreIA5StringSyntax */
-    0x09,
-    0x92,
-    0x26,
-    0x89,
-    0x93,
-    0xf2,
-    0x2c,
-    0x64,
-    0x03,
-    0x05,
-    /* NID_pilotObject */
-    0x09,
-    0x92,
-    0x26,
-    0x89,
-    0x93,
-    0xf2,
-    0x2c,
-    0x64,
-    0x04,
-    0x03,
-    /* NID_pilotPerson */
-    0x09,
-    0x92,
-    0x26,
-    0x89,
-    0x93,
-    0xf2,
-    0x2c,
-    0x64,
-    0x04,
-    0x04,
-    /* NID_account */
-    0x09,
-    0x92,
-    0x26,
-    0x89,
-    0x93,
-    0xf2,
-    0x2c,
-    0x64,
-    0x04,
-    0x05,
-    /* NID_document */
-    0x09,
-    0x92,
-    0x26,
-    0x89,
-    0x93,
-    0xf2,
-    0x2c,
-    0x64,
-    0x04,
-    0x06,
-    /* NID_room */
-    0x09,
-    0x92,
-    0x26,
-    0x89,
-    0x93,
-    0xf2,
-    0x2c,
-    0x64,
-    0x04,
-    0x07,
-    /* NID_documentSeries */
-    0x09,
-    0x92,
-    0x26,
-    0x89,
-    0x93,
-    0xf2,
-    0x2c,
-    0x64,
-    0x04,
-    0x09,
-    /* NID_rFC822localPart */
-    0x09,
-    0x92,
-    0x26,
-    0x89,
-    0x93,
-    0xf2,
-    0x2c,
-    0x64,
-    0x04,
-    0x0e,
-    /* NID_dNSDomain */
-    0x09,
-    0x92,
-    0x26,
-    0x89,
-    0x93,
-    0xf2,
-    0x2c,
-    0x64,
-    0x04,
-    0x0f,
-    /* NID_domainRelatedObject */
-    0x09,
-    0x92,
-    0x26,
-    0x89,
-    0x93,
-    0xf2,
-    0x2c,
-    0x64,
-    0x04,
-    0x11,
-    /* NID_friendlyCountry */
-    0x09,
-    0x92,
-    0x26,
-    0x89,
-    0x93,
-    0xf2,
-    0x2c,
-    0x64,
-    0x04,
-    0x12,
-    /* NID_simpleSecurityObject */
-    0x09,
-    0x92,
-    0x26,
-    0x89,
-    0x93,
-    0xf2,
-    0x2c,
-    0x64,
-    0x04,
-    0x13,
-    /* NID_pilotOrganization */
-    0x09,
-    0x92,
-    0x26,
-    0x89,
-    0x93,
-    0xf2,
-    0x2c,
-    0x64,
-    0x04,
-    0x14,
-    /* NID_pilotDSA */
-    0x09,
-    0x92,
-    0x26,
-    0x89,
-    0x93,
-    0xf2,
-    0x2c,
-    0x64,
-    0x04,
-    0x15,
-    /* NID_qualityLabelledData */
-    0x09,
-    0x92,
-    0x26,
-    0x89,
-    0x93,
-    0xf2,
-    0x2c,
-    0x64,
-    0x04,
-    0x16,
-    /* NID_userId */
-    0x09,
-    0x92,
-    0x26,
-    0x89,
-    0x93,
-    0xf2,
-    0x2c,
-    0x64,
-    0x01,
-    0x01,
-    /* NID_textEncodedORAddress */
-    0x09,
-    0x92,
-    0x26,
-    0x89,
-    0x93,
-    0xf2,
-    0x2c,
-    0x64,
-    0x01,
-    0x02,
-    /* NID_rfc822Mailbox */
-    0x09,
-    0x92,
-    0x26,
-    0x89,
-    0x93,
-    0xf2,
-    0x2c,
-    0x64,
-    0x01,
-    0x03,
-    /* NID_info */
-    0x09,
-    0x92,
-    0x26,
-    0x89,
-    0x93,
-    0xf2,
-    0x2c,
-    0x64,
-    0x01,
-    0x04,
-    /* NID_favouriteDrink */
-    0x09,
-    0x92,
-    0x26,
-    0x89,
-    0x93,
-    0xf2,
-    0x2c,
-    0x64,
-    0x01,
-    0x05,
-    /* NID_roomNumber */
-    0x09,
-    0x92,
-    0x26,
-    0x89,
-    0x93,
-    0xf2,
-    0x2c,
-    0x64,
-    0x01,
-    0x06,
-    /* NID_photo */
-    0x09,
-    0x92,
-    0x26,
-    0x89,
-    0x93,
-    0xf2,
-    0x2c,
-    0x64,
-    0x01,
-    0x07,
-    /* NID_userClass */
-    0x09,
-    0x92,
-    0x26,
-    0x89,
-    0x93,
-    0xf2,
-    0x2c,
-    0x64,
-    0x01,
-    0x08,
-    /* NID_host */
-    0x09,
-    0x92,
-    0x26,
-    0x89,
-    0x93,
-    0xf2,
-    0x2c,
-    0x64,
-    0x01,
-    0x09,
-    /* NID_manager */
-    0x09,
-    0x92,
-    0x26,
-    0x89,
-    0x93,
-    0xf2,
-    0x2c,
-    0x64,
-    0x01,
-    0x0a,
-    /* NID_documentIdentifier */
-    0x09,
-    0x92,
-    0x26,
-    0x89,
-    0x93,
-    0xf2,
-    0x2c,
-    0x64,
-    0x01,
-    0x0b,
-    /* NID_documentTitle */
-    0x09,
-    0x92,
-    0x26,
-    0x89,
-    0x93,
-    0xf2,
-    0x2c,
-    0x64,
-    0x01,
-    0x0c,
-    /* NID_documentVersion */
-    0x09,
-    0x92,
-    0x26,
-    0x89,
-    0x93,
-    0xf2,
-    0x2c,
-    0x64,
-    0x01,
-    0x0d,
-    /* NID_documentAuthor */
-    0x09,
-    0x92,
-    0x26,
-    0x89,
-    0x93,
-    0xf2,
-    0x2c,
-    0x64,
-    0x01,
-    0x0e,
-    /* NID_documentLocation */
-    0x09,
-    0x92,
-    0x26,
-    0x89,
-    0x93,
-    0xf2,
-    0x2c,
-    0x64,
-    0x01,
-    0x0f,
-    /* NID_homeTelephoneNumber */
-    0x09,
-    0x92,
-    0x26,
-    0x89,
-    0x93,
-    0xf2,
-    0x2c,
-    0x64,
-    0x01,
-    0x14,
-    /* NID_secretary */
-    0x09,
-    0x92,
-    0x26,
-    0x89,
-    0x93,
-    0xf2,
-    0x2c,
-    0x64,
-    0x01,
-    0x15,
-    /* NID_otherMailbox */
-    0x09,
-    0x92,
-    0x26,
-    0x89,
-    0x93,
-    0xf2,
-    0x2c,
-    0x64,
-    0x01,
-    0x16,
-    /* NID_lastModifiedTime */
-    0x09,
-    0x92,
-    0x26,
-    0x89,
-    0x93,
-    0xf2,
-    0x2c,
-    0x64,
-    0x01,
-    0x17,
-    /* NID_lastModifiedBy */
-    0x09,
-    0x92,
-    0x26,
-    0x89,
-    0x93,
-    0xf2,
-    0x2c,
-    0x64,
-    0x01,
-    0x18,
-    /* NID_aRecord */
-    0x09,
-    0x92,
-    0x26,
-    0x89,
-    0x93,
-    0xf2,
-    0x2c,
-    0x64,
-    0x01,
-    0x1a,
-    /* NID_pilotAttributeType27 */
-    0x09,
-    0x92,
-    0x26,
-    0x89,
-    0x93,
-    0xf2,
-    0x2c,
-    0x64,
-    0x01,
-    0x1b,
-    /* NID_mXRecord */
-    0x09,
-    0x92,
-    0x26,
-    0x89,
-    0x93,
-    0xf2,
-    0x2c,
-    0x64,
-    0x01,
-    0x1c,
-    /* NID_nSRecord */
-    0x09,
-    0x92,
-    0x26,
-    0x89,
-    0x93,
-    0xf2,
-    0x2c,
-    0x64,
-    0x01,
-    0x1d,
-    /* NID_sOARecord */
-    0x09,
-    0x92,
-    0x26,
-    0x89,
-    0x93,
-    0xf2,
-    0x2c,
-    0x64,
-    0x01,
-    0x1e,
-    /* NID_cNAMERecord */
-    0x09,
-    0x92,
-    0x26,
-    0x89,
-    0x93,
-    0xf2,
-    0x2c,
-    0x64,
-    0x01,
-    0x1f,
-    /* NID_associatedDomain */
-    0x09,
-    0x92,
-    0x26,
-    0x89,
-    0x93,
-    0xf2,
-    0x2c,
-    0x64,
-    0x01,
-    0x25,
-    /* NID_associatedName */
-    0x09,
-    0x92,
-    0x26,
-    0x89,
-    0x93,
-    0xf2,
-    0x2c,
-    0x64,
-    0x01,
-    0x26,
-    /* NID_homePostalAddress */
-    0x09,
-    0x92,
-    0x26,
-    0x89,
-    0x93,
-    0xf2,
-    0x2c,
-    0x64,
-    0x01,
-    0x27,
-    /* NID_personalTitle */
-    0x09,
-    0x92,
-    0x26,
-    0x89,
-    0x93,
-    0xf2,
-    0x2c,
-    0x64,
-    0x01,
-    0x28,
-    /* NID_mobileTelephoneNumber */
-    0x09,
-    0x92,
-    0x26,
-    0x89,
-    0x93,
-    0xf2,
-    0x2c,
-    0x64,
-    0x01,
-    0x29,
-    /* NID_pagerTelephoneNumber */
-    0x09,
-    0x92,
-    0x26,
-    0x89,
-    0x93,
-    0xf2,
-    0x2c,
-    0x64,
-    0x01,
-    0x2a,
-    /* NID_friendlyCountryName */
-    0x09,
-    0x92,
-    0x26,
-    0x89,
-    0x93,
-    0xf2,
-    0x2c,
-    0x64,
-    0x01,
-    0x2b,
-    /* NID_organizationalStatus */
-    0x09,
-    0x92,
-    0x26,
-    0x89,
-    0x93,
-    0xf2,
-    0x2c,
-    0x64,
-    0x01,
-    0x2d,
-    /* NID_janetMailbox */
-    0x09,
-    0x92,
-    0x26,
-    0x89,
-    0x93,
-    0xf2,
-    0x2c,
-    0x64,
-    0x01,
-    0x2e,
-    /* NID_mailPreferenceOption */
-    0x09,
-    0x92,
-    0x26,
-    0x89,
-    0x93,
-    0xf2,
-    0x2c,
-    0x64,
-    0x01,
-    0x2f,
-    /* NID_buildingName */
-    0x09,
-    0x92,
-    0x26,
-    0x89,
-    0x93,
-    0xf2,
-    0x2c,
-    0x64,
-    0x01,
-    0x30,
-    /* NID_dSAQuality */
-    0x09,
-    0x92,
-    0x26,
-    0x89,
-    0x93,
-    0xf2,
-    0x2c,
-    0x64,
-    0x01,
-    0x31,
-    /* NID_singleLevelQuality */
-    0x09,
-    0x92,
-    0x26,
-    0x89,
-    0x93,
-    0xf2,
-    0x2c,
-    0x64,
-    0x01,
-    0x32,
-    /* NID_subtreeMinimumQuality */
-    0x09,
-    0x92,
-    0x26,
-    0x89,
-    0x93,
-    0xf2,
-    0x2c,
-    0x64,
-    0x01,
-    0x33,
-    /* NID_subtreeMaximumQuality */
-    0x09,
-    0x92,
-    0x26,
-    0x89,
-    0x93,
-    0xf2,
-    0x2c,
-    0x64,
-    0x01,
-    0x34,
-    /* NID_personalSignature */
-    0x09,
-    0x92,
-    0x26,
-    0x89,
-    0x93,
-    0xf2,
-    0x2c,
-    0x64,
-    0x01,
-    0x35,
-    /* NID_dITRedirect */
-    0x09,
-    0x92,
-    0x26,
-    0x89,
-    0x93,
-    0xf2,
-    0x2c,
-    0x64,
-    0x01,
-    0x36,
-    /* NID_audio */
-    0x09,
-    0x92,
-    0x26,
-    0x89,
-    0x93,
-    0xf2,
-    0x2c,
-    0x64,
-    0x01,
-    0x37,
-    /* NID_documentPublisher */
-    0x09,
-    0x92,
-    0x26,
-    0x89,
-    0x93,
-    0xf2,
-    0x2c,
-    0x64,
-    0x01,
-    0x38,
-    /* NID_x500UniqueIdentifier */
-    0x55,
-    0x04,
-    0x2d,
-    /* NID_mime_mhs */
-    0x2b,
-    0x06,
-    0x01,
-    0x07,
-    0x01,
-    /* NID_mime_mhs_headings */
-    0x2b,
-    0x06,
-    0x01,
-    0x07,
-    0x01,
-    0x01,
-    /* NID_mime_mhs_bodies */
-    0x2b,
-    0x06,
-    0x01,
-    0x07,
-    0x01,
-    0x02,
-    /* NID_id_hex_partial_message */
-    0x2b,
-    0x06,
-    0x01,
-    0x07,
-    0x01,
-    0x01,
-    0x01,
-    /* NID_id_hex_multipart_message */
-    0x2b,
-    0x06,
-    0x01,
-    0x07,
-    0x01,
-    0x01,
-    0x02,
-    /* NID_generationQualifier */
-    0x55,
-    0x04,
-    0x2c,
-    /* NID_pseudonym */
-    0x55,
-    0x04,
-    0x41,
-    /* NID_id_set */
-    0x67,
-    0x2a,
-    /* NID_set_ctype */
-    0x67,
-    0x2a,
-    0x00,
-    /* NID_set_msgExt */
-    0x67,
-    0x2a,
-    0x01,
-    /* NID_set_attr */
-    0x67,
-    0x2a,
-    0x03,
-    /* NID_set_policy */
-    0x67,
-    0x2a,
-    0x05,
-    /* NID_set_certExt */
-    0x67,
-    0x2a,
-    0x07,
-    /* NID_set_brand */
-    0x67,
-    0x2a,
-    0x08,
-    /* NID_setct_PANData */
-    0x67,
-    0x2a,
-    0x00,
-    0x00,
-    /* NID_setct_PANToken */
-    0x67,
-    0x2a,
-    0x00,
-    0x01,
-    /* NID_setct_PANOnly */
-    0x67,
-    0x2a,
-    0x00,
-    0x02,
-    /* NID_setct_OIData */
-    0x67,
-    0x2a,
-    0x00,
-    0x03,
-    /* NID_setct_PI */
-    0x67,
-    0x2a,
-    0x00,
-    0x04,
-    /* NID_setct_PIData */
-    0x67,
-    0x2a,
-    0x00,
-    0x05,
-    /* NID_setct_PIDataUnsigned */
-    0x67,
-    0x2a,
-    0x00,
-    0x06,
-    /* NID_setct_HODInput */
-    0x67,
-    0x2a,
-    0x00,
-    0x07,
-    /* NID_setct_AuthResBaggage */
-    0x67,
-    0x2a,
-    0x00,
-    0x08,
-    /* NID_setct_AuthRevReqBaggage */
-    0x67,
-    0x2a,
-    0x00,
-    0x09,
-    /* NID_setct_AuthRevResBaggage */
-    0x67,
-    0x2a,
-    0x00,
-    0x0a,
-    /* NID_setct_CapTokenSeq */
-    0x67,
-    0x2a,
-    0x00,
-    0x0b,
-    /* NID_setct_PInitResData */
-    0x67,
-    0x2a,
-    0x00,
-    0x0c,
-    /* NID_setct_PI_TBS */
-    0x67,
-    0x2a,
-    0x00,
-    0x0d,
-    /* NID_setct_PResData */
-    0x67,
-    0x2a,
-    0x00,
-    0x0e,
-    /* NID_setct_AuthReqTBS */
-    0x67,
-    0x2a,
-    0x00,
-    0x10,
-    /* NID_setct_AuthResTBS */
-    0x67,
-    0x2a,
-    0x00,
-    0x11,
-    /* NID_setct_AuthResTBSX */
-    0x67,
-    0x2a,
-    0x00,
-    0x12,
-    /* NID_setct_AuthTokenTBS */
-    0x67,
-    0x2a,
-    0x00,
-    0x13,
-    /* NID_setct_CapTokenData */
-    0x67,
-    0x2a,
-    0x00,
-    0x14,
-    /* NID_setct_CapTokenTBS */
-    0x67,
-    0x2a,
-    0x00,
-    0x15,
-    /* NID_setct_AcqCardCodeMsg */
-    0x67,
-    0x2a,
-    0x00,
-    0x16,
-    /* NID_setct_AuthRevReqTBS */
-    0x67,
-    0x2a,
-    0x00,
-    0x17,
-    /* NID_setct_AuthRevResData */
-    0x67,
-    0x2a,
-    0x00,
-    0x18,
-    /* NID_setct_AuthRevResTBS */
-    0x67,
-    0x2a,
-    0x00,
-    0x19,
-    /* NID_setct_CapReqTBS */
-    0x67,
-    0x2a,
-    0x00,
-    0x1a,
-    /* NID_setct_CapReqTBSX */
-    0x67,
-    0x2a,
-    0x00,
-    0x1b,
-    /* NID_setct_CapResData */
-    0x67,
-    0x2a,
-    0x00,
-    0x1c,
-    /* NID_setct_CapRevReqTBS */
-    0x67,
-    0x2a,
-    0x00,
-    0x1d,
-    /* NID_setct_CapRevReqTBSX */
-    0x67,
-    0x2a,
-    0x00,
-    0x1e,
-    /* NID_setct_CapRevResData */
-    0x67,
-    0x2a,
-    0x00,
-    0x1f,
-    /* NID_setct_CredReqTBS */
-    0x67,
-    0x2a,
-    0x00,
-    0x20,
-    /* NID_setct_CredReqTBSX */
-    0x67,
-    0x2a,
-    0x00,
-    0x21,
-    /* NID_setct_CredResData */
-    0x67,
-    0x2a,
-    0x00,
-    0x22,
-    /* NID_setct_CredRevReqTBS */
-    0x67,
-    0x2a,
-    0x00,
-    0x23,
-    /* NID_setct_CredRevReqTBSX */
-    0x67,
-    0x2a,
-    0x00,
-    0x24,
-    /* NID_setct_CredRevResData */
-    0x67,
-    0x2a,
-    0x00,
-    0x25,
-    /* NID_setct_PCertReqData */
-    0x67,
-    0x2a,
-    0x00,
-    0x26,
-    /* NID_setct_PCertResTBS */
-    0x67,
-    0x2a,
-    0x00,
-    0x27,
-    /* NID_setct_BatchAdminReqData */
-    0x67,
-    0x2a,
-    0x00,
-    0x28,
-    /* NID_setct_BatchAdminResData */
-    0x67,
-    0x2a,
-    0x00,
-    0x29,
-    /* NID_setct_CardCInitResTBS */
-    0x67,
-    0x2a,
-    0x00,
-    0x2a,
-    /* NID_setct_MeAqCInitResTBS */
-    0x67,
-    0x2a,
-    0x00,
-    0x2b,
-    /* NID_setct_RegFormResTBS */
-    0x67,
-    0x2a,
-    0x00,
-    0x2c,
-    /* NID_setct_CertReqData */
-    0x67,
-    0x2a,
-    0x00,
-    0x2d,
-    /* NID_setct_CertReqTBS */
-    0x67,
-    0x2a,
-    0x00,
-    0x2e,
-    /* NID_setct_CertResData */
-    0x67,
-    0x2a,
-    0x00,
-    0x2f,
-    /* NID_setct_CertInqReqTBS */
-    0x67,
-    0x2a,
-    0x00,
-    0x30,
-    /* NID_setct_ErrorTBS */
-    0x67,
-    0x2a,
-    0x00,
-    0x31,
-    /* NID_setct_PIDualSignedTBE */
-    0x67,
-    0x2a,
-    0x00,
-    0x32,
-    /* NID_setct_PIUnsignedTBE */
-    0x67,
-    0x2a,
-    0x00,
-    0x33,
-    /* NID_setct_AuthReqTBE */
-    0x67,
-    0x2a,
-    0x00,
-    0x34,
-    /* NID_setct_AuthResTBE */
-    0x67,
-    0x2a,
-    0x00,
-    0x35,
-    /* NID_setct_AuthResTBEX */
-    0x67,
-    0x2a,
-    0x00,
-    0x36,
-    /* NID_setct_AuthTokenTBE */
-    0x67,
-    0x2a,
-    0x00,
-    0x37,
-    /* NID_setct_CapTokenTBE */
-    0x67,
-    0x2a,
-    0x00,
-    0x38,
-    /* NID_setct_CapTokenTBEX */
-    0x67,
-    0x2a,
-    0x00,
-    0x39,
-    /* NID_setct_AcqCardCodeMsgTBE */
-    0x67,
-    0x2a,
-    0x00,
-    0x3a,
-    /* NID_setct_AuthRevReqTBE */
-    0x67,
-    0x2a,
-    0x00,
-    0x3b,
-    /* NID_setct_AuthRevResTBE */
-    0x67,
-    0x2a,
-    0x00,
-    0x3c,
-    /* NID_setct_AuthRevResTBEB */
-    0x67,
-    0x2a,
-    0x00,
-    0x3d,
-    /* NID_setct_CapReqTBE */
-    0x67,
-    0x2a,
-    0x00,
-    0x3e,
-    /* NID_setct_CapReqTBEX */
-    0x67,
-    0x2a,
-    0x00,
-    0x3f,
-    /* NID_setct_CapResTBE */
-    0x67,
-    0x2a,
-    0x00,
-    0x40,
-    /* NID_setct_CapRevReqTBE */
-    0x67,
-    0x2a,
-    0x00,
-    0x41,
-    /* NID_setct_CapRevReqTBEX */
-    0x67,
-    0x2a,
-    0x00,
-    0x42,
-    /* NID_setct_CapRevResTBE */
-    0x67,
-    0x2a,
-    0x00,
-    0x43,
-    /* NID_setct_CredReqTBE */
-    0x67,
-    0x2a,
-    0x00,
-    0x44,
-    /* NID_setct_CredReqTBEX */
-    0x67,
-    0x2a,
-    0x00,
-    0x45,
-    /* NID_setct_CredResTBE */
-    0x67,
-    0x2a,
-    0x00,
-    0x46,
-    /* NID_setct_CredRevReqTBE */
-    0x67,
-    0x2a,
-    0x00,
-    0x47,
-    /* NID_setct_CredRevReqTBEX */
-    0x67,
-    0x2a,
-    0x00,
-    0x48,
-    /* NID_setct_CredRevResTBE */
-    0x67,
-    0x2a,
-    0x00,
-    0x49,
-    /* NID_setct_BatchAdminReqTBE */
-    0x67,
-    0x2a,
-    0x00,
-    0x4a,
-    /* NID_setct_BatchAdminResTBE */
-    0x67,
-    0x2a,
-    0x00,
-    0x4b,
-    /* NID_setct_RegFormReqTBE */
-    0x67,
-    0x2a,
-    0x00,
-    0x4c,
-    /* NID_setct_CertReqTBE */
-    0x67,
-    0x2a,
-    0x00,
-    0x4d,
-    /* NID_setct_CertReqTBEX */
-    0x67,
-    0x2a,
-    0x00,
-    0x4e,
-    /* NID_setct_CertResTBE */
-    0x67,
-    0x2a,
-    0x00,
-    0x4f,
-    /* NID_setct_CRLNotificationTBS */
-    0x67,
-    0x2a,
-    0x00,
-    0x50,
-    /* NID_setct_CRLNotificationResTBS */
-    0x67,
-    0x2a,
-    0x00,
-    0x51,
-    /* NID_setct_BCIDistributionTBS */
-    0x67,
-    0x2a,
-    0x00,
-    0x52,
-    /* NID_setext_genCrypt */
-    0x67,
-    0x2a,
-    0x01,
-    0x01,
-    /* NID_setext_miAuth */
-    0x67,
-    0x2a,
-    0x01,
-    0x03,
-    /* NID_setext_pinSecure */
-    0x67,
-    0x2a,
-    0x01,
-    0x04,
-    /* NID_setext_pinAny */
-    0x67,
-    0x2a,
-    0x01,
-    0x05,
-    /* NID_setext_track2 */
-    0x67,
-    0x2a,
-    0x01,
-    0x07,
-    /* NID_setext_cv */
-    0x67,
-    0x2a,
-    0x01,
-    0x08,
-    /* NID_set_policy_root */
-    0x67,
-    0x2a,
-    0x05,
-    0x00,
-    /* NID_setCext_hashedRoot */
-    0x67,
-    0x2a,
-    0x07,
-    0x00,
-    /* NID_setCext_certType */
-    0x67,
-    0x2a,
-    0x07,
-    0x01,
-    /* NID_setCext_merchData */
-    0x67,
-    0x2a,
-    0x07,
-    0x02,
-    /* NID_setCext_cCertRequired */
-    0x67,
-    0x2a,
-    0x07,
-    0x03,
-    /* NID_setCext_tunneling */
-    0x67,
-    0x2a,
-    0x07,
-    0x04,
-    /* NID_setCext_setExt */
-    0x67,
-    0x2a,
-    0x07,
-    0x05,
-    /* NID_setCext_setQualf */
-    0x67,
-    0x2a,
-    0x07,
-    0x06,
-    /* NID_setCext_PGWYcapabilities */
-    0x67,
-    0x2a,
-    0x07,
-    0x07,
-    /* NID_setCext_TokenIdentifier */
-    0x67,
-    0x2a,
-    0x07,
-    0x08,
-    /* NID_setCext_Track2Data */
-    0x67,
-    0x2a,
-    0x07,
-    0x09,
-    /* NID_setCext_TokenType */
-    0x67,
-    0x2a,
-    0x07,
-    0x0a,
-    /* NID_setCext_IssuerCapabilities */
-    0x67,
-    0x2a,
-    0x07,
-    0x0b,
-    /* NID_setAttr_Cert */
-    0x67,
-    0x2a,
-    0x03,
-    0x00,
-    /* NID_setAttr_PGWYcap */
-    0x67,
-    0x2a,
-    0x03,
-    0x01,
-    /* NID_setAttr_TokenType */
-    0x67,
-    0x2a,
-    0x03,
-    0x02,
-    /* NID_setAttr_IssCap */
-    0x67,
-    0x2a,
-    0x03,
-    0x03,
-    /* NID_set_rootKeyThumb */
-    0x67,
-    0x2a,
-    0x03,
-    0x00,
-    0x00,
-    /* NID_set_addPolicy */
-    0x67,
-    0x2a,
-    0x03,
-    0x00,
-    0x01,
-    /* NID_setAttr_Token_EMV */
-    0x67,
-    0x2a,
-    0x03,
-    0x02,
-    0x01,
-    /* NID_setAttr_Token_B0Prime */
-    0x67,
-    0x2a,
-    0x03,
-    0x02,
-    0x02,
-    /* NID_setAttr_IssCap_CVM */
-    0x67,
-    0x2a,
-    0x03,
-    0x03,
-    0x03,
-    /* NID_setAttr_IssCap_T2 */
-    0x67,
-    0x2a,
-    0x03,
-    0x03,
-    0x04,
-    /* NID_setAttr_IssCap_Sig */
-    0x67,
-    0x2a,
-    0x03,
-    0x03,
-    0x05,
-    /* NID_setAttr_GenCryptgrm */
-    0x67,
-    0x2a,
-    0x03,
-    0x03,
-    0x03,
-    0x01,
-    /* NID_setAttr_T2Enc */
-    0x67,
-    0x2a,
-    0x03,
-    0x03,
-    0x04,
-    0x01,
-    /* NID_setAttr_T2cleartxt */
-    0x67,
-    0x2a,
-    0x03,
-    0x03,
-    0x04,
-    0x02,
-    /* NID_setAttr_TokICCsig */
-    0x67,
-    0x2a,
-    0x03,
-    0x03,
-    0x05,
-    0x01,
-    /* NID_setAttr_SecDevSig */
-    0x67,
-    0x2a,
-    0x03,
-    0x03,
-    0x05,
-    0x02,
-    /* NID_set_brand_IATA_ATA */
-    0x67,
-    0x2a,
-    0x08,
-    0x01,
-    /* NID_set_brand_Diners */
-    0x67,
-    0x2a,
-    0x08,
-    0x1e,
-    /* NID_set_brand_AmericanExpress */
-    0x67,
-    0x2a,
-    0x08,
-    0x22,
-    /* NID_set_brand_JCB */
-    0x67,
-    0x2a,
-    0x08,
-    0x23,
-    /* NID_set_brand_Visa */
-    0x67,
-    0x2a,
-    0x08,
-    0x04,
-    /* NID_set_brand_MasterCard */
-    0x67,
-    0x2a,
-    0x08,
-    0x05,
-    /* NID_set_brand_Novus */
-    0x67,
-    0x2a,
-    0x08,
-    0xae,
-    0x7b,
-    /* NID_des_cdmf */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x03,
-    0x0a,
-    /* NID_rsaOAEPEncryptionSET */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x01,
-    0x06,
-    /* NID_international_organizations */
-    0x67,
-    /* NID_ms_smartcard_login */
-    0x2b,
-    0x06,
-    0x01,
-    0x04,
-    0x01,
-    0x82,
-    0x37,
-    0x14,
-    0x02,
-    0x02,
-    /* NID_ms_upn */
-    0x2b,
-    0x06,
-    0x01,
-    0x04,
-    0x01,
-    0x82,
-    0x37,
-    0x14,
-    0x02,
-    0x03,
-    /* NID_streetAddress */
-    0x55,
-    0x04,
-    0x09,
-    /* NID_postalCode */
-    0x55,
-    0x04,
-    0x11,
-    /* NID_id_ppl */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x15,
-    /* NID_proxyCertInfo */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x01,
-    0x0e,
-    /* NID_id_ppl_anyLanguage */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x15,
-    0x00,
-    /* NID_id_ppl_inheritAll */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x15,
-    0x01,
-    /* NID_name_constraints */
-    0x55,
-    0x1d,
-    0x1e,
-    /* NID_Independent */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x15,
-    0x02,
-    /* NID_sha256WithRSAEncryption */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x01,
-    0x0b,
-    /* NID_sha384WithRSAEncryption */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x01,
-    0x0c,
-    /* NID_sha512WithRSAEncryption */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x01,
-    0x0d,
-    /* NID_sha224WithRSAEncryption */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x01,
-    0x0e,
-    /* NID_sha256 */
-    0x60,
-    0x86,
-    0x48,
-    0x01,
-    0x65,
-    0x03,
-    0x04,
-    0x02,
-    0x01,
-    /* NID_sha384 */
-    0x60,
-    0x86,
-    0x48,
-    0x01,
-    0x65,
-    0x03,
-    0x04,
-    0x02,
-    0x02,
-    /* NID_sha512 */
-    0x60,
-    0x86,
-    0x48,
-    0x01,
-    0x65,
-    0x03,
-    0x04,
-    0x02,
-    0x03,
-    /* NID_sha224 */
-    0x60,
-    0x86,
-    0x48,
-    0x01,
-    0x65,
-    0x03,
-    0x04,
-    0x02,
-    0x04,
-    /* NID_identified_organization */
-    0x2b,
-    /* NID_certicom_arc */
-    0x2b,
-    0x81,
-    0x04,
-    /* NID_wap */
-    0x67,
-    0x2b,
-    /* NID_wap_wsg */
-    0x67,
-    0x2b,
-    0x01,
-    /* NID_X9_62_id_characteristic_two_basis */
-    0x2a,
-    0x86,
-    0x48,
-    0xce,
-    0x3d,
-    0x01,
-    0x02,
-    0x03,
-    /* NID_X9_62_onBasis */
-    0x2a,
-    0x86,
-    0x48,
-    0xce,
-    0x3d,
-    0x01,
-    0x02,
-    0x03,
-    0x01,
-    /* NID_X9_62_tpBasis */
-    0x2a,
-    0x86,
-    0x48,
-    0xce,
-    0x3d,
-    0x01,
-    0x02,
-    0x03,
-    0x02,
-    /* NID_X9_62_ppBasis */
-    0x2a,
-    0x86,
-    0x48,
-    0xce,
-    0x3d,
-    0x01,
-    0x02,
-    0x03,
-    0x03,
-    /* NID_X9_62_c2pnb163v1 */
-    0x2a,
-    0x86,
-    0x48,
-    0xce,
-    0x3d,
-    0x03,
-    0x00,
-    0x01,
-    /* NID_X9_62_c2pnb163v2 */
-    0x2a,
-    0x86,
-    0x48,
-    0xce,
-    0x3d,
-    0x03,
-    0x00,
-    0x02,
-    /* NID_X9_62_c2pnb163v3 */
-    0x2a,
-    0x86,
-    0x48,
-    0xce,
-    0x3d,
-    0x03,
-    0x00,
-    0x03,
-    /* NID_X9_62_c2pnb176v1 */
-    0x2a,
-    0x86,
-    0x48,
-    0xce,
-    0x3d,
-    0x03,
-    0x00,
-    0x04,
-    /* NID_X9_62_c2tnb191v1 */
-    0x2a,
-    0x86,
-    0x48,
-    0xce,
-    0x3d,
-    0x03,
-    0x00,
-    0x05,
-    /* NID_X9_62_c2tnb191v2 */
-    0x2a,
-    0x86,
-    0x48,
-    0xce,
-    0x3d,
-    0x03,
-    0x00,
-    0x06,
-    /* NID_X9_62_c2tnb191v3 */
-    0x2a,
-    0x86,
-    0x48,
-    0xce,
-    0x3d,
-    0x03,
-    0x00,
-    0x07,
-    /* NID_X9_62_c2onb191v4 */
-    0x2a,
-    0x86,
-    0x48,
-    0xce,
-    0x3d,
-    0x03,
-    0x00,
-    0x08,
-    /* NID_X9_62_c2onb191v5 */
-    0x2a,
-    0x86,
-    0x48,
-    0xce,
-    0x3d,
-    0x03,
-    0x00,
-    0x09,
-    /* NID_X9_62_c2pnb208w1 */
-    0x2a,
-    0x86,
-    0x48,
-    0xce,
-    0x3d,
-    0x03,
-    0x00,
-    0x0a,
-    /* NID_X9_62_c2tnb239v1 */
-    0x2a,
-    0x86,
-    0x48,
-    0xce,
-    0x3d,
-    0x03,
-    0x00,
-    0x0b,
-    /* NID_X9_62_c2tnb239v2 */
-    0x2a,
-    0x86,
-    0x48,
-    0xce,
-    0x3d,
-    0x03,
-    0x00,
-    0x0c,
-    /* NID_X9_62_c2tnb239v3 */
-    0x2a,
-    0x86,
-    0x48,
-    0xce,
-    0x3d,
-    0x03,
-    0x00,
-    0x0d,
-    /* NID_X9_62_c2onb239v4 */
-    0x2a,
-    0x86,
-    0x48,
-    0xce,
-    0x3d,
-    0x03,
-    0x00,
-    0x0e,
-    /* NID_X9_62_c2onb239v5 */
-    0x2a,
-    0x86,
-    0x48,
-    0xce,
-    0x3d,
-    0x03,
-    0x00,
-    0x0f,
-    /* NID_X9_62_c2pnb272w1 */
-    0x2a,
-    0x86,
-    0x48,
-    0xce,
-    0x3d,
-    0x03,
-    0x00,
-    0x10,
-    /* NID_X9_62_c2pnb304w1 */
-    0x2a,
-    0x86,
-    0x48,
-    0xce,
-    0x3d,
-    0x03,
-    0x00,
-    0x11,
-    /* NID_X9_62_c2tnb359v1 */
-    0x2a,
-    0x86,
-    0x48,
-    0xce,
-    0x3d,
-    0x03,
-    0x00,
-    0x12,
-    /* NID_X9_62_c2pnb368w1 */
-    0x2a,
-    0x86,
-    0x48,
-    0xce,
-    0x3d,
-    0x03,
-    0x00,
-    0x13,
-    /* NID_X9_62_c2tnb431r1 */
-    0x2a,
-    0x86,
-    0x48,
-    0xce,
-    0x3d,
-    0x03,
-    0x00,
-    0x14,
-    /* NID_secp112r1 */
-    0x2b,
-    0x81,
-    0x04,
-    0x00,
-    0x06,
-    /* NID_secp112r2 */
-    0x2b,
-    0x81,
-    0x04,
-    0x00,
-    0x07,
-    /* NID_secp128r1 */
-    0x2b,
-    0x81,
-    0x04,
-    0x00,
-    0x1c,
-    /* NID_secp128r2 */
-    0x2b,
-    0x81,
-    0x04,
-    0x00,
-    0x1d,
-    /* NID_secp160k1 */
-    0x2b,
-    0x81,
-    0x04,
-    0x00,
-    0x09,
-    /* NID_secp160r1 */
-    0x2b,
-    0x81,
-    0x04,
-    0x00,
-    0x08,
-    /* NID_secp160r2 */
-    0x2b,
-    0x81,
-    0x04,
-    0x00,
-    0x1e,
-    /* NID_secp192k1 */
-    0x2b,
-    0x81,
-    0x04,
-    0x00,
-    0x1f,
-    /* NID_secp224k1 */
-    0x2b,
-    0x81,
-    0x04,
-    0x00,
-    0x20,
-    /* NID_secp224r1 */
-    0x2b,
-    0x81,
-    0x04,
-    0x00,
-    0x21,
-    /* NID_secp256k1 */
-    0x2b,
-    0x81,
-    0x04,
-    0x00,
-    0x0a,
-    /* NID_secp384r1 */
-    0x2b,
-    0x81,
-    0x04,
-    0x00,
-    0x22,
-    /* NID_secp521r1 */
-    0x2b,
-    0x81,
-    0x04,
-    0x00,
-    0x23,
-    /* NID_sect113r1 */
-    0x2b,
-    0x81,
-    0x04,
-    0x00,
-    0x04,
-    /* NID_sect113r2 */
-    0x2b,
-    0x81,
-    0x04,
-    0x00,
-    0x05,
-    /* NID_sect131r1 */
-    0x2b,
-    0x81,
-    0x04,
-    0x00,
-    0x16,
-    /* NID_sect131r2 */
-    0x2b,
-    0x81,
-    0x04,
-    0x00,
-    0x17,
-    /* NID_sect163k1 */
-    0x2b,
-    0x81,
-    0x04,
-    0x00,
-    0x01,
-    /* NID_sect163r1 */
-    0x2b,
-    0x81,
-    0x04,
-    0x00,
-    0x02,
-    /* NID_sect163r2 */
-    0x2b,
-    0x81,
-    0x04,
-    0x00,
-    0x0f,
-    /* NID_sect193r1 */
-    0x2b,
-    0x81,
-    0x04,
-    0x00,
-    0x18,
-    /* NID_sect193r2 */
-    0x2b,
-    0x81,
-    0x04,
-    0x00,
-    0x19,
-    /* NID_sect233k1 */
-    0x2b,
-    0x81,
-    0x04,
-    0x00,
-    0x1a,
-    /* NID_sect233r1 */
-    0x2b,
-    0x81,
-    0x04,
-    0x00,
-    0x1b,
-    /* NID_sect239k1 */
-    0x2b,
-    0x81,
-    0x04,
-    0x00,
-    0x03,
-    /* NID_sect283k1 */
-    0x2b,
-    0x81,
-    0x04,
-    0x00,
-    0x10,
-    /* NID_sect283r1 */
-    0x2b,
-    0x81,
-    0x04,
-    0x00,
-    0x11,
-    /* NID_sect409k1 */
-    0x2b,
-    0x81,
-    0x04,
-    0x00,
-    0x24,
-    /* NID_sect409r1 */
-    0x2b,
-    0x81,
-    0x04,
-    0x00,
-    0x25,
-    /* NID_sect571k1 */
-    0x2b,
-    0x81,
-    0x04,
-    0x00,
-    0x26,
-    /* NID_sect571r1 */
-    0x2b,
-    0x81,
-    0x04,
-    0x00,
-    0x27,
-    /* NID_wap_wsg_idm_ecid_wtls1 */
-    0x67,
-    0x2b,
-    0x01,
-    0x04,
-    0x01,
-    /* NID_wap_wsg_idm_ecid_wtls3 */
-    0x67,
-    0x2b,
-    0x01,
-    0x04,
-    0x03,
-    /* NID_wap_wsg_idm_ecid_wtls4 */
-    0x67,
-    0x2b,
-    0x01,
-    0x04,
-    0x04,
-    /* NID_wap_wsg_idm_ecid_wtls5 */
-    0x67,
-    0x2b,
-    0x01,
-    0x04,
-    0x05,
-    /* NID_wap_wsg_idm_ecid_wtls6 */
-    0x67,
-    0x2b,
-    0x01,
-    0x04,
-    0x06,
-    /* NID_wap_wsg_idm_ecid_wtls7 */
-    0x67,
-    0x2b,
-    0x01,
-    0x04,
-    0x07,
-    /* NID_wap_wsg_idm_ecid_wtls8 */
-    0x67,
-    0x2b,
-    0x01,
-    0x04,
-    0x08,
-    /* NID_wap_wsg_idm_ecid_wtls9 */
-    0x67,
-    0x2b,
-    0x01,
-    0x04,
-    0x09,
-    /* NID_wap_wsg_idm_ecid_wtls10 */
-    0x67,
-    0x2b,
-    0x01,
-    0x04,
-    0x0a,
-    /* NID_wap_wsg_idm_ecid_wtls11 */
-    0x67,
-    0x2b,
-    0x01,
-    0x04,
-    0x0b,
-    /* NID_wap_wsg_idm_ecid_wtls12 */
-    0x67,
-    0x2b,
-    0x01,
-    0x04,
-    0x0c,
-    /* NID_any_policy */
-    0x55,
-    0x1d,
-    0x20,
-    0x00,
-    /* NID_policy_mappings */
-    0x55,
-    0x1d,
-    0x21,
-    /* NID_inhibit_any_policy */
-    0x55,
-    0x1d,
-    0x36,
-    /* NID_camellia_128_cbc */
-    0x2a,
-    0x83,
-    0x08,
-    0x8c,
-    0x9a,
-    0x4b,
-    0x3d,
-    0x01,
-    0x01,
-    0x01,
-    0x02,
-    /* NID_camellia_192_cbc */
-    0x2a,
-    0x83,
-    0x08,
-    0x8c,
-    0x9a,
-    0x4b,
-    0x3d,
-    0x01,
-    0x01,
-    0x01,
-    0x03,
-    /* NID_camellia_256_cbc */
-    0x2a,
-    0x83,
-    0x08,
-    0x8c,
-    0x9a,
-    0x4b,
-    0x3d,
-    0x01,
-    0x01,
-    0x01,
-    0x04,
-    /* NID_camellia_128_ecb */
-    0x03,
-    0xa2,
-    0x31,
-    0x05,
-    0x03,
-    0x01,
-    0x09,
-    0x01,
-    /* NID_camellia_192_ecb */
-    0x03,
-    0xa2,
-    0x31,
-    0x05,
-    0x03,
-    0x01,
-    0x09,
-    0x15,
-    /* NID_camellia_256_ecb */
-    0x03,
-    0xa2,
-    0x31,
-    0x05,
-    0x03,
-    0x01,
-    0x09,
-    0x29,
-    /* NID_camellia_128_cfb128 */
-    0x03,
-    0xa2,
-    0x31,
-    0x05,
-    0x03,
-    0x01,
-    0x09,
-    0x04,
-    /* NID_camellia_192_cfb128 */
-    0x03,
-    0xa2,
-    0x31,
-    0x05,
-    0x03,
-    0x01,
-    0x09,
-    0x18,
-    /* NID_camellia_256_cfb128 */
-    0x03,
-    0xa2,
-    0x31,
-    0x05,
-    0x03,
-    0x01,
-    0x09,
-    0x2c,
-    /* NID_camellia_128_ofb128 */
-    0x03,
-    0xa2,
-    0x31,
-    0x05,
-    0x03,
-    0x01,
-    0x09,
-    0x03,
-    /* NID_camellia_192_ofb128 */
-    0x03,
-    0xa2,
-    0x31,
-    0x05,
-    0x03,
-    0x01,
-    0x09,
-    0x17,
-    /* NID_camellia_256_ofb128 */
-    0x03,
-    0xa2,
-    0x31,
-    0x05,
-    0x03,
-    0x01,
-    0x09,
-    0x2b,
-    /* NID_subject_directory_attributes */
-    0x55,
-    0x1d,
-    0x09,
-    /* NID_issuing_distribution_point */
-    0x55,
-    0x1d,
-    0x1c,
-    /* NID_certificate_issuer */
-    0x55,
-    0x1d,
-    0x1d,
-    /* NID_kisa */
-    0x2a,
-    0x83,
-    0x1a,
-    0x8c,
-    0x9a,
-    0x44,
-    /* NID_seed_ecb */
-    0x2a,
-    0x83,
-    0x1a,
-    0x8c,
-    0x9a,
-    0x44,
-    0x01,
-    0x03,
-    /* NID_seed_cbc */
-    0x2a,
-    0x83,
-    0x1a,
-    0x8c,
-    0x9a,
-    0x44,
-    0x01,
-    0x04,
-    /* NID_seed_ofb128 */
-    0x2a,
-    0x83,
-    0x1a,
-    0x8c,
-    0x9a,
-    0x44,
-    0x01,
-    0x06,
-    /* NID_seed_cfb128 */
-    0x2a,
-    0x83,
-    0x1a,
-    0x8c,
-    0x9a,
-    0x44,
-    0x01,
-    0x05,
-    /* NID_hmac_md5 */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x08,
-    0x01,
-    0x01,
-    /* NID_hmac_sha1 */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x08,
-    0x01,
-    0x02,
-    /* NID_id_PasswordBasedMAC */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf6,
-    0x7d,
-    0x07,
-    0x42,
-    0x0d,
-    /* NID_id_DHBasedMac */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf6,
-    0x7d,
-    0x07,
-    0x42,
-    0x1e,
-    /* NID_id_it_suppLangTags */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x04,
-    0x10,
-    /* NID_caRepository */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x30,
-    0x05,
-    /* NID_id_smime_ct_compressedData */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x09,
-    0x10,
-    0x01,
-    0x09,
-    /* NID_id_ct_asciiTextWithCRLF */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x09,
-    0x10,
-    0x01,
-    0x1b,
-    /* NID_id_aes128_wrap */
-    0x60,
-    0x86,
-    0x48,
-    0x01,
-    0x65,
-    0x03,
-    0x04,
-    0x01,
-    0x05,
-    /* NID_id_aes192_wrap */
-    0x60,
-    0x86,
-    0x48,
-    0x01,
-    0x65,
-    0x03,
-    0x04,
-    0x01,
-    0x19,
-    /* NID_id_aes256_wrap */
-    0x60,
-    0x86,
-    0x48,
-    0x01,
-    0x65,
-    0x03,
-    0x04,
-    0x01,
-    0x2d,
-    /* NID_ecdsa_with_Recommended */
-    0x2a,
-    0x86,
-    0x48,
-    0xce,
-    0x3d,
-    0x04,
-    0x02,
-    /* NID_ecdsa_with_Specified */
-    0x2a,
-    0x86,
-    0x48,
-    0xce,
-    0x3d,
-    0x04,
-    0x03,
-    /* NID_ecdsa_with_SHA224 */
-    0x2a,
-    0x86,
-    0x48,
-    0xce,
-    0x3d,
-    0x04,
-    0x03,
-    0x01,
-    /* NID_ecdsa_with_SHA256 */
-    0x2a,
-    0x86,
-    0x48,
-    0xce,
-    0x3d,
-    0x04,
-    0x03,
-    0x02,
-    /* NID_ecdsa_with_SHA384 */
-    0x2a,
-    0x86,
-    0x48,
-    0xce,
-    0x3d,
-    0x04,
-    0x03,
-    0x03,
-    /* NID_ecdsa_with_SHA512 */
-    0x2a,
-    0x86,
-    0x48,
-    0xce,
-    0x3d,
-    0x04,
-    0x03,
-    0x04,
-    /* NID_hmacWithMD5 */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x02,
-    0x06,
-    /* NID_hmacWithSHA224 */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x02,
-    0x08,
-    /* NID_hmacWithSHA256 */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x02,
-    0x09,
-    /* NID_hmacWithSHA384 */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x02,
-    0x0a,
-    /* NID_hmacWithSHA512 */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x02,
-    0x0b,
-    /* NID_dsa_with_SHA224 */
-    0x60,
-    0x86,
-    0x48,
-    0x01,
-    0x65,
-    0x03,
-    0x04,
-    0x03,
-    0x01,
-    /* NID_dsa_with_SHA256 */
-    0x60,
-    0x86,
-    0x48,
-    0x01,
-    0x65,
-    0x03,
-    0x04,
-    0x03,
-    0x02,
-    /* NID_whirlpool */
-    0x28,
-    0xcf,
-    0x06,
-    0x03,
-    0x00,
-    0x37,
-    /* NID_cryptopro */
-    0x2a,
-    0x85,
-    0x03,
-    0x02,
-    0x02,
-    /* NID_cryptocom */
-    0x2a,
-    0x85,
-    0x03,
-    0x02,
-    0x09,
-    /* NID_id_GostR3411_94_with_GostR3410_2001 */
-    0x2a,
-    0x85,
-    0x03,
-    0x02,
-    0x02,
-    0x03,
-    /* NID_id_GostR3411_94_with_GostR3410_94 */
-    0x2a,
-    0x85,
-    0x03,
-    0x02,
-    0x02,
-    0x04,
-    /* NID_id_GostR3411_94 */
-    0x2a,
-    0x85,
-    0x03,
-    0x02,
-    0x02,
-    0x09,
-    /* NID_id_HMACGostR3411_94 */
-    0x2a,
-    0x85,
-    0x03,
-    0x02,
-    0x02,
-    0x0a,
-    /* NID_id_GostR3410_2001 */
-    0x2a,
-    0x85,
-    0x03,
-    0x02,
-    0x02,
-    0x13,
-    /* NID_id_GostR3410_94 */
-    0x2a,
-    0x85,
-    0x03,
-    0x02,
-    0x02,
-    0x14,
-    /* NID_id_Gost28147_89 */
-    0x2a,
-    0x85,
-    0x03,
-    0x02,
-    0x02,
-    0x15,
-    /* NID_id_Gost28147_89_MAC */
-    0x2a,
-    0x85,
-    0x03,
-    0x02,
-    0x02,
-    0x16,
-    /* NID_id_GostR3411_94_prf */
-    0x2a,
-    0x85,
-    0x03,
-    0x02,
-    0x02,
-    0x17,
-    /* NID_id_GostR3410_2001DH */
-    0x2a,
-    0x85,
-    0x03,
-    0x02,
-    0x02,
-    0x62,
-    /* NID_id_GostR3410_94DH */
-    0x2a,
-    0x85,
-    0x03,
-    0x02,
-    0x02,
-    0x63,
-    /* NID_id_Gost28147_89_CryptoPro_KeyMeshing */
-    0x2a,
-    0x85,
-    0x03,
-    0x02,
-    0x02,
-    0x0e,
-    0x01,
-    /* NID_id_Gost28147_89_None_KeyMeshing */
-    0x2a,
-    0x85,
-    0x03,
-    0x02,
-    0x02,
-    0x0e,
-    0x00,
-    /* NID_id_GostR3411_94_TestParamSet */
-    0x2a,
-    0x85,
-    0x03,
-    0x02,
-    0x02,
-    0x1e,
-    0x00,
-    /* NID_id_GostR3411_94_CryptoProParamSet */
-    0x2a,
-    0x85,
-    0x03,
-    0x02,
-    0x02,
-    0x1e,
-    0x01,
-    /* NID_id_Gost28147_89_TestParamSet */
-    0x2a,
-    0x85,
-    0x03,
-    0x02,
-    0x02,
-    0x1f,
-    0x00,
-    /* NID_id_Gost28147_89_CryptoPro_A_ParamSet */
-    0x2a,
-    0x85,
-    0x03,
-    0x02,
-    0x02,
-    0x1f,
-    0x01,
-    /* NID_id_Gost28147_89_CryptoPro_B_ParamSet */
-    0x2a,
-    0x85,
-    0x03,
-    0x02,
-    0x02,
-    0x1f,
-    0x02,
-    /* NID_id_Gost28147_89_CryptoPro_C_ParamSet */
-    0x2a,
-    0x85,
-    0x03,
-    0x02,
-    0x02,
-    0x1f,
-    0x03,
-    /* NID_id_Gost28147_89_CryptoPro_D_ParamSet */
-    0x2a,
-    0x85,
-    0x03,
-    0x02,
-    0x02,
-    0x1f,
-    0x04,
-    /* NID_id_Gost28147_89_CryptoPro_Oscar_1_1_ParamSet */
-    0x2a,
-    0x85,
-    0x03,
-    0x02,
-    0x02,
-    0x1f,
-    0x05,
-    /* NID_id_Gost28147_89_CryptoPro_Oscar_1_0_ParamSet */
-    0x2a,
-    0x85,
-    0x03,
-    0x02,
-    0x02,
-    0x1f,
-    0x06,
-    /* NID_id_Gost28147_89_CryptoPro_RIC_1_ParamSet */
-    0x2a,
-    0x85,
-    0x03,
-    0x02,
-    0x02,
-    0x1f,
-    0x07,
-    /* NID_id_GostR3410_94_TestParamSet */
-    0x2a,
-    0x85,
-    0x03,
-    0x02,
-    0x02,
-    0x20,
-    0x00,
-    /* NID_id_GostR3410_94_CryptoPro_A_ParamSet */
-    0x2a,
-    0x85,
-    0x03,
-    0x02,
-    0x02,
-    0x20,
-    0x02,
-    /* NID_id_GostR3410_94_CryptoPro_B_ParamSet */
-    0x2a,
-    0x85,
-    0x03,
-    0x02,
-    0x02,
-    0x20,
-    0x03,
-    /* NID_id_GostR3410_94_CryptoPro_C_ParamSet */
-    0x2a,
-    0x85,
-    0x03,
-    0x02,
-    0x02,
-    0x20,
-    0x04,
-    /* NID_id_GostR3410_94_CryptoPro_D_ParamSet */
-    0x2a,
-    0x85,
-    0x03,
-    0x02,
-    0x02,
-    0x20,
-    0x05,
-    /* NID_id_GostR3410_94_CryptoPro_XchA_ParamSet */
-    0x2a,
-    0x85,
-    0x03,
-    0x02,
-    0x02,
-    0x21,
-    0x01,
-    /* NID_id_GostR3410_94_CryptoPro_XchB_ParamSet */
-    0x2a,
-    0x85,
-    0x03,
-    0x02,
-    0x02,
-    0x21,
-    0x02,
-    /* NID_id_GostR3410_94_CryptoPro_XchC_ParamSet */
-    0x2a,
-    0x85,
-    0x03,
-    0x02,
-    0x02,
-    0x21,
-    0x03,
-    /* NID_id_GostR3410_2001_TestParamSet */
-    0x2a,
-    0x85,
-    0x03,
-    0x02,
-    0x02,
-    0x23,
-    0x00,
-    /* NID_id_GostR3410_2001_CryptoPro_A_ParamSet */
-    0x2a,
-    0x85,
-    0x03,
-    0x02,
-    0x02,
-    0x23,
-    0x01,
-    /* NID_id_GostR3410_2001_CryptoPro_B_ParamSet */
-    0x2a,
-    0x85,
-    0x03,
-    0x02,
-    0x02,
-    0x23,
-    0x02,
-    /* NID_id_GostR3410_2001_CryptoPro_C_ParamSet */
-    0x2a,
-    0x85,
-    0x03,
-    0x02,
-    0x02,
-    0x23,
-    0x03,
-    /* NID_id_GostR3410_2001_CryptoPro_XchA_ParamSet */
-    0x2a,
-    0x85,
-    0x03,
-    0x02,
-    0x02,
-    0x24,
-    0x00,
-    /* NID_id_GostR3410_2001_CryptoPro_XchB_ParamSet */
-    0x2a,
-    0x85,
-    0x03,
-    0x02,
-    0x02,
-    0x24,
-    0x01,
-    /* NID_id_GostR3410_94_a */
-    0x2a,
-    0x85,
-    0x03,
-    0x02,
-    0x02,
-    0x14,
-    0x01,
-    /* NID_id_GostR3410_94_aBis */
-    0x2a,
-    0x85,
-    0x03,
-    0x02,
-    0x02,
-    0x14,
-    0x02,
-    /* NID_id_GostR3410_94_b */
-    0x2a,
-    0x85,
-    0x03,
-    0x02,
-    0x02,
-    0x14,
-    0x03,
-    /* NID_id_GostR3410_94_bBis */
-    0x2a,
-    0x85,
-    0x03,
-    0x02,
-    0x02,
-    0x14,
-    0x04,
-    /* NID_id_Gost28147_89_cc */
-    0x2a,
-    0x85,
-    0x03,
-    0x02,
-    0x09,
-    0x01,
-    0x06,
-    0x01,
-    /* NID_id_GostR3410_94_cc */
-    0x2a,
-    0x85,
-    0x03,
-    0x02,
-    0x09,
-    0x01,
-    0x05,
-    0x03,
-    /* NID_id_GostR3410_2001_cc */
-    0x2a,
-    0x85,
-    0x03,
-    0x02,
-    0x09,
-    0x01,
-    0x05,
-    0x04,
-    /* NID_id_GostR3411_94_with_GostR3410_94_cc */
-    0x2a,
-    0x85,
-    0x03,
-    0x02,
-    0x09,
-    0x01,
-    0x03,
-    0x03,
-    /* NID_id_GostR3411_94_with_GostR3410_2001_cc */
-    0x2a,
-    0x85,
-    0x03,
-    0x02,
-    0x09,
-    0x01,
-    0x03,
-    0x04,
-    /* NID_id_GostR3410_2001_ParamSet_cc */
-    0x2a,
-    0x85,
-    0x03,
-    0x02,
-    0x09,
-    0x01,
-    0x08,
-    0x01,
-    /* NID_LocalKeySet */
-    0x2b,
-    0x06,
-    0x01,
-    0x04,
-    0x01,
-    0x82,
-    0x37,
-    0x11,
-    0x02,
-    /* NID_freshest_crl */
-    0x55,
-    0x1d,
-    0x2e,
-    /* NID_id_on_permanentIdentifier */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x08,
-    0x03,
-    /* NID_searchGuide */
-    0x55,
-    0x04,
-    0x0e,
-    /* NID_businessCategory */
-    0x55,
-    0x04,
-    0x0f,
-    /* NID_postalAddress */
-    0x55,
-    0x04,
-    0x10,
-    /* NID_postOfficeBox */
-    0x55,
-    0x04,
-    0x12,
-    /* NID_physicalDeliveryOfficeName */
-    0x55,
-    0x04,
-    0x13,
-    /* NID_telephoneNumber */
-    0x55,
-    0x04,
-    0x14,
-    /* NID_telexNumber */
-    0x55,
-    0x04,
-    0x15,
-    /* NID_teletexTerminalIdentifier */
-    0x55,
-    0x04,
-    0x16,
-    /* NID_facsimileTelephoneNumber */
-    0x55,
-    0x04,
-    0x17,
-    /* NID_x121Address */
-    0x55,
-    0x04,
-    0x18,
-    /* NID_internationaliSDNNumber */
-    0x55,
-    0x04,
-    0x19,
-    /* NID_registeredAddress */
-    0x55,
-    0x04,
-    0x1a,
-    /* NID_destinationIndicator */
-    0x55,
-    0x04,
-    0x1b,
-    /* NID_preferredDeliveryMethod */
-    0x55,
-    0x04,
-    0x1c,
-    /* NID_presentationAddress */
-    0x55,
-    0x04,
-    0x1d,
-    /* NID_supportedApplicationContext */
-    0x55,
-    0x04,
-    0x1e,
-    /* NID_member */
-    0x55,
-    0x04,
-    0x1f,
-    /* NID_owner */
-    0x55,
-    0x04,
-    0x20,
-    /* NID_roleOccupant */
-    0x55,
-    0x04,
-    0x21,
-    /* NID_seeAlso */
-    0x55,
-    0x04,
-    0x22,
-    /* NID_userPassword */
-    0x55,
-    0x04,
-    0x23,
-    /* NID_userCertificate */
-    0x55,
-    0x04,
-    0x24,
-    /* NID_cACertificate */
-    0x55,
-    0x04,
-    0x25,
-    /* NID_authorityRevocationList */
-    0x55,
-    0x04,
-    0x26,
-    /* NID_certificateRevocationList */
-    0x55,
-    0x04,
-    0x27,
-    /* NID_crossCertificatePair */
-    0x55,
-    0x04,
-    0x28,
-    /* NID_enhancedSearchGuide */
-    0x55,
-    0x04,
-    0x2f,
-    /* NID_protocolInformation */
-    0x55,
-    0x04,
-    0x30,
-    /* NID_distinguishedName */
-    0x55,
-    0x04,
-    0x31,
-    /* NID_uniqueMember */
-    0x55,
-    0x04,
-    0x32,
-    /* NID_houseIdentifier */
-    0x55,
-    0x04,
-    0x33,
-    /* NID_supportedAlgorithms */
-    0x55,
-    0x04,
-    0x34,
-    /* NID_deltaRevocationList */
-    0x55,
-    0x04,
-    0x35,
-    /* NID_dmdName */
-    0x55,
-    0x04,
-    0x36,
-    /* NID_id_alg_PWRI_KEK */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x09,
-    0x10,
-    0x03,
-    0x09,
-    /* NID_aes_128_gcm */
-    0x60,
-    0x86,
-    0x48,
-    0x01,
-    0x65,
-    0x03,
-    0x04,
-    0x01,
-    0x06,
-    /* NID_aes_128_ccm */
-    0x60,
-    0x86,
-    0x48,
-    0x01,
-    0x65,
-    0x03,
-    0x04,
-    0x01,
-    0x07,
-    /* NID_id_aes128_wrap_pad */
-    0x60,
-    0x86,
-    0x48,
-    0x01,
-    0x65,
-    0x03,
-    0x04,
-    0x01,
-    0x08,
-    /* NID_aes_192_gcm */
-    0x60,
-    0x86,
-    0x48,
-    0x01,
-    0x65,
-    0x03,
-    0x04,
-    0x01,
-    0x1a,
-    /* NID_aes_192_ccm */
-    0x60,
-    0x86,
-    0x48,
-    0x01,
-    0x65,
-    0x03,
-    0x04,
-    0x01,
-    0x1b,
-    /* NID_id_aes192_wrap_pad */
-    0x60,
-    0x86,
-    0x48,
-    0x01,
-    0x65,
-    0x03,
-    0x04,
-    0x01,
-    0x1c,
-    /* NID_aes_256_gcm */
-    0x60,
-    0x86,
-    0x48,
-    0x01,
-    0x65,
-    0x03,
-    0x04,
-    0x01,
-    0x2e,
-    /* NID_aes_256_ccm */
-    0x60,
-    0x86,
-    0x48,
-    0x01,
-    0x65,
-    0x03,
-    0x04,
-    0x01,
-    0x2f,
-    /* NID_id_aes256_wrap_pad */
-    0x60,
-    0x86,
-    0x48,
-    0x01,
-    0x65,
-    0x03,
-    0x04,
-    0x01,
-    0x30,
-    /* NID_id_camellia128_wrap */
-    0x2a,
-    0x83,
-    0x08,
-    0x8c,
-    0x9a,
-    0x4b,
-    0x3d,
-    0x01,
-    0x01,
-    0x03,
-    0x02,
-    /* NID_id_camellia192_wrap */
-    0x2a,
-    0x83,
-    0x08,
-    0x8c,
-    0x9a,
-    0x4b,
-    0x3d,
-    0x01,
-    0x01,
-    0x03,
-    0x03,
-    /* NID_id_camellia256_wrap */
-    0x2a,
-    0x83,
-    0x08,
-    0x8c,
-    0x9a,
-    0x4b,
-    0x3d,
-    0x01,
-    0x01,
-    0x03,
-    0x04,
-    /* NID_anyExtendedKeyUsage */
-    0x55,
-    0x1d,
-    0x25,
-    0x00,
-    /* NID_mgf1 */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x01,
-    0x08,
-    /* NID_rsassaPss */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x01,
-    0x0a,
-    /* NID_rsaesOaep */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x01,
-    0x07,
-    /* NID_dhpublicnumber */
-    0x2a,
-    0x86,
-    0x48,
-    0xce,
-    0x3e,
-    0x02,
-    0x01,
-    /* NID_brainpoolP160r1 */
-    0x2b,
-    0x24,
-    0x03,
-    0x03,
-    0x02,
-    0x08,
-    0x01,
-    0x01,
-    0x01,
-    /* NID_brainpoolP160t1 */
-    0x2b,
-    0x24,
-    0x03,
-    0x03,
-    0x02,
-    0x08,
-    0x01,
-    0x01,
-    0x02,
-    /* NID_brainpoolP192r1 */
-    0x2b,
-    0x24,
-    0x03,
-    0x03,
-    0x02,
-    0x08,
-    0x01,
-    0x01,
-    0x03,
-    /* NID_brainpoolP192t1 */
-    0x2b,
-    0x24,
-    0x03,
-    0x03,
-    0x02,
-    0x08,
-    0x01,
-    0x01,
-    0x04,
-    /* NID_brainpoolP224r1 */
-    0x2b,
-    0x24,
-    0x03,
-    0x03,
-    0x02,
-    0x08,
-    0x01,
-    0x01,
-    0x05,
-    /* NID_brainpoolP224t1 */
-    0x2b,
-    0x24,
-    0x03,
-    0x03,
-    0x02,
-    0x08,
-    0x01,
-    0x01,
-    0x06,
-    /* NID_brainpoolP256r1 */
-    0x2b,
-    0x24,
-    0x03,
-    0x03,
-    0x02,
-    0x08,
-    0x01,
-    0x01,
-    0x07,
-    /* NID_brainpoolP256t1 */
-    0x2b,
-    0x24,
-    0x03,
-    0x03,
-    0x02,
-    0x08,
-    0x01,
-    0x01,
-    0x08,
-    /* NID_brainpoolP320r1 */
-    0x2b,
-    0x24,
-    0x03,
-    0x03,
-    0x02,
-    0x08,
-    0x01,
-    0x01,
-    0x09,
-    /* NID_brainpoolP320t1 */
-    0x2b,
-    0x24,
-    0x03,
-    0x03,
-    0x02,
-    0x08,
-    0x01,
-    0x01,
-    0x0a,
-    /* NID_brainpoolP384r1 */
-    0x2b,
-    0x24,
-    0x03,
-    0x03,
-    0x02,
-    0x08,
-    0x01,
-    0x01,
-    0x0b,
-    /* NID_brainpoolP384t1 */
-    0x2b,
-    0x24,
-    0x03,
-    0x03,
-    0x02,
-    0x08,
-    0x01,
-    0x01,
-    0x0c,
-    /* NID_brainpoolP512r1 */
-    0x2b,
-    0x24,
-    0x03,
-    0x03,
-    0x02,
-    0x08,
-    0x01,
-    0x01,
-    0x0d,
-    /* NID_brainpoolP512t1 */
-    0x2b,
-    0x24,
-    0x03,
-    0x03,
-    0x02,
-    0x08,
-    0x01,
-    0x01,
-    0x0e,
-    /* NID_pSpecified */
-    0x2a,
-    0x86,
-    0x48,
-    0x86,
-    0xf7,
-    0x0d,
-    0x01,
-    0x01,
-    0x09,
-    /* NID_dhSinglePass_stdDH_sha1kdf_scheme */
-    0x2b,
-    0x81,
-    0x05,
-    0x10,
-    0x86,
-    0x48,
-    0x3f,
-    0x00,
-    0x02,
-    /* NID_dhSinglePass_stdDH_sha224kdf_scheme */
-    0x2b,
-    0x81,
-    0x04,
-    0x01,
-    0x0b,
-    0x00,
-    /* NID_dhSinglePass_stdDH_sha256kdf_scheme */
-    0x2b,
-    0x81,
-    0x04,
-    0x01,
-    0x0b,
-    0x01,
-    /* NID_dhSinglePass_stdDH_sha384kdf_scheme */
-    0x2b,
-    0x81,
-    0x04,
-    0x01,
-    0x0b,
-    0x02,
-    /* NID_dhSinglePass_stdDH_sha512kdf_scheme */
-    0x2b,
-    0x81,
-    0x04,
-    0x01,
-    0x0b,
-    0x03,
-    /* NID_dhSinglePass_cofactorDH_sha1kdf_scheme */
-    0x2b,
-    0x81,
-    0x05,
-    0x10,
-    0x86,
-    0x48,
-    0x3f,
-    0x00,
-    0x03,
-    /* NID_dhSinglePass_cofactorDH_sha224kdf_scheme */
-    0x2b,
-    0x81,
-    0x04,
-    0x01,
-    0x0e,
-    0x00,
-    /* NID_dhSinglePass_cofactorDH_sha256kdf_scheme */
-    0x2b,
-    0x81,
-    0x04,
-    0x01,
-    0x0e,
-    0x01,
-    /* NID_dhSinglePass_cofactorDH_sha384kdf_scheme */
-    0x2b,
-    0x81,
-    0x04,
-    0x01,
-    0x0e,
-    0x02,
-    /* NID_dhSinglePass_cofactorDH_sha512kdf_scheme */
-    0x2b,
-    0x81,
-    0x04,
-    0x01,
-    0x0e,
-    0x03,
-    /* NID_X25519 */
-    0x2b,
-    0x65,
-    0x6e,
-    /* NID_ED25519 */
-    0x2b,
-    0x65,
-    0x70,
-    /* NID_ED448 */
-    0x2b,
-    0x65,
-    0x71,
-    /* NID_X448 */
-    0x2b,
-    0x65,
-    0x6f,
-    /* NID_sha512_256 */
-    0x60,
-    0x86,
-    0x48,
-    0x01,
-    0x65,
-    0x03,
-    0x04,
-    0x02,
-    0x06,
-    /* NID_ML_KEM_1024 */
-    0x60,
-    0x86,
-    0x48,
-    0x01,
-    0x65,
-    0x03,
-    0x04,
-    0x04,
-    0x03,
-    /* NID_ML_DSA_44 */
-    0x60,
-    0x86,
-    0x48,
-    0x01,
-    0x65,
-    0x03,
-    0x04,
-    0x03,
-    0x11,
-    /* NID_ML_DSA_65 */
-    0x60,
-    0x86,
-    0x48,
-    0x01,
-    0x65,
-    0x03,
-    0x04,
-    0x03,
-    0x12,
-    /* NID_ML_DSA_87 */
-    0x60,
-    0x86,
-    0x48,
-    0x01,
-    0x65,
-    0x03,
-    0x04,
-    0x03,
-    0x13,
-    /* NID_ML_KEM_768 */
-    0x60,
-    0x86,
-    0x48,
-    0x01,
-    0x65,
-    0x03,
-    0x04,
-    0x04,
-    0x02,
-    /* NID_SLH_DSA_SHA2_128s */
-    0x60,
-    0x86,
-    0x48,
-    0x01,
-    0x65,
-    0x03,
-    0x04,
-    0x03,
-    0x14,
-    /* NID_SLH_DSA_SHAKE_256f */
-    0x60,
-    0x86,
-    0x48,
-    0x01,
-    0x65,
-    0x03,
-    0x04,
-    0x03,
-    0x1f,
-    /* NID_SLH_DSA_SHA2_128s_WITH_SHA256 */
-    0x60,
-    0x86,
-    0x48,
-    0x01,
-    0x65,
-    0x03,
-    0x04,
-    0x03,
-    0x23,
-    /* NID_alg_mtcProof */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x06,
-    0x43,
-    /* NID_rdna_trustAnchorID */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x19,
-    0x03,
-    /* NID_pe_mtcCertificationAuthority_SHA256 */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x01,
-    0x26,
-    /* NID_alg_unsigned */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x06,
-    0x24,
-    /* NID_rdna_unsigned */
-    0x2b,
-    0x06,
-    0x01,
-    0x05,
-    0x05,
-    0x07,
-    0x19,
-    0x01,
+// clang-format off
+static const char kObjectStrings[] =
+    "UNDEF\0"
+    "undefined\0"
+    "rsadsi\0"
+    "RSA Data Security, Inc.\0"
+    "pkcs\0"
+    "RSA Data Security, Inc. PKCS\0"
+    "MD2\0"
+    "md2\0"
+    "MD5\0"
+    "md5\0"
+    "RC4\0"
+    "rc4\0"
+    "rsaEncryption\0"
+    "RSA-MD2\0"
+    "md2WithRSAEncryption\0"
+    "RSA-MD5\0"
+    "md5WithRSAEncryption\0"
+    "PBE-MD2-DES\0"
+    "pbeWithMD2AndDES-CBC\0"
+    "PBE-MD5-DES\0"
+    "pbeWithMD5AndDES-CBC\0"
+    "X500\0"
+    "directory services (X.500)\0"
+    "X509\0"
+    "CN\0"
+    "commonName\0"
+    "C\0"
+    "countryName\0"
+    "L\0"
+    "localityName\0"
+    "ST\0"
+    "stateOrProvinceName\0"
+    "O\0"
+    "organizationName\0"
+    "OU\0"
+    "organizationalUnitName\0"
+    "RSA\0"
+    "rsa\0"
+    "pkcs7\0"
+    "pkcs7-data\0"
+    "pkcs7-signedData\0"
+    "pkcs7-envelopedData\0"
+    "pkcs7-signedAndEnvelopedData\0"
+    "pkcs7-digestData\0"
+    "pkcs7-encryptedData\0"
+    "pkcs3\0"
+    "dhKeyAgreement\0"
+    "DES-ECB\0"
+    "des-ecb\0"
+    "DES-CFB\0"
+    "des-cfb\0"
+    "DES-CBC\0"
+    "des-cbc\0"
+    "DES-EDE\0"
+    "des-ede\0"
+    "DES-EDE3\0"
+    "des-ede3\0"
+    "IDEA-CBC\0"
+    "idea-cbc\0"
+    "IDEA-CFB\0"
+    "idea-cfb\0"
+    "IDEA-ECB\0"
+    "idea-ecb\0"
+    "RC2-CBC\0"
+    "rc2-cbc\0"
+    "RC2-ECB\0"
+    "rc2-ecb\0"
+    "RC2-CFB\0"
+    "rc2-cfb\0"
+    "RC2-OFB\0"
+    "rc2-ofb\0"
+    "SHA\0"
+    "sha\0"
+    "RSA-SHA\0"
+    "shaWithRSAEncryption\0"
+    "DES-EDE-CBC\0"
+    "des-ede-cbc\0"
+    "DES-EDE3-CBC\0"
+    "des-ede3-cbc\0"
+    "DES-OFB\0"
+    "des-ofb\0"
+    "IDEA-OFB\0"
+    "idea-ofb\0"
+    "pkcs9\0"
+    "emailAddress\0"
+    "unstructuredName\0"
+    "contentType\0"
+    "messageDigest\0"
+    "signingTime\0"
+    "countersignature\0"
+    "challengePassword\0"
+    "unstructuredAddress\0"
+    "extendedCertificateAttributes\0"
+    "Netscape\0"
+    "Netscape Communications Corp.\0"
+    "nsCertExt\0"
+    "Netscape Certificate Extension\0"
+    "nsDataType\0"
+    "Netscape Data Type\0"
+    "DES-EDE-CFB\0"
+    "des-ede-cfb\0"
+    "DES-EDE3-CFB\0"
+    "des-ede3-cfb\0"
+    "DES-EDE-OFB\0"
+    "des-ede-ofb\0"
+    "DES-EDE3-OFB\0"
+    "des-ede3-ofb\0"
+    "SHA1\0"
+    "sha1\0"
+    "RSA-SHA1\0"
+    "sha1WithRSAEncryption\0"
+    "DSA-SHA\0"
+    "dsaWithSHA\0"
+    "DSA-old\0"
+    "dsaEncryption-old\0"
+    "PBE-SHA1-RC2-64\0"
+    "pbeWithSHA1AndRC2-CBC\0"
+    "PBKDF2\0"
+    "DSA-SHA1-old\0"
+    "dsaWithSHA1-old\0"
+    "nsCertType\0"
+    "Netscape Cert Type\0"
+    "nsBaseUrl\0"
+    "Netscape Base Url\0"
+    "nsRevocationUrl\0"
+    "Netscape Revocation Url\0"
+    "nsCaRevocationUrl\0"
+    "Netscape CA Revocation Url\0"
+    "nsRenewalUrl\0"
+    "Netscape Renewal Url\0"
+    "nsCaPolicyUrl\0"
+    "Netscape CA Policy Url\0"
+    "nsSslServerName\0"
+    "Netscape SSL Server Name\0"
+    "nsComment\0"
+    "Netscape Comment\0"
+    "nsCertSequence\0"
+    "Netscape Certificate Sequence\0"
+    "DESX-CBC\0"
+    "desx-cbc\0"
+    "id-ce\0"
+    "subjectKeyIdentifier\0"
+    "X509v3 Subject Key Identifier\0"
+    "keyUsage\0"
+    "X509v3 Key Usage\0"
+    "privateKeyUsagePeriod\0"
+    "X509v3 Private Key Usage Period\0"
+    "subjectAltName\0"
+    "X509v3 Subject Alternative Name\0"
+    "issuerAltName\0"
+    "X509v3 Issuer Alternative Name\0"
+    "basicConstraints\0"
+    "X509v3 Basic Constraints\0"
+    "crlNumber\0"
+    "X509v3 CRL Number\0"
+    "certificatePolicies\0"
+    "X509v3 Certificate Policies\0"
+    "authorityKeyIdentifier\0"
+    "X509v3 Authority Key Identifier\0"
+    "BF-CBC\0"
+    "bf-cbc\0"
+    "BF-ECB\0"
+    "bf-ecb\0"
+    "BF-CFB\0"
+    "bf-cfb\0"
+    "BF-OFB\0"
+    "bf-ofb\0"
+    "MDC2\0"
+    "mdc2\0"
+    "RSA-MDC2\0"
+    "mdc2WithRSA\0"
+    "RC4-40\0"
+    "rc4-40\0"
+    "RC2-40-CBC\0"
+    "rc2-40-cbc\0"
+    "GN\0"
+    "givenName\0"
+    "SN\0"
+    "surname\0"
+    "initials\0"
+    "crlDistributionPoints\0"
+    "X509v3 CRL Distribution Points\0"
+    "RSA-NP-MD5\0"
+    "md5WithRSA\0"
+    "serialNumber\0"
+    "title\0"
+    "description\0"
+    "CAST5-CBC\0"
+    "cast5-cbc\0"
+    "CAST5-ECB\0"
+    "cast5-ecb\0"
+    "CAST5-CFB\0"
+    "cast5-cfb\0"
+    "CAST5-OFB\0"
+    "cast5-ofb\0"
+    "pbeWithMD5AndCast5CBC\0"
+    "DSA-SHA1\0"
+    "dsaWithSHA1\0"
+    "MD5-SHA1\0"
+    "md5-sha1\0"
+    "RSA-SHA1-2\0"
+    "sha1WithRSA\0"
+    "DSA\0"
+    "dsaEncryption\0"
+    "RIPEMD160\0"
+    "ripemd160\0"
+    "RSA-RIPEMD160\0"
+    "ripemd160WithRSA\0"
+    "RC5-CBC\0"
+    "rc5-cbc\0"
+    "RC5-ECB\0"
+    "rc5-ecb\0"
+    "RC5-CFB\0"
+    "rc5-cfb\0"
+    "RC5-OFB\0"
+    "rc5-ofb\0"
+    "ZLIB\0"
+    "zlib compression\0"
+    "extendedKeyUsage\0"
+    "X509v3 Extended Key Usage\0"
+    "PKIX\0"
+    "id-kp\0"
+    "serverAuth\0"
+    "TLS Web Server Authentication\0"
+    "clientAuth\0"
+    "TLS Web Client Authentication\0"
+    "codeSigning\0"
+    "Code Signing\0"
+    "emailProtection\0"
+    "E-mail Protection\0"
+    "timeStamping\0"
+    "Time Stamping\0"
+    "msCodeInd\0"
+    "Microsoft Individual Code Signing\0"
+    "msCodeCom\0"
+    "Microsoft Commercial Code Signing\0"
+    "msCTLSign\0"
+    "Microsoft Trust List Signing\0"
+    "msSGC\0"
+    "Microsoft Server Gated Crypto\0"
+    "msEFS\0"
+    "Microsoft Encrypted File System\0"
+    "nsSGC\0"
+    "Netscape Server Gated Crypto\0"
+    "deltaCRL\0"
+    "X509v3 Delta CRL Indicator\0"
+    "CRLReason\0"
+    "X509v3 CRL Reason Code\0"
+    "invalidityDate\0"
+    "Invalidity Date\0"
+    "SXNetID\0"
+    "Strong Extranet ID\0"
+    "PBE-SHA1-RC4-128\0"
+    "pbeWithSHA1And128BitRC4\0"
+    "PBE-SHA1-RC4-40\0"
+    "pbeWithSHA1And40BitRC4\0"
+    "PBE-SHA1-3DES\0"
+    "pbeWithSHA1And3-KeyTripleDES-CBC\0"
+    "PBE-SHA1-2DES\0"
+    "pbeWithSHA1And2-KeyTripleDES-CBC\0"
+    "PBE-SHA1-RC2-128\0"
+    "pbeWithSHA1And128BitRC2-CBC\0"
+    "PBE-SHA1-RC2-40\0"
+    "pbeWithSHA1And40BitRC2-CBC\0"
+    "keyBag\0"
+    "pkcs8ShroudedKeyBag\0"
+    "certBag\0"
+    "crlBag\0"
+    "secretBag\0"
+    "safeContentsBag\0"
+    "friendlyName\0"
+    "localKeyID\0"
+    "x509Certificate\0"
+    "sdsiCertificate\0"
+    "x509Crl\0"
+    "PBES2\0"
+    "PBMAC1\0"
+    "hmacWithSHA1\0"
+    "id-qt-cps\0"
+    "Policy Qualifier CPS\0"
+    "id-qt-unotice\0"
+    "Policy Qualifier User Notice\0"
+    "RC2-64-CBC\0"
+    "rc2-64-cbc\0"
+    "SMIME-CAPS\0"
+    "S/MIME Capabilities\0"
+    "PBE-MD2-RC2-64\0"
+    "pbeWithMD2AndRC2-CBC\0"
+    "PBE-MD5-RC2-64\0"
+    "pbeWithMD5AndRC2-CBC\0"
+    "PBE-SHA1-DES\0"
+    "pbeWithSHA1AndDES-CBC\0"
+    "msExtReq\0"
+    "Microsoft Extension Request\0"
+    "extReq\0"
+    "Extension Request\0"
+    "name\0"
+    "dnQualifier\0"
+    "id-pe\0"
+    "id-ad\0"
+    "authorityInfoAccess\0"
+    "Authority Information Access\0"
+    "OCSP\0"
+    "caIssuers\0"
+    "CA Issuers\0"
+    "OCSPSigning\0"
+    "OCSP Signing\0"
+    "ISO\0"
+    "iso\0"
+    "member-body\0"
+    "ISO Member Body\0"
+    "ISO-US\0"
+    "ISO US Member Body\0"
+    "X9-57\0"
+    "X9.57\0"
+    "X9cm\0"
+    "X9.57 CM ?\0"
+    "pkcs1\0"
+    "pkcs5\0"
+    "SMIME\0"
+    "S/MIME\0"
+    "id-smime-mod\0"
+    "id-smime-ct\0"
+    "id-smime-aa\0"
+    "id-smime-alg\0"
+    "id-smime-cd\0"
+    "id-smime-spq\0"
+    "id-smime-cti\0"
+    "id-smime-mod-cms\0"
+    "id-smime-mod-ess\0"
+    "id-smime-mod-oid\0"
+    "id-smime-mod-msg-v3\0"
+    "id-smime-mod-ets-eSignature-88\0"
+    "id-smime-mod-ets-eSignature-97\0"
+    "id-smime-mod-ets-eSigPolicy-88\0"
+    "id-smime-mod-ets-eSigPolicy-97\0"
+    "id-smime-ct-receipt\0"
+    "id-smime-ct-authData\0"
+    "id-smime-ct-publishCert\0"
+    "id-smime-ct-TSTInfo\0"
+    "id-smime-ct-TDTInfo\0"
+    "id-smime-ct-contentInfo\0"
+    "id-smime-ct-DVCSRequestData\0"
+    "id-smime-ct-DVCSResponseData\0"
+    "id-smime-aa-receiptRequest\0"
+    "id-smime-aa-securityLabel\0"
+    "id-smime-aa-mlExpandHistory\0"
+    "id-smime-aa-contentHint\0"
+    "id-smime-aa-msgSigDigest\0"
+    "id-smime-aa-encapContentType\0"
+    "id-smime-aa-contentIdentifier\0"
+    "id-smime-aa-macValue\0"
+    "id-smime-aa-equivalentLabels\0"
+    "id-smime-aa-contentReference\0"
+    "id-smime-aa-encrypKeyPref\0"
+    "id-smime-aa-signingCertificate\0"
+    "id-smime-aa-smimeEncryptCerts\0"
+    "id-smime-aa-timeStampToken\0"
+    "id-smime-aa-ets-sigPolicyId\0"
+    "id-smime-aa-ets-commitmentType\0"
+    "id-smime-aa-ets-signerLocation\0"
+    "id-smime-aa-ets-signerAttr\0"
+    "id-smime-aa-ets-otherSigCert\0"
+    "id-smime-aa-ets-contentTimestamp\0"
+    "id-smime-aa-ets-CertificateRefs\0"
+    "id-smime-aa-ets-RevocationRefs\0"
+    "id-smime-aa-ets-certValues\0"
+    "id-smime-aa-ets-revocationValues\0"
+    "id-smime-aa-ets-escTimeStamp\0"
+    "id-smime-aa-ets-certCRLTimestamp\0"
+    "id-smime-aa-ets-archiveTimeStamp\0"
+    "id-smime-aa-signatureType\0"
+    "id-smime-aa-dvcs-dvc\0"
+    "id-smime-alg-ESDHwith3DES\0"
+    "id-smime-alg-ESDHwithRC2\0"
+    "id-smime-alg-3DESwrap\0"
+    "id-smime-alg-RC2wrap\0"
+    "id-smime-alg-ESDH\0"
+    "id-smime-alg-CMS3DESwrap\0"
+    "id-smime-alg-CMSRC2wrap\0"
+    "id-smime-cd-ldap\0"
+    "id-smime-spq-ets-sqt-uri\0"
+    "id-smime-spq-ets-sqt-unotice\0"
+    "id-smime-cti-ets-proofOfOrigin\0"
+    "id-smime-cti-ets-proofOfReceipt\0"
+    "id-smime-cti-ets-proofOfDelivery\0"
+    "id-smime-cti-ets-proofOfSender\0"
+    "id-smime-cti-ets-proofOfApproval\0"
+    "id-smime-cti-ets-proofOfCreation\0"
+    "MD4\0"
+    "md4\0"
+    "id-pkix-mod\0"
+    "id-qt\0"
+    "id-it\0"
+    "id-pkip\0"
+    "id-alg\0"
+    "id-cmc\0"
+    "id-on\0"
+    "id-pda\0"
+    "id-aca\0"
+    "id-qcs\0"
+    "id-cct\0"
+    "id-pkix1-explicit-88\0"
+    "id-pkix1-implicit-88\0"
+    "id-pkix1-explicit-93\0"
+    "id-pkix1-implicit-93\0"
+    "id-mod-crmf\0"
+    "id-mod-cmc\0"
+    "id-mod-kea-profile-88\0"
+    "id-mod-kea-profile-93\0"
+    "id-mod-cmp\0"
+    "id-mod-qualified-cert-88\0"
+    "id-mod-qualified-cert-93\0"
+    "id-mod-attribute-cert\0"
+    "id-mod-timestamp-protocol\0"
+    "id-mod-ocsp\0"
+    "id-mod-dvcs\0"
+    "id-mod-cmp2000\0"
+    "biometricInfo\0"
+    "Biometric Info\0"
+    "qcStatements\0"
+    "ac-auditEntity\0"
+    "ac-targeting\0"
+    "aaControls\0"
+    "sbgp-ipAddrBlock\0"
+    "sbgp-autonomousSysNum\0"
+    "sbgp-routerIdentifier\0"
+    "textNotice\0"
+    "ipsecEndSystem\0"
+    "IPSec End System\0"
+    "ipsecTunnel\0"
+    "IPSec Tunnel\0"
+    "ipsecUser\0"
+    "IPSec User\0"
+    "DVCS\0"
+    "dvcs\0"
+    "id-it-caProtEncCert\0"
+    "id-it-signKeyPairTypes\0"
+    "id-it-encKeyPairTypes\0"
+    "id-it-preferredSymmAlg\0"
+    "id-it-caKeyUpdateInfo\0"
+    "id-it-currentCRL\0"
+    "id-it-unsupportedOIDs\0"
+    "id-it-subscriptionRequest\0"
+    "id-it-subscriptionResponse\0"
+    "id-it-keyPairParamReq\0"
+    "id-it-keyPairParamRep\0"
+    "id-it-revPassphrase\0"
+    "id-it-implicitConfirm\0"
+    "id-it-confirmWaitTime\0"
+    "id-it-origPKIMessage\0"
+    "id-regCtrl\0"
+    "id-regInfo\0"
+    "id-regCtrl-regToken\0"
+    "id-regCtrl-authenticator\0"
+    "id-regCtrl-pkiPublicationInfo\0"
+    "id-regCtrl-pkiArchiveOptions\0"
+    "id-regCtrl-oldCertID\0"
+    "id-regCtrl-protocolEncrKey\0"
+    "id-regInfo-utf8Pairs\0"
+    "id-regInfo-certReq\0"
+    "id-alg-des40\0"
+    "id-alg-noSignature\0"
+    "id-alg-dh-sig-hmac-sha1\0"
+    "id-alg-dh-pop\0"
+    "id-cmc-statusInfo\0"
+    "id-cmc-identification\0"
+    "id-cmc-identityProof\0"
+    "id-cmc-dataReturn\0"
+    "id-cmc-transactionId\0"
+    "id-cmc-senderNonce\0"
+    "id-cmc-recipientNonce\0"
+    "id-cmc-addExtensions\0"
+    "id-cmc-encryptedPOP\0"
+    "id-cmc-decryptedPOP\0"
+    "id-cmc-lraPOPWitness\0"
+    "id-cmc-getCert\0"
+    "id-cmc-getCRL\0"
+    "id-cmc-revokeRequest\0"
+    "id-cmc-regInfo\0"
+    "id-cmc-responseInfo\0"
+    "id-cmc-queryPending\0"
+    "id-cmc-popLinkRandom\0"
+    "id-cmc-popLinkWitness\0"
+    "id-cmc-confirmCertAcceptance\0"
+    "id-on-personalData\0"
+    "id-pda-dateOfBirth\0"
+    "id-pda-placeOfBirth\0"
+    "id-pda-gender\0"
+    "id-pda-countryOfCitizenship\0"
+    "id-pda-countryOfResidence\0"
+    "id-aca-authenticationInfo\0"
+    "id-aca-accessIdentity\0"
+    "id-aca-chargingIdentity\0"
+    "id-aca-group\0"
+    "id-aca-role\0"
+    "id-qcs-pkixQCSyntax-v1\0"
+    "id-cct-crs\0"
+    "id-cct-PKIData\0"
+    "id-cct-PKIResponse\0"
+    "ad_timestamping\0"
+    "AD Time Stamping\0"
+    "AD_DVCS\0"
+    "ad dvcs\0"
+    "basicOCSPResponse\0"
+    "Basic OCSP Response\0"
+    "Nonce\0"
+    "OCSP Nonce\0"
+    "CrlID\0"
+    "OCSP CRL ID\0"
+    "acceptableResponses\0"
+    "Acceptable OCSP Responses\0"
+    "noCheck\0"
+    "OCSP No Check\0"
+    "archiveCutoff\0"
+    "OCSP Archive Cutoff\0"
+    "serviceLocator\0"
+    "OCSP Service Locator\0"
+    "extendedStatus\0"
+    "Extended OCSP Status\0"
+    "valid\0"
+    "path\0"
+    "trustRoot\0"
+    "Trust Root\0"
+    "algorithm\0"
+    "rsaSignature\0"
+    "X500algorithms\0"
+    "directory services - algorithms\0"
+    "ORG\0"
+    "org\0"
+    "DOD\0"
+    "dod\0"
+    "IANA\0"
+    "iana\0"
+    "directory\0"
+    "Directory\0"
+    "mgmt\0"
+    "Management\0"
+    "experimental\0"
+    "Experimental\0"
+    "private\0"
+    "Private\0"
+    "security\0"
+    "Security\0"
+    "snmpv2\0"
+    "SNMPv2\0"
+    "Mail\0"
+    "enterprises\0"
+    "Enterprises\0"
+    "dcobject\0"
+    "dcObject\0"
+    "DC\0"
+    "domainComponent\0"
+    "domain\0"
+    "Domain\0"
+    "selected-attribute-types\0"
+    "Selected Attribute Types\0"
+    "clearance\0"
+    "RSA-MD4\0"
+    "md4WithRSAEncryption\0"
+    "ac-proxying\0"
+    "subjectInfoAccess\0"
+    "Subject Information Access\0"
+    "id-aca-encAttrs\0"
+    "role\0"
+    "policyConstraints\0"
+    "X509v3 Policy Constraints\0"
+    "targetInformation\0"
+    "X509v3 AC Targeting\0"
+    "noRevAvail\0"
+    "X509v3 No Revocation Available\0"
+    "ansi-X9-62\0"
+    "ANSI X9.62\0"
+    "prime-field\0"
+    "characteristic-two-field\0"
+    "id-ecPublicKey\0"
+    "prime192v1\0"
+    "prime192v2\0"
+    "prime192v3\0"
+    "prime239v1\0"
+    "prime239v2\0"
+    "prime239v3\0"
+    "prime256v1\0"
+    "ecdsa-with-SHA1\0"
+    "CSPName\0"
+    "Microsoft CSP Name\0"
+    "AES-128-ECB\0"
+    "aes-128-ecb\0"
+    "AES-128-CBC\0"
+    "aes-128-cbc\0"
+    "AES-128-OFB\0"
+    "aes-128-ofb\0"
+    "AES-128-CFB\0"
+    "aes-128-cfb\0"
+    "AES-192-ECB\0"
+    "aes-192-ecb\0"
+    "AES-192-CBC\0"
+    "aes-192-cbc\0"
+    "AES-192-OFB\0"
+    "aes-192-ofb\0"
+    "AES-192-CFB\0"
+    "aes-192-cfb\0"
+    "AES-256-ECB\0"
+    "aes-256-ecb\0"
+    "AES-256-CBC\0"
+    "aes-256-cbc\0"
+    "AES-256-OFB\0"
+    "aes-256-ofb\0"
+    "AES-256-CFB\0"
+    "aes-256-cfb\0"
+    "holdInstructionCode\0"
+    "Hold Instruction Code\0"
+    "holdInstructionNone\0"
+    "Hold Instruction None\0"
+    "holdInstructionCallIssuer\0"
+    "Hold Instruction Call Issuer\0"
+    "holdInstructionReject\0"
+    "Hold Instruction Reject\0"
+    "data\0"
+    "pss\0"
+    "ucl\0"
+    "pilot\0"
+    "pilotAttributeType\0"
+    "pilotAttributeSyntax\0"
+    "pilotObjectClass\0"
+    "pilotGroups\0"
+    "iA5StringSyntax\0"
+    "caseIgnoreIA5StringSyntax\0"
+    "pilotObject\0"
+    "pilotPerson\0"
+    "account\0"
+    "document\0"
+    "room\0"
+    "documentSeries\0"
+    "rFC822localPart\0"
+    "dNSDomain\0"
+    "domainRelatedObject\0"
+    "friendlyCountry\0"
+    "simpleSecurityObject\0"
+    "pilotOrganization\0"
+    "pilotDSA\0"
+    "qualityLabelledData\0"
+    "UID\0"
+    "userId\0"
+    "textEncodedORAddress\0"
+    "mail\0"
+    "rfc822Mailbox\0"
+    "info\0"
+    "favouriteDrink\0"
+    "roomNumber\0"
+    "photo\0"
+    "userClass\0"
+    "host\0"
+    "manager\0"
+    "documentIdentifier\0"
+    "documentTitle\0"
+    "documentVersion\0"
+    "documentAuthor\0"
+    "documentLocation\0"
+    "homeTelephoneNumber\0"
+    "secretary\0"
+    "otherMailbox\0"
+    "lastModifiedTime\0"
+    "lastModifiedBy\0"
+    "aRecord\0"
+    "pilotAttributeType27\0"
+    "mXRecord\0"
+    "nSRecord\0"
+    "sOARecord\0"
+    "cNAMERecord\0"
+    "associatedDomain\0"
+    "associatedName\0"
+    "homePostalAddress\0"
+    "personalTitle\0"
+    "mobileTelephoneNumber\0"
+    "pagerTelephoneNumber\0"
+    "friendlyCountryName\0"
+    "organizationalStatus\0"
+    "janetMailbox\0"
+    "mailPreferenceOption\0"
+    "buildingName\0"
+    "dSAQuality\0"
+    "singleLevelQuality\0"
+    "subtreeMinimumQuality\0"
+    "subtreeMaximumQuality\0"
+    "personalSignature\0"
+    "dITRedirect\0"
+    "audio\0"
+    "documentPublisher\0"
+    "x500UniqueIdentifier\0"
+    "mime-mhs\0"
+    "MIME MHS\0"
+    "mime-mhs-headings\0"
+    "mime-mhs-bodies\0"
+    "id-hex-partial-message\0"
+    "id-hex-multipart-message\0"
+    "generationQualifier\0"
+    "pseudonym\0"
+    "id-set\0"
+    "Secure Electronic Transactions\0"
+    "set-ctype\0"
+    "content types\0"
+    "set-msgExt\0"
+    "message extensions\0"
+    "set-attr\0"
+    "set-policy\0"
+    "set-certExt\0"
+    "certificate extensions\0"
+    "set-brand\0"
+    "setct-PANData\0"
+    "setct-PANToken\0"
+    "setct-PANOnly\0"
+    "setct-OIData\0"
+    "setct-PI\0"
+    "setct-PIData\0"
+    "setct-PIDataUnsigned\0"
+    "setct-HODInput\0"
+    "setct-AuthResBaggage\0"
+    "setct-AuthRevReqBaggage\0"
+    "setct-AuthRevResBaggage\0"
+    "setct-CapTokenSeq\0"
+    "setct-PInitResData\0"
+    "setct-PI-TBS\0"
+    "setct-PResData\0"
+    "setct-AuthReqTBS\0"
+    "setct-AuthResTBS\0"
+    "setct-AuthResTBSX\0"
+    "setct-AuthTokenTBS\0"
+    "setct-CapTokenData\0"
+    "setct-CapTokenTBS\0"
+    "setct-AcqCardCodeMsg\0"
+    "setct-AuthRevReqTBS\0"
+    "setct-AuthRevResData\0"
+    "setct-AuthRevResTBS\0"
+    "setct-CapReqTBS\0"
+    "setct-CapReqTBSX\0"
+    "setct-CapResData\0"
+    "setct-CapRevReqTBS\0"
+    "setct-CapRevReqTBSX\0"
+    "setct-CapRevResData\0"
+    "setct-CredReqTBS\0"
+    "setct-CredReqTBSX\0"
+    "setct-CredResData\0"
+    "setct-CredRevReqTBS\0"
+    "setct-CredRevReqTBSX\0"
+    "setct-CredRevResData\0"
+    "setct-PCertReqData\0"
+    "setct-PCertResTBS\0"
+    "setct-BatchAdminReqData\0"
+    "setct-BatchAdminResData\0"
+    "setct-CardCInitResTBS\0"
+    "setct-MeAqCInitResTBS\0"
+    "setct-RegFormResTBS\0"
+    "setct-CertReqData\0"
+    "setct-CertReqTBS\0"
+    "setct-CertResData\0"
+    "setct-CertInqReqTBS\0"
+    "setct-ErrorTBS\0"
+    "setct-PIDualSignedTBE\0"
+    "setct-PIUnsignedTBE\0"
+    "setct-AuthReqTBE\0"
+    "setct-AuthResTBE\0"
+    "setct-AuthResTBEX\0"
+    "setct-AuthTokenTBE\0"
+    "setct-CapTokenTBE\0"
+    "setct-CapTokenTBEX\0"
+    "setct-AcqCardCodeMsgTBE\0"
+    "setct-AuthRevReqTBE\0"
+    "setct-AuthRevResTBE\0"
+    "setct-AuthRevResTBEB\0"
+    "setct-CapReqTBE\0"
+    "setct-CapReqTBEX\0"
+    "setct-CapResTBE\0"
+    "setct-CapRevReqTBE\0"
+    "setct-CapRevReqTBEX\0"
+    "setct-CapRevResTBE\0"
+    "setct-CredReqTBE\0"
+    "setct-CredReqTBEX\0"
+    "setct-CredResTBE\0"
+    "setct-CredRevReqTBE\0"
+    "setct-CredRevReqTBEX\0"
+    "setct-CredRevResTBE\0"
+    "setct-BatchAdminReqTBE\0"
+    "setct-BatchAdminResTBE\0"
+    "setct-RegFormReqTBE\0"
+    "setct-CertReqTBE\0"
+    "setct-CertReqTBEX\0"
+    "setct-CertResTBE\0"
+    "setct-CRLNotificationTBS\0"
+    "setct-CRLNotificationResTBS\0"
+    "setct-BCIDistributionTBS\0"
+    "setext-genCrypt\0"
+    "generic cryptogram\0"
+    "setext-miAuth\0"
+    "merchant initiated auth\0"
+    "setext-pinSecure\0"
+    "setext-pinAny\0"
+    "setext-track2\0"
+    "setext-cv\0"
+    "additional verification\0"
+    "set-policy-root\0"
+    "setCext-hashedRoot\0"
+    "setCext-certType\0"
+    "setCext-merchData\0"
+    "setCext-cCertRequired\0"
+    "setCext-tunneling\0"
+    "setCext-setExt\0"
+    "setCext-setQualf\0"
+    "setCext-PGWYcapabilities\0"
+    "setCext-TokenIdentifier\0"
+    "setCext-Track2Data\0"
+    "setCext-TokenType\0"
+    "setCext-IssuerCapabilities\0"
+    "setAttr-Cert\0"
+    "setAttr-PGWYcap\0"
+    "payment gateway capabilities\0"
+    "setAttr-TokenType\0"
+    "setAttr-IssCap\0"
+    "issuer capabilities\0"
+    "set-rootKeyThumb\0"
+    "set-addPolicy\0"
+    "setAttr-Token-EMV\0"
+    "setAttr-Token-B0Prime\0"
+    "setAttr-IssCap-CVM\0"
+    "setAttr-IssCap-T2\0"
+    "setAttr-IssCap-Sig\0"
+    "setAttr-GenCryptgrm\0"
+    "generate cryptogram\0"
+    "setAttr-T2Enc\0"
+    "encrypted track 2\0"
+    "setAttr-T2cleartxt\0"
+    "cleartext track 2\0"
+    "setAttr-TokICCsig\0"
+    "ICC or token signature\0"
+    "setAttr-SecDevSig\0"
+    "secure device signature\0"
+    "set-brand-IATA-ATA\0"
+    "set-brand-Diners\0"
+    "set-brand-AmericanExpress\0"
+    "set-brand-JCB\0"
+    "set-brand-Visa\0"
+    "set-brand-MasterCard\0"
+    "set-brand-Novus\0"
+    "DES-CDMF\0"
+    "des-cdmf\0"
+    "rsaOAEPEncryptionSET\0"
+    "ITU-T\0"
+    "itu-t\0"
+    "JOINT-ISO-ITU-T\0"
+    "joint-iso-itu-t\0"
+    "international-organizations\0"
+    "International Organizations\0"
+    "msSmartcardLogin\0"
+    "Microsoft Smartcardlogin\0"
+    "msUPN\0"
+    "Microsoft Universal Principal Name\0"
+    "AES-128-CFB1\0"
+    "aes-128-cfb1\0"
+    "AES-192-CFB1\0"
+    "aes-192-cfb1\0"
+    "AES-256-CFB1\0"
+    "aes-256-cfb1\0"
+    "AES-128-CFB8\0"
+    "aes-128-cfb8\0"
+    "AES-192-CFB8\0"
+    "aes-192-cfb8\0"
+    "AES-256-CFB8\0"
+    "aes-256-cfb8\0"
+    "DES-CFB1\0"
+    "des-cfb1\0"
+    "DES-CFB8\0"
+    "des-cfb8\0"
+    "DES-EDE3-CFB1\0"
+    "des-ede3-cfb1\0"
+    "DES-EDE3-CFB8\0"
+    "des-ede3-cfb8\0"
+    "street\0"
+    "streetAddress\0"
+    "postalCode\0"
+    "id-ppl\0"
+    "proxyCertInfo\0"
+    "Proxy Certificate Information\0"
+    "id-ppl-anyLanguage\0"
+    "Any language\0"
+    "id-ppl-inheritAll\0"
+    "Inherit all\0"
+    "nameConstraints\0"
+    "X509v3 Name Constraints\0"
+    "id-ppl-independent\0"
+    "Independent\0"
+    "RSA-SHA256\0"
+    "sha256WithRSAEncryption\0"
+    "RSA-SHA384\0"
+    "sha384WithRSAEncryption\0"
+    "RSA-SHA512\0"
+    "sha512WithRSAEncryption\0"
+    "RSA-SHA224\0"
+    "sha224WithRSAEncryption\0"
+    "SHA256\0"
+    "sha256\0"
+    "SHA384\0"
+    "sha384\0"
+    "SHA512\0"
+    "sha512\0"
+    "SHA224\0"
+    "sha224\0"
+    "identified-organization\0"
+    "certicom-arc\0"
+    "wap\0"
+    "wap-wsg\0"
+    "id-characteristic-two-basis\0"
+    "onBasis\0"
+    "tpBasis\0"
+    "ppBasis\0"
+    "c2pnb163v1\0"
+    "c2pnb163v2\0"
+    "c2pnb163v3\0"
+    "c2pnb176v1\0"
+    "c2tnb191v1\0"
+    "c2tnb191v2\0"
+    "c2tnb191v3\0"
+    "c2onb191v4\0"
+    "c2onb191v5\0"
+    "c2pnb208w1\0"
+    "c2tnb239v1\0"
+    "c2tnb239v2\0"
+    "c2tnb239v3\0"
+    "c2onb239v4\0"
+    "c2onb239v5\0"
+    "c2pnb272w1\0"
+    "c2pnb304w1\0"
+    "c2tnb359v1\0"
+    "c2pnb368w1\0"
+    "c2tnb431r1\0"
+    "secp112r1\0"
+    "secp112r2\0"
+    "secp128r1\0"
+    "secp128r2\0"
+    "secp160k1\0"
+    "secp160r1\0"
+    "secp160r2\0"
+    "secp192k1\0"
+    "secp224k1\0"
+    "secp224r1\0"
+    "secp256k1\0"
+    "secp384r1\0"
+    "secp521r1\0"
+    "sect113r1\0"
+    "sect113r2\0"
+    "sect131r1\0"
+    "sect131r2\0"
+    "sect163k1\0"
+    "sect163r1\0"
+    "sect163r2\0"
+    "sect193r1\0"
+    "sect193r2\0"
+    "sect233k1\0"
+    "sect233r1\0"
+    "sect239k1\0"
+    "sect283k1\0"
+    "sect283r1\0"
+    "sect409k1\0"
+    "sect409r1\0"
+    "sect571k1\0"
+    "sect571r1\0"
+    "wap-wsg-idm-ecid-wtls1\0"
+    "wap-wsg-idm-ecid-wtls3\0"
+    "wap-wsg-idm-ecid-wtls4\0"
+    "wap-wsg-idm-ecid-wtls5\0"
+    "wap-wsg-idm-ecid-wtls6\0"
+    "wap-wsg-idm-ecid-wtls7\0"
+    "wap-wsg-idm-ecid-wtls8\0"
+    "wap-wsg-idm-ecid-wtls9\0"
+    "wap-wsg-idm-ecid-wtls10\0"
+    "wap-wsg-idm-ecid-wtls11\0"
+    "wap-wsg-idm-ecid-wtls12\0"
+    "anyPolicy\0"
+    "X509v3 Any Policy\0"
+    "policyMappings\0"
+    "X509v3 Policy Mappings\0"
+    "inhibitAnyPolicy\0"
+    "X509v3 Inhibit Any Policy\0"
+    "Oakley-EC2N-3\0"
+    "ipsec3\0"
+    "Oakley-EC2N-4\0"
+    "ipsec4\0"
+    "CAMELLIA-128-CBC\0"
+    "camellia-128-cbc\0"
+    "CAMELLIA-192-CBC\0"
+    "camellia-192-cbc\0"
+    "CAMELLIA-256-CBC\0"
+    "camellia-256-cbc\0"
+    "CAMELLIA-128-ECB\0"
+    "camellia-128-ecb\0"
+    "CAMELLIA-192-ECB\0"
+    "camellia-192-ecb\0"
+    "CAMELLIA-256-ECB\0"
+    "camellia-256-ecb\0"
+    "CAMELLIA-128-CFB\0"
+    "camellia-128-cfb\0"
+    "CAMELLIA-192-CFB\0"
+    "camellia-192-cfb\0"
+    "CAMELLIA-256-CFB\0"
+    "camellia-256-cfb\0"
+    "CAMELLIA-128-CFB1\0"
+    "camellia-128-cfb1\0"
+    "CAMELLIA-192-CFB1\0"
+    "camellia-192-cfb1\0"
+    "CAMELLIA-256-CFB1\0"
+    "camellia-256-cfb1\0"
+    "CAMELLIA-128-CFB8\0"
+    "camellia-128-cfb8\0"
+    "CAMELLIA-192-CFB8\0"
+    "camellia-192-cfb8\0"
+    "CAMELLIA-256-CFB8\0"
+    "camellia-256-cfb8\0"
+    "CAMELLIA-128-OFB\0"
+    "camellia-128-ofb\0"
+    "CAMELLIA-192-OFB\0"
+    "camellia-192-ofb\0"
+    "CAMELLIA-256-OFB\0"
+    "camellia-256-ofb\0"
+    "subjectDirectoryAttributes\0"
+    "X509v3 Subject Directory Attributes\0"
+    "issuingDistributionPoint\0"
+    "X509v3 Issuing Distribution Point\0"
+    "certificateIssuer\0"
+    "X509v3 Certificate Issuer\0"
+    "KISA\0"
+    "kisa\0"
+    "SEED-ECB\0"
+    "seed-ecb\0"
+    "SEED-CBC\0"
+    "seed-cbc\0"
+    "SEED-OFB\0"
+    "seed-ofb\0"
+    "SEED-CFB\0"
+    "seed-cfb\0"
+    "HMAC-MD5\0"
+    "hmac-md5\0"
+    "HMAC-SHA1\0"
+    "hmac-sha1\0"
+    "id-PasswordBasedMAC\0"
+    "password based MAC\0"
+    "id-DHBasedMac\0"
+    "Diffie-Hellman based MAC\0"
+    "id-it-suppLangTags\0"
+    "caRepository\0"
+    "CA Repository\0"
+    "id-smime-ct-compressedData\0"
+    "id-ct-asciiTextWithCRLF\0"
+    "id-aes128-wrap\0"
+    "id-aes192-wrap\0"
+    "id-aes256-wrap\0"
+    "ecdsa-with-Recommended\0"
+    "ecdsa-with-Specified\0"
+    "ecdsa-with-SHA224\0"
+    "ecdsa-with-SHA256\0"
+    "ecdsa-with-SHA384\0"
+    "ecdsa-with-SHA512\0"
+    "hmacWithMD5\0"
+    "hmacWithSHA224\0"
+    "hmacWithSHA256\0"
+    "hmacWithSHA384\0"
+    "hmacWithSHA512\0"
+    "dsa_with_SHA224\0"
+    "dsa_with_SHA256\0"
+    "whirlpool\0"
+    "cryptopro\0"
+    "cryptocom\0"
+    "id-GostR3411-94-with-GostR3410-2001\0"
+    "GOST R 34.11-94 with GOST R 34.10-2001\0"
+    "id-GostR3411-94-with-GostR3410-94\0"
+    "GOST R 34.11-94 with GOST R 34.10-94\0"
+    "md_gost94\0"
+    "GOST R 34.11-94\0"
+    "id-HMACGostR3411-94\0"
+    "HMAC GOST 34.11-94\0"
+    "gost2001\0"
+    "GOST R 34.10-2001\0"
+    "gost94\0"
+    "GOST R 34.10-94\0"
+    "gost89\0"
+    "GOST 28147-89\0"
+    "gost89-cnt\0"
+    "gost-mac\0"
+    "GOST 28147-89 MAC\0"
+    "prf-gostr3411-94\0"
+    "GOST R 34.11-94 PRF\0"
+    "id-GostR3410-2001DH\0"
+    "GOST R 34.10-2001 DH\0"
+    "id-GostR3410-94DH\0"
+    "GOST R 34.10-94 DH\0"
+    "id-Gost28147-89-CryptoPro-KeyMeshing\0"
+    "id-Gost28147-89-None-KeyMeshing\0"
+    "id-GostR3411-94-TestParamSet\0"
+    "id-GostR3411-94-CryptoProParamSet\0"
+    "id-Gost28147-89-TestParamSet\0"
+    "id-Gost28147-89-CryptoPro-A-ParamSet\0"
+    "id-Gost28147-89-CryptoPro-B-ParamSet\0"
+    "id-Gost28147-89-CryptoPro-C-ParamSet\0"
+    "id-Gost28147-89-CryptoPro-D-ParamSet\0"
+    "id-Gost28147-89-CryptoPro-Oscar-1-1-ParamSet\0"
+    "id-Gost28147-89-CryptoPro-Oscar-1-0-ParamSet\0"
+    "id-Gost28147-89-CryptoPro-RIC-1-ParamSet\0"
+    "id-GostR3410-94-TestParamSet\0"
+    "id-GostR3410-94-CryptoPro-A-ParamSet\0"
+    "id-GostR3410-94-CryptoPro-B-ParamSet\0"
+    "id-GostR3410-94-CryptoPro-C-ParamSet\0"
+    "id-GostR3410-94-CryptoPro-D-ParamSet\0"
+    "id-GostR3410-94-CryptoPro-XchA-ParamSet\0"
+    "id-GostR3410-94-CryptoPro-XchB-ParamSet\0"
+    "id-GostR3410-94-CryptoPro-XchC-ParamSet\0"
+    "id-GostR3410-2001-TestParamSet\0"
+    "id-GostR3410-2001-CryptoPro-A-ParamSet\0"
+    "id-GostR3410-2001-CryptoPro-B-ParamSet\0"
+    "id-GostR3410-2001-CryptoPro-C-ParamSet\0"
+    "id-GostR3410-2001-CryptoPro-XchA-ParamSet\0"
+    "id-GostR3410-2001-CryptoPro-XchB-ParamSet\0"
+    "id-GostR3410-94-a\0"
+    "id-GostR3410-94-aBis\0"
+    "id-GostR3410-94-b\0"
+    "id-GostR3410-94-bBis\0"
+    "id-Gost28147-89-cc\0"
+    "GOST 28147-89 Cryptocom ParamSet\0"
+    "gost94cc\0"
+    "GOST 34.10-94 Cryptocom\0"
+    "gost2001cc\0"
+    "GOST 34.10-2001 Cryptocom\0"
+    "id-GostR3411-94-with-GostR3410-94-cc\0"
+    "GOST R 34.11-94 with GOST R 34.10-94 Cryptocom\0"
+    "id-GostR3411-94-with-GostR3410-2001-cc\0"
+    "GOST R 34.11-94 with GOST R 34.10-2001 Cryptocom\0"
+    "id-GostR3410-2001-ParamSet-cc\0"
+    "GOST R 3410-2001 Parameter Set Cryptocom\0"
+    "HMAC\0"
+    "hmac\0"
+    "LocalKeySet\0"
+    "Microsoft Local Key set\0"
+    "freshestCRL\0"
+    "X509v3 Freshest CRL\0"
+    "id-on-permanentIdentifier\0"
+    "Permanent Identifier\0"
+    "searchGuide\0"
+    "businessCategory\0"
+    "postalAddress\0"
+    "postOfficeBox\0"
+    "physicalDeliveryOfficeName\0"
+    "telephoneNumber\0"
+    "telexNumber\0"
+    "teletexTerminalIdentifier\0"
+    "facsimileTelephoneNumber\0"
+    "x121Address\0"
+    "internationaliSDNNumber\0"
+    "registeredAddress\0"
+    "destinationIndicator\0"
+    "preferredDeliveryMethod\0"
+    "presentationAddress\0"
+    "supportedApplicationContext\0"
+    "member\0"
+    "owner\0"
+    "roleOccupant\0"
+    "seeAlso\0"
+    "userPassword\0"
+    "userCertificate\0"
+    "cACertificate\0"
+    "authorityRevocationList\0"
+    "certificateRevocationList\0"
+    "crossCertificatePair\0"
+    "enhancedSearchGuide\0"
+    "protocolInformation\0"
+    "distinguishedName\0"
+    "uniqueMember\0"
+    "houseIdentifier\0"
+    "supportedAlgorithms\0"
+    "deltaRevocationList\0"
+    "dmdName\0"
+    "id-alg-PWRI-KEK\0"
+    "CMAC\0"
+    "cmac\0"
+    "id-aes128-GCM\0"
+    "aes-128-gcm\0"
+    "id-aes128-CCM\0"
+    "aes-128-ccm\0"
+    "id-aes128-wrap-pad\0"
+    "id-aes192-GCM\0"
+    "aes-192-gcm\0"
+    "id-aes192-CCM\0"
+    "aes-192-ccm\0"
+    "id-aes192-wrap-pad\0"
+    "id-aes256-GCM\0"
+    "aes-256-gcm\0"
+    "id-aes256-CCM\0"
+    "aes-256-ccm\0"
+    "id-aes256-wrap-pad\0"
+    "AES-128-CTR\0"
+    "aes-128-ctr\0"
+    "AES-192-CTR\0"
+    "aes-192-ctr\0"
+    "AES-256-CTR\0"
+    "aes-256-ctr\0"
+    "id-camellia128-wrap\0"
+    "id-camellia192-wrap\0"
+    "id-camellia256-wrap\0"
+    "anyExtendedKeyUsage\0"
+    "Any Extended Key Usage\0"
+    "MGF1\0"
+    "mgf1\0"
+    "RSASSA-PSS\0"
+    "rsassaPss\0"
+    "AES-128-XTS\0"
+    "aes-128-xts\0"
+    "AES-256-XTS\0"
+    "aes-256-xts\0"
+    "RC4-HMAC-MD5\0"
+    "rc4-hmac-md5\0"
+    "AES-128-CBC-HMAC-SHA1\0"
+    "aes-128-cbc-hmac-sha1\0"
+    "AES-192-CBC-HMAC-SHA1\0"
+    "aes-192-cbc-hmac-sha1\0"
+    "AES-256-CBC-HMAC-SHA1\0"
+    "aes-256-cbc-hmac-sha1\0"
+    "RSAES-OAEP\0"
+    "rsaesOaep\0"
+    "dhpublicnumber\0"
+    "X9.42 DH\0"
+    "brainpoolP160r1\0"
+    "brainpoolP160t1\0"
+    "brainpoolP192r1\0"
+    "brainpoolP192t1\0"
+    "brainpoolP224r1\0"
+    "brainpoolP224t1\0"
+    "brainpoolP256r1\0"
+    "brainpoolP256t1\0"
+    "brainpoolP320r1\0"
+    "brainpoolP320t1\0"
+    "brainpoolP384r1\0"
+    "brainpoolP384t1\0"
+    "brainpoolP512r1\0"
+    "brainpoolP512t1\0"
+    "PSPECIFIED\0"
+    "pSpecified\0"
+    "dhSinglePass-stdDH-sha1kdf-scheme\0"
+    "dhSinglePass-stdDH-sha224kdf-scheme\0"
+    "dhSinglePass-stdDH-sha256kdf-scheme\0"
+    "dhSinglePass-stdDH-sha384kdf-scheme\0"
+    "dhSinglePass-stdDH-sha512kdf-scheme\0"
+    "dhSinglePass-cofactorDH-sha1kdf-scheme\0"
+    "dhSinglePass-cofactorDH-sha224kdf-scheme\0"
+    "dhSinglePass-cofactorDH-sha256kdf-scheme\0"
+    "dhSinglePass-cofactorDH-sha384kdf-scheme\0"
+    "dhSinglePass-cofactorDH-sha512kdf-scheme\0"
+    "dh-std-kdf\0"
+    "dh-cofactor-kdf\0"
+    "X25519\0"
+    "ED25519\0"
+    "ChaCha20-Poly1305\0"
+    "chacha20-poly1305\0"
+    "KxRSA\0"
+    "kx-rsa\0"
+    "KxECDHE\0"
+    "kx-ecdhe\0"
+    "KxPSK\0"
+    "kx-psk\0"
+    "AuthRSA\0"
+    "auth-rsa\0"
+    "AuthECDSA\0"
+    "auth-ecdsa\0"
+    "AuthPSK\0"
+    "auth-psk\0"
+    "KxANY\0"
+    "kx-any\0"
+    "AuthANY\0"
+    "auth-any\0"
+    "ED448\0"
+    "X448\0"
+    "SHA512-256\0"
+    "sha512-256\0"
+    "HKDF\0"
+    "hkdf\0"
+    "X25519Kyber768Draft00\0"
+    "X25519MLKEM768\0"
+    "id-alg-ml-kem-1024\0"
+    "ML-KEM-1024\0"
+    "id-ml-dsa-44\0"
+    "ML-DSA-44\0"
+    "id-ml-dsa-65\0"
+    "ML-DSA-65\0"
+    "id-ml-dsa-87\0"
+    "ML-DSA-87\0"
+    "id-alg-ml-kem-768\0"
+    "ML-KEM-768\0"
+    "X-Wing\0"
+    "id-slh-dsa-sha2-128s\0"
+    "SLH-DSA-SHA2-128s\0"
+    "id-slh-dsa-shake-256f\0"
+    "SLH-DSA-SHAKE-256f\0"
+    "id-hash-slh-dsa-sha2-128s-with-sha256\0"
+    "SLH-DSA-SHA2-128s-WITH-SHA256\0"
+    "alg-mtcProof\0"
+    "rdna-trustAnchorID\0"
+    "pe-mtcCertificationAuthority-SHA256\0"
+    "alg-unsigned\0"
+    "rdna-unsigned\0"
+;
+
+static constexpr uint16_t kInvalidNameOffset = 0xffff;
+
+struct BuiltinObjectNames {
+  uint16_t sn_offset;
+  uint16_t ln_offset;
 };
 
-static const ASN1_OBJECT kObjects[NUM_NID] = {
-    {"rsadsi", "RSA Data Security, Inc.", NID_rsadsi, 6, &kObjectData[0], 0},
-    {"pkcs", "RSA Data Security, Inc. PKCS", NID_pkcs, 7, &kObjectData[6], 0},
-    {"MD2", "md2", NID_md2, 8, &kObjectData[13], 0},
-    {"MD5", "md5", NID_md5, 8, &kObjectData[21], 0},
-    {"RC4", "rc4", NID_rc4, 8, &kObjectData[29], 0},
-    {"rsaEncryption", "rsaEncryption", NID_rsaEncryption, 9, &kObjectData[37],
-     0},
-    {"RSA-MD2", "md2WithRSAEncryption", NID_md2WithRSAEncryption, 9,
-     &kObjectData[46], 0},
-    {"RSA-MD5", "md5WithRSAEncryption", NID_md5WithRSAEncryption, 9,
-     &kObjectData[55], 0},
-    {"PBE-MD2-DES", "pbeWithMD2AndDES-CBC", NID_pbeWithMD2AndDES_CBC, 9,
-     &kObjectData[64], 0},
-    {"PBE-MD5-DES", "pbeWithMD5AndDES-CBC", NID_pbeWithMD5AndDES_CBC, 9,
-     &kObjectData[73], 0},
-    {"X500", "directory services (X.500)", NID_X500, 1, &kObjectData[82], 0},
-    {"X509", "X509", NID_X509, 2, &kObjectData[83], 0},
-    {"CN", "commonName", NID_commonName, 3, &kObjectData[85], 0},
-    {"C", "countryName", NID_countryName, 3, &kObjectData[88], 0},
-    {"L", "localityName", NID_localityName, 3, &kObjectData[91], 0},
-    {"ST", "stateOrProvinceName", NID_stateOrProvinceName, 3, &kObjectData[94],
-     0},
-    {"O", "organizationName", NID_organizationName, 3, &kObjectData[97], 0},
-    {"OU", "organizationalUnitName", NID_organizationalUnitName, 3,
-     &kObjectData[100], 0},
-    {"RSA", "rsa", NID_rsa, 4, &kObjectData[103], 0},
-    {"pkcs7", "pkcs7", NID_pkcs7, 8, &kObjectData[107], 0},
-    {"pkcs7-data", "pkcs7-data", NID_pkcs7_data, 9, &kObjectData[115], 0},
-    {"pkcs7-signedData", "pkcs7-signedData", NID_pkcs7_signed, 9,
-     &kObjectData[124], 0},
-    {"pkcs7-envelopedData", "pkcs7-envelopedData", NID_pkcs7_enveloped, 9,
-     &kObjectData[133], 0},
-    {"pkcs7-signedAndEnvelopedData", "pkcs7-signedAndEnvelopedData",
-     NID_pkcs7_signedAndEnveloped, 9, &kObjectData[142], 0},
-    {"pkcs7-digestData", "pkcs7-digestData", NID_pkcs7_digest, 9,
-     &kObjectData[151], 0},
-    {"pkcs7-encryptedData", "pkcs7-encryptedData", NID_pkcs7_encrypted, 9,
-     &kObjectData[160], 0},
-    {"pkcs3", "pkcs3", NID_pkcs3, 8, &kObjectData[169], 0},
-    {"dhKeyAgreement", "dhKeyAgreement", NID_dhKeyAgreement, 9,
-     &kObjectData[177], 0},
-    {"DES-ECB", "des-ecb", NID_des_ecb, 5, &kObjectData[186], 0},
-    {"DES-CFB", "des-cfb", NID_des_cfb64, 5, &kObjectData[191], 0},
-    {"DES-CBC", "des-cbc", NID_des_cbc, 5, &kObjectData[196], 0},
-    {"DES-EDE", "des-ede", NID_des_ede_ecb, 5, &kObjectData[201], 0},
-    {"DES-EDE3", "des-ede3", NID_des_ede3_ecb, 0, NULL, 0},
-    {"IDEA-CBC", "idea-cbc", NID_idea_cbc, 11, &kObjectData[206], 0},
-    {"IDEA-CFB", "idea-cfb", NID_idea_cfb64, 0, NULL, 0},
-    {"IDEA-ECB", "idea-ecb", NID_idea_ecb, 0, NULL, 0},
-    {"RC2-CBC", "rc2-cbc", NID_rc2_cbc, 8, &kObjectData[217], 0},
-    {"RC2-ECB", "rc2-ecb", NID_rc2_ecb, 0, NULL, 0},
-    {"RC2-CFB", "rc2-cfb", NID_rc2_cfb64, 0, NULL, 0},
-    {"RC2-OFB", "rc2-ofb", NID_rc2_ofb64, 0, NULL, 0},
-    {"SHA", "sha", NID_sha, 5, &kObjectData[225], 0},
-    {"RSA-SHA", "shaWithRSAEncryption", NID_shaWithRSAEncryption, 5,
-     &kObjectData[230], 0},
-    {"DES-EDE-CBC", "des-ede-cbc", NID_des_ede_cbc, 0, NULL, 0},
-    {"DES-EDE3-CBC", "des-ede3-cbc", NID_des_ede3_cbc, 8, &kObjectData[235], 0},
-    {"DES-OFB", "des-ofb", NID_des_ofb64, 5, &kObjectData[243], 0},
-    {"IDEA-OFB", "idea-ofb", NID_idea_ofb64, 0, NULL, 0},
-    {"pkcs9", "pkcs9", NID_pkcs9, 8, &kObjectData[248], 0},
-    {"emailAddress", "emailAddress", NID_pkcs9_emailAddress, 9,
-     &kObjectData[256], 0},
-    {"unstructuredName", "unstructuredName", NID_pkcs9_unstructuredName, 9,
-     &kObjectData[265], 0},
-    {"contentType", "contentType", NID_pkcs9_contentType, 9, &kObjectData[274],
-     0},
-    {"messageDigest", "messageDigest", NID_pkcs9_messageDigest, 9,
-     &kObjectData[283], 0},
-    {"signingTime", "signingTime", NID_pkcs9_signingTime, 9, &kObjectData[292],
-     0},
-    {"countersignature", "countersignature", NID_pkcs9_countersignature, 9,
-     &kObjectData[301], 0},
-    {"challengePassword", "challengePassword", NID_pkcs9_challengePassword, 9,
-     &kObjectData[310], 0},
-    {"unstructuredAddress", "unstructuredAddress",
-     NID_pkcs9_unstructuredAddress, 9, &kObjectData[319], 0},
-    {"extendedCertificateAttributes", "extendedCertificateAttributes",
-     NID_pkcs9_extCertAttributes, 9, &kObjectData[328], 0},
-    {"Netscape", "Netscape Communications Corp.", NID_netscape, 7,
-     &kObjectData[337], 0},
-    {"nsCertExt", "Netscape Certificate Extension", NID_netscape_cert_extension,
-     8, &kObjectData[344], 0},
-    {"nsDataType", "Netscape Data Type", NID_netscape_data_type, 8,
-     &kObjectData[352], 0},
-    {"DES-EDE-CFB", "des-ede-cfb", NID_des_ede_cfb64, 0, NULL, 0},
-    {"DES-EDE3-CFB", "des-ede3-cfb", NID_des_ede3_cfb64, 0, NULL, 0},
-    {"DES-EDE-OFB", "des-ede-ofb", NID_des_ede_ofb64, 0, NULL, 0},
-    {"DES-EDE3-OFB", "des-ede3-ofb", NID_des_ede3_ofb64, 0, NULL, 0},
-    {"SHA1", "sha1", NID_sha1, 5, &kObjectData[360], 0},
-    {"RSA-SHA1", "sha1WithRSAEncryption", NID_sha1WithRSAEncryption, 9,
-     &kObjectData[365], 0},
-    {"DSA-SHA", "dsaWithSHA", NID_dsaWithSHA, 5, &kObjectData[374], 0},
-    {"DSA-old", "dsaEncryption-old", NID_dsa_2, 5, &kObjectData[379], 0},
-    {"PBE-SHA1-RC2-64", "pbeWithSHA1AndRC2-CBC", NID_pbeWithSHA1AndRC2_CBC, 9,
-     &kObjectData[384], 0},
-    {"PBKDF2", "PBKDF2", NID_id_pbkdf2, 9, &kObjectData[393], 0},
-    {"DSA-SHA1-old", "dsaWithSHA1-old", NID_dsaWithSHA1_2, 5, &kObjectData[402],
-     0},
-    {"nsCertType", "Netscape Cert Type", NID_netscape_cert_type, 9,
-     &kObjectData[407], 0},
-    {"nsBaseUrl", "Netscape Base Url", NID_netscape_base_url, 9,
-     &kObjectData[416], 0},
-    {"nsRevocationUrl", "Netscape Revocation Url", NID_netscape_revocation_url,
-     9, &kObjectData[425], 0},
-    {"nsCaRevocationUrl", "Netscape CA Revocation Url",
-     NID_netscape_ca_revocation_url, 9, &kObjectData[434], 0},
-    {"nsRenewalUrl", "Netscape Renewal Url", NID_netscape_renewal_url, 9,
-     &kObjectData[443], 0},
-    {"nsCaPolicyUrl", "Netscape CA Policy Url", NID_netscape_ca_policy_url, 9,
-     &kObjectData[452], 0},
-    {"nsSslServerName", "Netscape SSL Server Name",
-     NID_netscape_ssl_server_name, 9, &kObjectData[461], 0},
-    {"nsComment", "Netscape Comment", NID_netscape_comment, 9,
-     &kObjectData[470], 0},
-    {"nsCertSequence", "Netscape Certificate Sequence",
-     NID_netscape_cert_sequence, 9, &kObjectData[479], 0},
-    {"DESX-CBC", "desx-cbc", NID_desx_cbc, 0, NULL, 0},
-    {"id-ce", "id-ce", NID_id_ce, 2, &kObjectData[488], 0},
-    {"subjectKeyIdentifier", "X509v3 Subject Key Identifier",
-     NID_subject_key_identifier, 3, &kObjectData[490], 0},
-    {"keyUsage", "X509v3 Key Usage", NID_key_usage, 3, &kObjectData[493], 0},
-    {"privateKeyUsagePeriod", "X509v3 Private Key Usage Period",
-     NID_private_key_usage_period, 3, &kObjectData[496], 0},
-    {"subjectAltName", "X509v3 Subject Alternative Name", NID_subject_alt_name,
-     3, &kObjectData[499], 0},
-    {"issuerAltName", "X509v3 Issuer Alternative Name", NID_issuer_alt_name, 3,
-     &kObjectData[502], 0},
-    {"basicConstraints", "X509v3 Basic Constraints", NID_basic_constraints, 3,
-     &kObjectData[505], 0},
-    {"crlNumber", "X509v3 CRL Number", NID_crl_number, 3, &kObjectData[508], 0},
-    {"certificatePolicies", "X509v3 Certificate Policies",
-     NID_certificate_policies, 3, &kObjectData[511], 0},
-    {"authorityKeyIdentifier", "X509v3 Authority Key Identifier",
-     NID_authority_key_identifier, 3, &kObjectData[514], 0},
-    {"BF-CBC", "bf-cbc", NID_bf_cbc, 9, &kObjectData[517], 0},
-    {"BF-ECB", "bf-ecb", NID_bf_ecb, 0, NULL, 0},
-    {"BF-CFB", "bf-cfb", NID_bf_cfb64, 0, NULL, 0},
-    {"BF-OFB", "bf-ofb", NID_bf_ofb64, 0, NULL, 0},
-    {"MDC2", "mdc2", NID_mdc2, 4, &kObjectData[526], 0},
-    {"RSA-MDC2", "mdc2WithRSA", NID_mdc2WithRSA, 4, &kObjectData[530], 0},
-    {"RC4-40", "rc4-40", NID_rc4_40, 0, NULL, 0},
-    {"RC2-40-CBC", "rc2-40-cbc", NID_rc2_40_cbc, 0, NULL, 0},
-    {"GN", "givenName", NID_givenName, 3, &kObjectData[534], 0},
-    {"SN", "surname", NID_surname, 3, &kObjectData[537], 0},
-    {"initials", "initials", NID_initials, 3, &kObjectData[540], 0},
-    {NULL, NULL, NID_undef, 0, NULL, 0},
-    {"crlDistributionPoints", "X509v3 CRL Distribution Points",
-     NID_crl_distribution_points, 3, &kObjectData[543], 0},
-    {"RSA-NP-MD5", "md5WithRSA", NID_md5WithRSA, 5, &kObjectData[546], 0},
-    {"serialNumber", "serialNumber", NID_serialNumber, 3, &kObjectData[551], 0},
-    {"title", "title", NID_title, 3, &kObjectData[554], 0},
-    {"description", "description", NID_description, 3, &kObjectData[557], 0},
-    {"CAST5-CBC", "cast5-cbc", NID_cast5_cbc, 9, &kObjectData[560], 0},
-    {"CAST5-ECB", "cast5-ecb", NID_cast5_ecb, 0, NULL, 0},
-    {"CAST5-CFB", "cast5-cfb", NID_cast5_cfb64, 0, NULL, 0},
-    {"CAST5-OFB", "cast5-ofb", NID_cast5_ofb64, 0, NULL, 0},
-    {"pbeWithMD5AndCast5CBC", "pbeWithMD5AndCast5CBC",
-     NID_pbeWithMD5AndCast5_CBC, 9, &kObjectData[569], 0},
-    {"DSA-SHA1", "dsaWithSHA1", NID_dsaWithSHA1, 7, &kObjectData[578], 0},
-    {"MD5-SHA1", "md5-sha1", NID_md5_sha1, 0, NULL, 0},
-    {"RSA-SHA1-2", "sha1WithRSA", NID_sha1WithRSA, 5, &kObjectData[585], 0},
-    {"DSA", "dsaEncryption", NID_dsa, 7, &kObjectData[590], 0},
-    {"RIPEMD160", "ripemd160", NID_ripemd160, 5, &kObjectData[597], 0},
-    {NULL, NULL, NID_undef, 0, NULL, 0},
-    {"RSA-RIPEMD160", "ripemd160WithRSA", NID_ripemd160WithRSA, 6,
-     &kObjectData[602], 0},
-    {"RC5-CBC", "rc5-cbc", NID_rc5_cbc, 8, &kObjectData[608], 0},
-    {"RC5-ECB", "rc5-ecb", NID_rc5_ecb, 0, NULL, 0},
-    {"RC5-CFB", "rc5-cfb", NID_rc5_cfb64, 0, NULL, 0},
-    {"RC5-OFB", "rc5-ofb", NID_rc5_ofb64, 0, NULL, 0},
-    {NULL, NULL, NID_undef, 0, NULL, 0},
-    {"ZLIB", "zlib compression", NID_zlib_compression, 11, &kObjectData[616],
-     0},
-    {"extendedKeyUsage", "X509v3 Extended Key Usage", NID_ext_key_usage, 3,
-     &kObjectData[627], 0},
-    {"PKIX", "PKIX", NID_id_pkix, 6, &kObjectData[630], 0},
-    {"id-kp", "id-kp", NID_id_kp, 7, &kObjectData[636], 0},
-    {"serverAuth", "TLS Web Server Authentication", NID_server_auth, 8,
-     &kObjectData[643], 0},
-    {"clientAuth", "TLS Web Client Authentication", NID_client_auth, 8,
-     &kObjectData[651], 0},
-    {"codeSigning", "Code Signing", NID_code_sign, 8, &kObjectData[659], 0},
-    {"emailProtection", "E-mail Protection", NID_email_protect, 8,
-     &kObjectData[667], 0},
-    {"timeStamping", "Time Stamping", NID_time_stamp, 8, &kObjectData[675], 0},
-    {"msCodeInd", "Microsoft Individual Code Signing", NID_ms_code_ind, 10,
-     &kObjectData[683], 0},
-    {"msCodeCom", "Microsoft Commercial Code Signing", NID_ms_code_com, 10,
-     &kObjectData[693], 0},
-    {"msCTLSign", "Microsoft Trust List Signing", NID_ms_ctl_sign, 10,
-     &kObjectData[703], 0},
-    {"msSGC", "Microsoft Server Gated Crypto", NID_ms_sgc, 10,
-     &kObjectData[713], 0},
-    {"msEFS", "Microsoft Encrypted File System", NID_ms_efs, 10,
-     &kObjectData[723], 0},
-    {"nsSGC", "Netscape Server Gated Crypto", NID_ns_sgc, 9, &kObjectData[733],
-     0},
-    {"deltaCRL", "X509v3 Delta CRL Indicator", NID_delta_crl, 3,
-     &kObjectData[742], 0},
-    {"CRLReason", "X509v3 CRL Reason Code", NID_crl_reason, 3,
-     &kObjectData[745], 0},
-    {"invalidityDate", "Invalidity Date", NID_invalidity_date, 3,
-     &kObjectData[748], 0},
-    {"SXNetID", "Strong Extranet ID", NID_sxnet, 5, &kObjectData[751], 0},
-    {"PBE-SHA1-RC4-128", "pbeWithSHA1And128BitRC4",
-     NID_pbe_WithSHA1And128BitRC4, 10, &kObjectData[756], 0},
-    {"PBE-SHA1-RC4-40", "pbeWithSHA1And40BitRC4", NID_pbe_WithSHA1And40BitRC4,
-     10, &kObjectData[766], 0},
-    {"PBE-SHA1-3DES", "pbeWithSHA1And3-KeyTripleDES-CBC",
-     NID_pbe_WithSHA1And3_Key_TripleDES_CBC, 10, &kObjectData[776], 0},
-    {"PBE-SHA1-2DES", "pbeWithSHA1And2-KeyTripleDES-CBC",
-     NID_pbe_WithSHA1And2_Key_TripleDES_CBC, 10, &kObjectData[786], 0},
-    {"PBE-SHA1-RC2-128", "pbeWithSHA1And128BitRC2-CBC",
-     NID_pbe_WithSHA1And128BitRC2_CBC, 10, &kObjectData[796], 0},
-    {"PBE-SHA1-RC2-40", "pbeWithSHA1And40BitRC2-CBC",
-     NID_pbe_WithSHA1And40BitRC2_CBC, 10, &kObjectData[806], 0},
-    {"keyBag", "keyBag", NID_keyBag, 11, &kObjectData[816], 0},
-    {"pkcs8ShroudedKeyBag", "pkcs8ShroudedKeyBag", NID_pkcs8ShroudedKeyBag, 11,
-     &kObjectData[827], 0},
-    {"certBag", "certBag", NID_certBag, 11, &kObjectData[838], 0},
-    {"crlBag", "crlBag", NID_crlBag, 11, &kObjectData[849], 0},
-    {"secretBag", "secretBag", NID_secretBag, 11, &kObjectData[860], 0},
-    {"safeContentsBag", "safeContentsBag", NID_safeContentsBag, 11,
-     &kObjectData[871], 0},
-    {"friendlyName", "friendlyName", NID_friendlyName, 9, &kObjectData[882], 0},
-    {"localKeyID", "localKeyID", NID_localKeyID, 9, &kObjectData[891], 0},
-    {"x509Certificate", "x509Certificate", NID_x509Certificate, 10,
-     &kObjectData[900], 0},
-    {"sdsiCertificate", "sdsiCertificate", NID_sdsiCertificate, 10,
-     &kObjectData[910], 0},
-    {"x509Crl", "x509Crl", NID_x509Crl, 10, &kObjectData[920], 0},
-    {"PBES2", "PBES2", NID_pbes2, 9, &kObjectData[930], 0},
-    {"PBMAC1", "PBMAC1", NID_pbmac1, 9, &kObjectData[939], 0},
-    {"hmacWithSHA1", "hmacWithSHA1", NID_hmacWithSHA1, 8, &kObjectData[948], 0},
-    {"id-qt-cps", "Policy Qualifier CPS", NID_id_qt_cps, 8, &kObjectData[956],
-     0},
-    {"id-qt-unotice", "Policy Qualifier User Notice", NID_id_qt_unotice, 8,
-     &kObjectData[964], 0},
-    {"RC2-64-CBC", "rc2-64-cbc", NID_rc2_64_cbc, 0, NULL, 0},
-    {"SMIME-CAPS", "S/MIME Capabilities", NID_SMIMECapabilities, 9,
-     &kObjectData[972], 0},
-    {"PBE-MD2-RC2-64", "pbeWithMD2AndRC2-CBC", NID_pbeWithMD2AndRC2_CBC, 9,
-     &kObjectData[981], 0},
-    {"PBE-MD5-RC2-64", "pbeWithMD5AndRC2-CBC", NID_pbeWithMD5AndRC2_CBC, 9,
-     &kObjectData[990], 0},
-    {"PBE-SHA1-DES", "pbeWithSHA1AndDES-CBC", NID_pbeWithSHA1AndDES_CBC, 9,
-     &kObjectData[999], 0},
-    {"msExtReq", "Microsoft Extension Request", NID_ms_ext_req, 10,
-     &kObjectData[1008], 0},
-    {"extReq", "Extension Request", NID_ext_req, 9, &kObjectData[1018], 0},
-    {"name", "name", NID_name, 3, &kObjectData[1027], 0},
-    {"dnQualifier", "dnQualifier", NID_dnQualifier, 3, &kObjectData[1030], 0},
-    {"id-pe", "id-pe", NID_id_pe, 7, &kObjectData[1033], 0},
-    {"id-ad", "id-ad", NID_id_ad, 7, &kObjectData[1040], 0},
-    {"authorityInfoAccess", "Authority Information Access", NID_info_access, 8,
-     &kObjectData[1047], 0},
-    {"OCSP", "OCSP", NID_ad_OCSP, 8, &kObjectData[1055], 0},
-    {"caIssuers", "CA Issuers", NID_ad_ca_issuers, 8, &kObjectData[1063], 0},
-    {"OCSPSigning", "OCSP Signing", NID_OCSP_sign, 8, &kObjectData[1071], 0},
-    {"ISO", "iso", NID_iso, 0, NULL, 0},
-    {"member-body", "ISO Member Body", NID_member_body, 1, &kObjectData[1079],
-     0},
-    {"ISO-US", "ISO US Member Body", NID_ISO_US, 3, &kObjectData[1080], 0},
-    {"X9-57", "X9.57", NID_X9_57, 5, &kObjectData[1083], 0},
-    {"X9cm", "X9.57 CM ?", NID_X9cm, 6, &kObjectData[1088], 0},
-    {"pkcs1", "pkcs1", NID_pkcs1, 8, &kObjectData[1094], 0},
-    {"pkcs5", "pkcs5", NID_pkcs5, 8, &kObjectData[1102], 0},
-    {"SMIME", "S/MIME", NID_SMIME, 9, &kObjectData[1110], 0},
-    {"id-smime-mod", "id-smime-mod", NID_id_smime_mod, 10, &kObjectData[1119],
-     0},
-    {"id-smime-ct", "id-smime-ct", NID_id_smime_ct, 10, &kObjectData[1129], 0},
-    {"id-smime-aa", "id-smime-aa", NID_id_smime_aa, 10, &kObjectData[1139], 0},
-    {"id-smime-alg", "id-smime-alg", NID_id_smime_alg, 10, &kObjectData[1149],
-     0},
-    {"id-smime-cd", "id-smime-cd", NID_id_smime_cd, 10, &kObjectData[1159], 0},
-    {"id-smime-spq", "id-smime-spq", NID_id_smime_spq, 10, &kObjectData[1169],
-     0},
-    {"id-smime-cti", "id-smime-cti", NID_id_smime_cti, 10, &kObjectData[1179],
-     0},
-    {"id-smime-mod-cms", "id-smime-mod-cms", NID_id_smime_mod_cms, 11,
-     &kObjectData[1189], 0},
-    {"id-smime-mod-ess", "id-smime-mod-ess", NID_id_smime_mod_ess, 11,
-     &kObjectData[1200], 0},
-    {"id-smime-mod-oid", "id-smime-mod-oid", NID_id_smime_mod_oid, 11,
-     &kObjectData[1211], 0},
-    {"id-smime-mod-msg-v3", "id-smime-mod-msg-v3", NID_id_smime_mod_msg_v3, 11,
-     &kObjectData[1222], 0},
-    {"id-smime-mod-ets-eSignature-88", "id-smime-mod-ets-eSignature-88",
-     NID_id_smime_mod_ets_eSignature_88, 11, &kObjectData[1233], 0},
-    {"id-smime-mod-ets-eSignature-97", "id-smime-mod-ets-eSignature-97",
-     NID_id_smime_mod_ets_eSignature_97, 11, &kObjectData[1244], 0},
-    {"id-smime-mod-ets-eSigPolicy-88", "id-smime-mod-ets-eSigPolicy-88",
-     NID_id_smime_mod_ets_eSigPolicy_88, 11, &kObjectData[1255], 0},
-    {"id-smime-mod-ets-eSigPolicy-97", "id-smime-mod-ets-eSigPolicy-97",
-     NID_id_smime_mod_ets_eSigPolicy_97, 11, &kObjectData[1266], 0},
-    {"id-smime-ct-receipt", "id-smime-ct-receipt", NID_id_smime_ct_receipt, 11,
-     &kObjectData[1277], 0},
-    {"id-smime-ct-authData", "id-smime-ct-authData", NID_id_smime_ct_authData,
-     11, &kObjectData[1288], 0},
-    {"id-smime-ct-publishCert", "id-smime-ct-publishCert",
-     NID_id_smime_ct_publishCert, 11, &kObjectData[1299], 0},
-    {"id-smime-ct-TSTInfo", "id-smime-ct-TSTInfo", NID_id_smime_ct_TSTInfo, 11,
-     &kObjectData[1310], 0},
-    {"id-smime-ct-TDTInfo", "id-smime-ct-TDTInfo", NID_id_smime_ct_TDTInfo, 11,
-     &kObjectData[1321], 0},
-    {"id-smime-ct-contentInfo", "id-smime-ct-contentInfo",
-     NID_id_smime_ct_contentInfo, 11, &kObjectData[1332], 0},
-    {"id-smime-ct-DVCSRequestData", "id-smime-ct-DVCSRequestData",
-     NID_id_smime_ct_DVCSRequestData, 11, &kObjectData[1343], 0},
-    {"id-smime-ct-DVCSResponseData", "id-smime-ct-DVCSResponseData",
-     NID_id_smime_ct_DVCSResponseData, 11, &kObjectData[1354], 0},
-    {"id-smime-aa-receiptRequest", "id-smime-aa-receiptRequest",
-     NID_id_smime_aa_receiptRequest, 11, &kObjectData[1365], 0},
-    {"id-smime-aa-securityLabel", "id-smime-aa-securityLabel",
-     NID_id_smime_aa_securityLabel, 11, &kObjectData[1376], 0},
-    {"id-smime-aa-mlExpandHistory", "id-smime-aa-mlExpandHistory",
-     NID_id_smime_aa_mlExpandHistory, 11, &kObjectData[1387], 0},
-    {"id-smime-aa-contentHint", "id-smime-aa-contentHint",
-     NID_id_smime_aa_contentHint, 11, &kObjectData[1398], 0},
-    {"id-smime-aa-msgSigDigest", "id-smime-aa-msgSigDigest",
-     NID_id_smime_aa_msgSigDigest, 11, &kObjectData[1409], 0},
-    {"id-smime-aa-encapContentType", "id-smime-aa-encapContentType",
-     NID_id_smime_aa_encapContentType, 11, &kObjectData[1420], 0},
-    {"id-smime-aa-contentIdentifier", "id-smime-aa-contentIdentifier",
-     NID_id_smime_aa_contentIdentifier, 11, &kObjectData[1431], 0},
-    {"id-smime-aa-macValue", "id-smime-aa-macValue", NID_id_smime_aa_macValue,
-     11, &kObjectData[1442], 0},
-    {"id-smime-aa-equivalentLabels", "id-smime-aa-equivalentLabels",
-     NID_id_smime_aa_equivalentLabels, 11, &kObjectData[1453], 0},
-    {"id-smime-aa-contentReference", "id-smime-aa-contentReference",
-     NID_id_smime_aa_contentReference, 11, &kObjectData[1464], 0},
-    {"id-smime-aa-encrypKeyPref", "id-smime-aa-encrypKeyPref",
-     NID_id_smime_aa_encrypKeyPref, 11, &kObjectData[1475], 0},
-    {"id-smime-aa-signingCertificate", "id-smime-aa-signingCertificate",
-     NID_id_smime_aa_signingCertificate, 11, &kObjectData[1486], 0},
-    {"id-smime-aa-smimeEncryptCerts", "id-smime-aa-smimeEncryptCerts",
-     NID_id_smime_aa_smimeEncryptCerts, 11, &kObjectData[1497], 0},
-    {"id-smime-aa-timeStampToken", "id-smime-aa-timeStampToken",
-     NID_id_smime_aa_timeStampToken, 11, &kObjectData[1508], 0},
-    {"id-smime-aa-ets-sigPolicyId", "id-smime-aa-ets-sigPolicyId",
-     NID_id_smime_aa_ets_sigPolicyId, 11, &kObjectData[1519], 0},
-    {"id-smime-aa-ets-commitmentType", "id-smime-aa-ets-commitmentType",
-     NID_id_smime_aa_ets_commitmentType, 11, &kObjectData[1530], 0},
-    {"id-smime-aa-ets-signerLocation", "id-smime-aa-ets-signerLocation",
-     NID_id_smime_aa_ets_signerLocation, 11, &kObjectData[1541], 0},
-    {"id-smime-aa-ets-signerAttr", "id-smime-aa-ets-signerAttr",
-     NID_id_smime_aa_ets_signerAttr, 11, &kObjectData[1552], 0},
-    {"id-smime-aa-ets-otherSigCert", "id-smime-aa-ets-otherSigCert",
-     NID_id_smime_aa_ets_otherSigCert, 11, &kObjectData[1563], 0},
-    {"id-smime-aa-ets-contentTimestamp", "id-smime-aa-ets-contentTimestamp",
-     NID_id_smime_aa_ets_contentTimestamp, 11, &kObjectData[1574], 0},
-    {"id-smime-aa-ets-CertificateRefs", "id-smime-aa-ets-CertificateRefs",
-     NID_id_smime_aa_ets_CertificateRefs, 11, &kObjectData[1585], 0},
-    {"id-smime-aa-ets-RevocationRefs", "id-smime-aa-ets-RevocationRefs",
-     NID_id_smime_aa_ets_RevocationRefs, 11, &kObjectData[1596], 0},
-    {"id-smime-aa-ets-certValues", "id-smime-aa-ets-certValues",
-     NID_id_smime_aa_ets_certValues, 11, &kObjectData[1607], 0},
-    {"id-smime-aa-ets-revocationValues", "id-smime-aa-ets-revocationValues",
-     NID_id_smime_aa_ets_revocationValues, 11, &kObjectData[1618], 0},
-    {"id-smime-aa-ets-escTimeStamp", "id-smime-aa-ets-escTimeStamp",
-     NID_id_smime_aa_ets_escTimeStamp, 11, &kObjectData[1629], 0},
-    {"id-smime-aa-ets-certCRLTimestamp", "id-smime-aa-ets-certCRLTimestamp",
-     NID_id_smime_aa_ets_certCRLTimestamp, 11, &kObjectData[1640], 0},
-    {"id-smime-aa-ets-archiveTimeStamp", "id-smime-aa-ets-archiveTimeStamp",
-     NID_id_smime_aa_ets_archiveTimeStamp, 11, &kObjectData[1651], 0},
-    {"id-smime-aa-signatureType", "id-smime-aa-signatureType",
-     NID_id_smime_aa_signatureType, 11, &kObjectData[1662], 0},
-    {"id-smime-aa-dvcs-dvc", "id-smime-aa-dvcs-dvc", NID_id_smime_aa_dvcs_dvc,
-     11, &kObjectData[1673], 0},
-    {"id-smime-alg-ESDHwith3DES", "id-smime-alg-ESDHwith3DES",
-     NID_id_smime_alg_ESDHwith3DES, 11, &kObjectData[1684], 0},
-    {"id-smime-alg-ESDHwithRC2", "id-smime-alg-ESDHwithRC2",
-     NID_id_smime_alg_ESDHwithRC2, 11, &kObjectData[1695], 0},
-    {"id-smime-alg-3DESwrap", "id-smime-alg-3DESwrap",
-     NID_id_smime_alg_3DESwrap, 11, &kObjectData[1706], 0},
-    {"id-smime-alg-RC2wrap", "id-smime-alg-RC2wrap", NID_id_smime_alg_RC2wrap,
-     11, &kObjectData[1717], 0},
-    {"id-smime-alg-ESDH", "id-smime-alg-ESDH", NID_id_smime_alg_ESDH, 11,
-     &kObjectData[1728], 0},
-    {"id-smime-alg-CMS3DESwrap", "id-smime-alg-CMS3DESwrap",
-     NID_id_smime_alg_CMS3DESwrap, 11, &kObjectData[1739], 0},
-    {"id-smime-alg-CMSRC2wrap", "id-smime-alg-CMSRC2wrap",
-     NID_id_smime_alg_CMSRC2wrap, 11, &kObjectData[1750], 0},
-    {"id-smime-cd-ldap", "id-smime-cd-ldap", NID_id_smime_cd_ldap, 11,
-     &kObjectData[1761], 0},
-    {"id-smime-spq-ets-sqt-uri", "id-smime-spq-ets-sqt-uri",
-     NID_id_smime_spq_ets_sqt_uri, 11, &kObjectData[1772], 0},
-    {"id-smime-spq-ets-sqt-unotice", "id-smime-spq-ets-sqt-unotice",
-     NID_id_smime_spq_ets_sqt_unotice, 11, &kObjectData[1783], 0},
-    {"id-smime-cti-ets-proofOfOrigin", "id-smime-cti-ets-proofOfOrigin",
-     NID_id_smime_cti_ets_proofOfOrigin, 11, &kObjectData[1794], 0},
-    {"id-smime-cti-ets-proofOfReceipt", "id-smime-cti-ets-proofOfReceipt",
-     NID_id_smime_cti_ets_proofOfReceipt, 11, &kObjectData[1805], 0},
-    {"id-smime-cti-ets-proofOfDelivery", "id-smime-cti-ets-proofOfDelivery",
-     NID_id_smime_cti_ets_proofOfDelivery, 11, &kObjectData[1816], 0},
-    {"id-smime-cti-ets-proofOfSender", "id-smime-cti-ets-proofOfSender",
-     NID_id_smime_cti_ets_proofOfSender, 11, &kObjectData[1827], 0},
-    {"id-smime-cti-ets-proofOfApproval", "id-smime-cti-ets-proofOfApproval",
-     NID_id_smime_cti_ets_proofOfApproval, 11, &kObjectData[1838], 0},
-    {"id-smime-cti-ets-proofOfCreation", "id-smime-cti-ets-proofOfCreation",
-     NID_id_smime_cti_ets_proofOfCreation, 11, &kObjectData[1849], 0},
-    {"MD4", "md4", NID_md4, 8, &kObjectData[1860], 0},
-    {"id-pkix-mod", "id-pkix-mod", NID_id_pkix_mod, 7, &kObjectData[1868], 0},
-    {"id-qt", "id-qt", NID_id_qt, 7, &kObjectData[1875], 0},
-    {"id-it", "id-it", NID_id_it, 7, &kObjectData[1882], 0},
-    {"id-pkip", "id-pkip", NID_id_pkip, 7, &kObjectData[1889], 0},
-    {"id-alg", "id-alg", NID_id_alg, 7, &kObjectData[1896], 0},
-    {"id-cmc", "id-cmc", NID_id_cmc, 7, &kObjectData[1903], 0},
-    {"id-on", "id-on", NID_id_on, 7, &kObjectData[1910], 0},
-    {"id-pda", "id-pda", NID_id_pda, 7, &kObjectData[1917], 0},
-    {"id-aca", "id-aca", NID_id_aca, 7, &kObjectData[1924], 0},
-    {"id-qcs", "id-qcs", NID_id_qcs, 7, &kObjectData[1931], 0},
-    {"id-cct", "id-cct", NID_id_cct, 7, &kObjectData[1938], 0},
-    {"id-pkix1-explicit-88", "id-pkix1-explicit-88", NID_id_pkix1_explicit_88,
-     8, &kObjectData[1945], 0},
-    {"id-pkix1-implicit-88", "id-pkix1-implicit-88", NID_id_pkix1_implicit_88,
-     8, &kObjectData[1953], 0},
-    {"id-pkix1-explicit-93", "id-pkix1-explicit-93", NID_id_pkix1_explicit_93,
-     8, &kObjectData[1961], 0},
-    {"id-pkix1-implicit-93", "id-pkix1-implicit-93", NID_id_pkix1_implicit_93,
-     8, &kObjectData[1969], 0},
-    {"id-mod-crmf", "id-mod-crmf", NID_id_mod_crmf, 8, &kObjectData[1977], 0},
-    {"id-mod-cmc", "id-mod-cmc", NID_id_mod_cmc, 8, &kObjectData[1985], 0},
-    {"id-mod-kea-profile-88", "id-mod-kea-profile-88",
-     NID_id_mod_kea_profile_88, 8, &kObjectData[1993], 0},
-    {"id-mod-kea-profile-93", "id-mod-kea-profile-93",
-     NID_id_mod_kea_profile_93, 8, &kObjectData[2001], 0},
-    {"id-mod-cmp", "id-mod-cmp", NID_id_mod_cmp, 8, &kObjectData[2009], 0},
-    {"id-mod-qualified-cert-88", "id-mod-qualified-cert-88",
-     NID_id_mod_qualified_cert_88, 8, &kObjectData[2017], 0},
-    {"id-mod-qualified-cert-93", "id-mod-qualified-cert-93",
-     NID_id_mod_qualified_cert_93, 8, &kObjectData[2025], 0},
-    {"id-mod-attribute-cert", "id-mod-attribute-cert",
-     NID_id_mod_attribute_cert, 8, &kObjectData[2033], 0},
-    {"id-mod-timestamp-protocol", "id-mod-timestamp-protocol",
-     NID_id_mod_timestamp_protocol, 8, &kObjectData[2041], 0},
-    {"id-mod-ocsp", "id-mod-ocsp", NID_id_mod_ocsp, 8, &kObjectData[2049], 0},
-    {"id-mod-dvcs", "id-mod-dvcs", NID_id_mod_dvcs, 8, &kObjectData[2057], 0},
-    {"id-mod-cmp2000", "id-mod-cmp2000", NID_id_mod_cmp2000, 8,
-     &kObjectData[2065], 0},
-    {"biometricInfo", "Biometric Info", NID_biometricInfo, 8,
-     &kObjectData[2073], 0},
-    {"qcStatements", "qcStatements", NID_qcStatements, 8, &kObjectData[2081],
-     0},
-    {"ac-auditEntity", "ac-auditEntity", NID_ac_auditEntity, 8,
-     &kObjectData[2089], 0},
-    {"ac-targeting", "ac-targeting", NID_ac_targeting, 8, &kObjectData[2097],
-     0},
-    {"aaControls", "aaControls", NID_aaControls, 8, &kObjectData[2105], 0},
-    {"sbgp-ipAddrBlock", "sbgp-ipAddrBlock", NID_sbgp_ipAddrBlock, 8,
-     &kObjectData[2113], 0},
-    {"sbgp-autonomousSysNum", "sbgp-autonomousSysNum",
-     NID_sbgp_autonomousSysNum, 8, &kObjectData[2121], 0},
-    {"sbgp-routerIdentifier", "sbgp-routerIdentifier",
-     NID_sbgp_routerIdentifier, 8, &kObjectData[2129], 0},
-    {"textNotice", "textNotice", NID_textNotice, 8, &kObjectData[2137], 0},
-    {"ipsecEndSystem", "IPSec End System", NID_ipsecEndSystem, 8,
-     &kObjectData[2145], 0},
-    {"ipsecTunnel", "IPSec Tunnel", NID_ipsecTunnel, 8, &kObjectData[2153], 0},
-    {"ipsecUser", "IPSec User", NID_ipsecUser, 8, &kObjectData[2161], 0},
-    {"DVCS", "dvcs", NID_dvcs, 8, &kObjectData[2169], 0},
-    {"id-it-caProtEncCert", "id-it-caProtEncCert", NID_id_it_caProtEncCert, 8,
-     &kObjectData[2177], 0},
-    {"id-it-signKeyPairTypes", "id-it-signKeyPairTypes",
-     NID_id_it_signKeyPairTypes, 8, &kObjectData[2185], 0},
-    {"id-it-encKeyPairTypes", "id-it-encKeyPairTypes",
-     NID_id_it_encKeyPairTypes, 8, &kObjectData[2193], 0},
-    {"id-it-preferredSymmAlg", "id-it-preferredSymmAlg",
-     NID_id_it_preferredSymmAlg, 8, &kObjectData[2201], 0},
-    {"id-it-caKeyUpdateInfo", "id-it-caKeyUpdateInfo",
-     NID_id_it_caKeyUpdateInfo, 8, &kObjectData[2209], 0},
-    {"id-it-currentCRL", "id-it-currentCRL", NID_id_it_currentCRL, 8,
-     &kObjectData[2217], 0},
-    {"id-it-unsupportedOIDs", "id-it-unsupportedOIDs",
-     NID_id_it_unsupportedOIDs, 8, &kObjectData[2225], 0},
-    {"id-it-subscriptionRequest", "id-it-subscriptionRequest",
-     NID_id_it_subscriptionRequest, 8, &kObjectData[2233], 0},
-    {"id-it-subscriptionResponse", "id-it-subscriptionResponse",
-     NID_id_it_subscriptionResponse, 8, &kObjectData[2241], 0},
-    {"id-it-keyPairParamReq", "id-it-keyPairParamReq",
-     NID_id_it_keyPairParamReq, 8, &kObjectData[2249], 0},
-    {"id-it-keyPairParamRep", "id-it-keyPairParamRep",
-     NID_id_it_keyPairParamRep, 8, &kObjectData[2257], 0},
-    {"id-it-revPassphrase", "id-it-revPassphrase", NID_id_it_revPassphrase, 8,
-     &kObjectData[2265], 0},
-    {"id-it-implicitConfirm", "id-it-implicitConfirm",
-     NID_id_it_implicitConfirm, 8, &kObjectData[2273], 0},
-    {"id-it-confirmWaitTime", "id-it-confirmWaitTime",
-     NID_id_it_confirmWaitTime, 8, &kObjectData[2281], 0},
-    {"id-it-origPKIMessage", "id-it-origPKIMessage", NID_id_it_origPKIMessage,
-     8, &kObjectData[2289], 0},
-    {"id-regCtrl", "id-regCtrl", NID_id_regCtrl, 8, &kObjectData[2297], 0},
-    {"id-regInfo", "id-regInfo", NID_id_regInfo, 8, &kObjectData[2305], 0},
-    {"id-regCtrl-regToken", "id-regCtrl-regToken", NID_id_regCtrl_regToken, 9,
-     &kObjectData[2313], 0},
-    {"id-regCtrl-authenticator", "id-regCtrl-authenticator",
-     NID_id_regCtrl_authenticator, 9, &kObjectData[2322], 0},
-    {"id-regCtrl-pkiPublicationInfo", "id-regCtrl-pkiPublicationInfo",
-     NID_id_regCtrl_pkiPublicationInfo, 9, &kObjectData[2331], 0},
-    {"id-regCtrl-pkiArchiveOptions", "id-regCtrl-pkiArchiveOptions",
-     NID_id_regCtrl_pkiArchiveOptions, 9, &kObjectData[2340], 0},
-    {"id-regCtrl-oldCertID", "id-regCtrl-oldCertID", NID_id_regCtrl_oldCertID,
-     9, &kObjectData[2349], 0},
-    {"id-regCtrl-protocolEncrKey", "id-regCtrl-protocolEncrKey",
-     NID_id_regCtrl_protocolEncrKey, 9, &kObjectData[2358], 0},
-    {"id-regInfo-utf8Pairs", "id-regInfo-utf8Pairs", NID_id_regInfo_utf8Pairs,
-     9, &kObjectData[2367], 0},
-    {"id-regInfo-certReq", "id-regInfo-certReq", NID_id_regInfo_certReq, 9,
-     &kObjectData[2376], 0},
-    {"id-alg-des40", "id-alg-des40", NID_id_alg_des40, 8, &kObjectData[2385],
-     0},
-    {"id-alg-noSignature", "id-alg-noSignature", NID_id_alg_noSignature, 8,
-     &kObjectData[2393], 0},
-    {"id-alg-dh-sig-hmac-sha1", "id-alg-dh-sig-hmac-sha1",
-     NID_id_alg_dh_sig_hmac_sha1, 8, &kObjectData[2401], 0},
-    {"id-alg-dh-pop", "id-alg-dh-pop", NID_id_alg_dh_pop, 8, &kObjectData[2409],
-     0},
-    {"id-cmc-statusInfo", "id-cmc-statusInfo", NID_id_cmc_statusInfo, 8,
-     &kObjectData[2417], 0},
-    {"id-cmc-identification", "id-cmc-identification",
-     NID_id_cmc_identification, 8, &kObjectData[2425], 0},
-    {"id-cmc-identityProof", "id-cmc-identityProof", NID_id_cmc_identityProof,
-     8, &kObjectData[2433], 0},
-    {"id-cmc-dataReturn", "id-cmc-dataReturn", NID_id_cmc_dataReturn, 8,
-     &kObjectData[2441], 0},
-    {"id-cmc-transactionId", "id-cmc-transactionId", NID_id_cmc_transactionId,
-     8, &kObjectData[2449], 0},
-    {"id-cmc-senderNonce", "id-cmc-senderNonce", NID_id_cmc_senderNonce, 8,
-     &kObjectData[2457], 0},
-    {"id-cmc-recipientNonce", "id-cmc-recipientNonce",
-     NID_id_cmc_recipientNonce, 8, &kObjectData[2465], 0},
-    {"id-cmc-addExtensions", "id-cmc-addExtensions", NID_id_cmc_addExtensions,
-     8, &kObjectData[2473], 0},
-    {"id-cmc-encryptedPOP", "id-cmc-encryptedPOP", NID_id_cmc_encryptedPOP, 8,
-     &kObjectData[2481], 0},
-    {"id-cmc-decryptedPOP", "id-cmc-decryptedPOP", NID_id_cmc_decryptedPOP, 8,
-     &kObjectData[2489], 0},
-    {"id-cmc-lraPOPWitness", "id-cmc-lraPOPWitness", NID_id_cmc_lraPOPWitness,
-     8, &kObjectData[2497], 0},
-    {"id-cmc-getCert", "id-cmc-getCert", NID_id_cmc_getCert, 8,
-     &kObjectData[2505], 0},
-    {"id-cmc-getCRL", "id-cmc-getCRL", NID_id_cmc_getCRL, 8, &kObjectData[2513],
-     0},
-    {"id-cmc-revokeRequest", "id-cmc-revokeRequest", NID_id_cmc_revokeRequest,
-     8, &kObjectData[2521], 0},
-    {"id-cmc-regInfo", "id-cmc-regInfo", NID_id_cmc_regInfo, 8,
-     &kObjectData[2529], 0},
-    {"id-cmc-responseInfo", "id-cmc-responseInfo", NID_id_cmc_responseInfo, 8,
-     &kObjectData[2537], 0},
-    {"id-cmc-queryPending", "id-cmc-queryPending", NID_id_cmc_queryPending, 8,
-     &kObjectData[2545], 0},
-    {"id-cmc-popLinkRandom", "id-cmc-popLinkRandom", NID_id_cmc_popLinkRandom,
-     8, &kObjectData[2553], 0},
-    {"id-cmc-popLinkWitness", "id-cmc-popLinkWitness",
-     NID_id_cmc_popLinkWitness, 8, &kObjectData[2561], 0},
-    {"id-cmc-confirmCertAcceptance", "id-cmc-confirmCertAcceptance",
-     NID_id_cmc_confirmCertAcceptance, 8, &kObjectData[2569], 0},
-    {"id-on-personalData", "id-on-personalData", NID_id_on_personalData, 8,
-     &kObjectData[2577], 0},
-    {"id-pda-dateOfBirth", "id-pda-dateOfBirth", NID_id_pda_dateOfBirth, 8,
-     &kObjectData[2585], 0},
-    {"id-pda-placeOfBirth", "id-pda-placeOfBirth", NID_id_pda_placeOfBirth, 8,
-     &kObjectData[2593], 0},
-    {NULL, NULL, NID_undef, 0, NULL, 0},
-    {"id-pda-gender", "id-pda-gender", NID_id_pda_gender, 8, &kObjectData[2601],
-     0},
-    {"id-pda-countryOfCitizenship", "id-pda-countryOfCitizenship",
-     NID_id_pda_countryOfCitizenship, 8, &kObjectData[2609], 0},
-    {"id-pda-countryOfResidence", "id-pda-countryOfResidence",
-     NID_id_pda_countryOfResidence, 8, &kObjectData[2617], 0},
-    {"id-aca-authenticationInfo", "id-aca-authenticationInfo",
-     NID_id_aca_authenticationInfo, 8, &kObjectData[2625], 0},
-    {"id-aca-accessIdentity", "id-aca-accessIdentity",
-     NID_id_aca_accessIdentity, 8, &kObjectData[2633], 0},
-    {"id-aca-chargingIdentity", "id-aca-chargingIdentity",
-     NID_id_aca_chargingIdentity, 8, &kObjectData[2641], 0},
-    {"id-aca-group", "id-aca-group", NID_id_aca_group, 8, &kObjectData[2649],
-     0},
-    {"id-aca-role", "id-aca-role", NID_id_aca_role, 8, &kObjectData[2657], 0},
-    {"id-qcs-pkixQCSyntax-v1", "id-qcs-pkixQCSyntax-v1",
-     NID_id_qcs_pkixQCSyntax_v1, 8, &kObjectData[2665], 0},
-    {"id-cct-crs", "id-cct-crs", NID_id_cct_crs, 8, &kObjectData[2673], 0},
-    {"id-cct-PKIData", "id-cct-PKIData", NID_id_cct_PKIData, 8,
-     &kObjectData[2681], 0},
-    {"id-cct-PKIResponse", "id-cct-PKIResponse", NID_id_cct_PKIResponse, 8,
-     &kObjectData[2689], 0},
-    {"ad_timestamping", "AD Time Stamping", NID_ad_timeStamping, 8,
-     &kObjectData[2697], 0},
-    {"AD_DVCS", "ad dvcs", NID_ad_dvcs, 8, &kObjectData[2705], 0},
-    {"basicOCSPResponse", "Basic OCSP Response", NID_id_pkix_OCSP_basic, 9,
-     &kObjectData[2713], 0},
-    {"Nonce", "OCSP Nonce", NID_id_pkix_OCSP_Nonce, 9, &kObjectData[2722], 0},
-    {"CrlID", "OCSP CRL ID", NID_id_pkix_OCSP_CrlID, 9, &kObjectData[2731], 0},
-    {"acceptableResponses", "Acceptable OCSP Responses",
-     NID_id_pkix_OCSP_acceptableResponses, 9, &kObjectData[2740], 0},
-    {"noCheck", "OCSP No Check", NID_id_pkix_OCSP_noCheck, 9,
-     &kObjectData[2749], 0},
-    {"archiveCutoff", "OCSP Archive Cutoff", NID_id_pkix_OCSP_archiveCutoff, 9,
-     &kObjectData[2758], 0},
-    {"serviceLocator", "OCSP Service Locator", NID_id_pkix_OCSP_serviceLocator,
-     9, &kObjectData[2767], 0},
-    {"extendedStatus", "Extended OCSP Status", NID_id_pkix_OCSP_extendedStatus,
-     9, &kObjectData[2776], 0},
-    {"valid", "valid", NID_id_pkix_OCSP_valid, 9, &kObjectData[2785], 0},
-    {"path", "path", NID_id_pkix_OCSP_path, 9, &kObjectData[2794], 0},
-    {"trustRoot", "Trust Root", NID_id_pkix_OCSP_trustRoot, 9,
-     &kObjectData[2803], 0},
-    {"algorithm", "algorithm", NID_algorithm, 4, &kObjectData[2812], 0},
-    {"rsaSignature", "rsaSignature", NID_rsaSignature, 5, &kObjectData[2816],
-     0},
-    {"X500algorithms", "directory services - algorithms", NID_X500algorithms, 2,
-     &kObjectData[2821], 0},
-    {"ORG", "org", NID_org, 1, &kObjectData[2823], 0},
-    {"DOD", "dod", NID_dod, 2, &kObjectData[2824], 0},
-    {"IANA", "iana", NID_iana, 3, &kObjectData[2826], 0},
-    {"directory", "Directory", NID_Directory, 4, &kObjectData[2829], 0},
-    {"mgmt", "Management", NID_Management, 4, &kObjectData[2833], 0},
-    {"experimental", "Experimental", NID_Experimental, 4, &kObjectData[2837],
-     0},
-    {"private", "Private", NID_Private, 4, &kObjectData[2841], 0},
-    {"security", "Security", NID_Security, 4, &kObjectData[2845], 0},
-    {"snmpv2", "SNMPv2", NID_SNMPv2, 4, &kObjectData[2849], 0},
-    {"Mail", "Mail", NID_Mail, 4, &kObjectData[2853], 0},
-    {"enterprises", "Enterprises", NID_Enterprises, 5, &kObjectData[2857], 0},
-    {"dcobject", "dcObject", NID_dcObject, 9, &kObjectData[2862], 0},
-    {"DC", "domainComponent", NID_domainComponent, 10, &kObjectData[2871], 0},
-    {"domain", "Domain", NID_Domain, 10, &kObjectData[2881], 0},
-    {NULL, NULL, NID_undef, 0, NULL, 0},
-    {"selected-attribute-types", "Selected Attribute Types",
-     NID_selected_attribute_types, 3, &kObjectData[2891], 0},
-    {"clearance", "clearance", NID_clearance, 4, &kObjectData[2894], 0},
-    {"RSA-MD4", "md4WithRSAEncryption", NID_md4WithRSAEncryption, 9,
-     &kObjectData[2898], 0},
-    {"ac-proxying", "ac-proxying", NID_ac_proxying, 8, &kObjectData[2907], 0},
-    {"subjectInfoAccess", "Subject Information Access", NID_sinfo_access, 8,
-     &kObjectData[2915], 0},
-    {"id-aca-encAttrs", "id-aca-encAttrs", NID_id_aca_encAttrs, 8,
-     &kObjectData[2923], 0},
-    {"role", "role", NID_role, 3, &kObjectData[2931], 0},
-    {"policyConstraints", "X509v3 Policy Constraints", NID_policy_constraints,
-     3, &kObjectData[2934], 0},
-    {"targetInformation", "X509v3 AC Targeting", NID_target_information, 3,
-     &kObjectData[2937], 0},
-    {"noRevAvail", "X509v3 No Revocation Available", NID_no_rev_avail, 3,
-     &kObjectData[2940], 0},
-    {NULL, NULL, NID_undef, 0, NULL, 0},
-    {"ansi-X9-62", "ANSI X9.62", NID_ansi_X9_62, 5, &kObjectData[2943], 0},
-    {"prime-field", "prime-field", NID_X9_62_prime_field, 7, &kObjectData[2948],
-     0},
-    {"characteristic-two-field", "characteristic-two-field",
-     NID_X9_62_characteristic_two_field, 7, &kObjectData[2955], 0},
-    {"id-ecPublicKey", "id-ecPublicKey", NID_X9_62_id_ecPublicKey, 7,
-     &kObjectData[2962], 0},
-    {"prime192v1", "prime192v1", NID_X9_62_prime192v1, 8, &kObjectData[2969],
-     0},
-    {"prime192v2", "prime192v2", NID_X9_62_prime192v2, 8, &kObjectData[2977],
-     0},
-    {"prime192v3", "prime192v3", NID_X9_62_prime192v3, 8, &kObjectData[2985],
-     0},
-    {"prime239v1", "prime239v1", NID_X9_62_prime239v1, 8, &kObjectData[2993],
-     0},
-    {"prime239v2", "prime239v2", NID_X9_62_prime239v2, 8, &kObjectData[3001],
-     0},
-    {"prime239v3", "prime239v3", NID_X9_62_prime239v3, 8, &kObjectData[3009],
-     0},
-    {"prime256v1", "prime256v1", NID_X9_62_prime256v1, 8, &kObjectData[3017],
-     0},
-    {"ecdsa-with-SHA1", "ecdsa-with-SHA1", NID_ecdsa_with_SHA1, 7,
-     &kObjectData[3025], 0},
-    {"CSPName", "Microsoft CSP Name", NID_ms_csp_name, 9, &kObjectData[3032],
-     0},
-    {"AES-128-ECB", "aes-128-ecb", NID_aes_128_ecb, 9, &kObjectData[3041], 0},
-    {"AES-128-CBC", "aes-128-cbc", NID_aes_128_cbc, 9, &kObjectData[3050], 0},
-    {"AES-128-OFB", "aes-128-ofb", NID_aes_128_ofb128, 9, &kObjectData[3059],
-     0},
-    {"AES-128-CFB", "aes-128-cfb", NID_aes_128_cfb128, 9, &kObjectData[3068],
-     0},
-    {"AES-192-ECB", "aes-192-ecb", NID_aes_192_ecb, 9, &kObjectData[3077], 0},
-    {"AES-192-CBC", "aes-192-cbc", NID_aes_192_cbc, 9, &kObjectData[3086], 0},
-    {"AES-192-OFB", "aes-192-ofb", NID_aes_192_ofb128, 9, &kObjectData[3095],
-     0},
-    {"AES-192-CFB", "aes-192-cfb", NID_aes_192_cfb128, 9, &kObjectData[3104],
-     0},
-    {"AES-256-ECB", "aes-256-ecb", NID_aes_256_ecb, 9, &kObjectData[3113], 0},
-    {"AES-256-CBC", "aes-256-cbc", NID_aes_256_cbc, 9, &kObjectData[3122], 0},
-    {"AES-256-OFB", "aes-256-ofb", NID_aes_256_ofb128, 9, &kObjectData[3131],
-     0},
-    {"AES-256-CFB", "aes-256-cfb", NID_aes_256_cfb128, 9, &kObjectData[3140],
-     0},
-    {"holdInstructionCode", "Hold Instruction Code", NID_hold_instruction_code,
-     3, &kObjectData[3149], 0},
-    {"holdInstructionNone", "Hold Instruction None", NID_hold_instruction_none,
-     7, &kObjectData[3152], 0},
-    {"holdInstructionCallIssuer", "Hold Instruction Call Issuer",
-     NID_hold_instruction_call_issuer, 7, &kObjectData[3159], 0},
-    {"holdInstructionReject", "Hold Instruction Reject",
-     NID_hold_instruction_reject, 7, &kObjectData[3166], 0},
-    {"data", "data", NID_data, 1, &kObjectData[3173], 0},
-    {"pss", "pss", NID_pss, 3, &kObjectData[3174], 0},
-    {"ucl", "ucl", NID_ucl, 7, &kObjectData[3177], 0},
-    {"pilot", "pilot", NID_pilot, 8, &kObjectData[3184], 0},
-    {"pilotAttributeType", "pilotAttributeType", NID_pilotAttributeType, 9,
-     &kObjectData[3192], 0},
-    {"pilotAttributeSyntax", "pilotAttributeSyntax", NID_pilotAttributeSyntax,
-     9, &kObjectData[3201], 0},
-    {"pilotObjectClass", "pilotObjectClass", NID_pilotObjectClass, 9,
-     &kObjectData[3210], 0},
-    {"pilotGroups", "pilotGroups", NID_pilotGroups, 9, &kObjectData[3219], 0},
-    {"iA5StringSyntax", "iA5StringSyntax", NID_iA5StringSyntax, 10,
-     &kObjectData[3228], 0},
-    {"caseIgnoreIA5StringSyntax", "caseIgnoreIA5StringSyntax",
-     NID_caseIgnoreIA5StringSyntax, 10, &kObjectData[3238], 0},
-    {"pilotObject", "pilotObject", NID_pilotObject, 10, &kObjectData[3248], 0},
-    {"pilotPerson", "pilotPerson", NID_pilotPerson, 10, &kObjectData[3258], 0},
-    {"account", "account", NID_account, 10, &kObjectData[3268], 0},
-    {"document", "document", NID_document, 10, &kObjectData[3278], 0},
-    {"room", "room", NID_room, 10, &kObjectData[3288], 0},
-    {"documentSeries", "documentSeries", NID_documentSeries, 10,
-     &kObjectData[3298], 0},
-    {"rFC822localPart", "rFC822localPart", NID_rFC822localPart, 10,
-     &kObjectData[3308], 0},
-    {"dNSDomain", "dNSDomain", NID_dNSDomain, 10, &kObjectData[3318], 0},
-    {"domainRelatedObject", "domainRelatedObject", NID_domainRelatedObject, 10,
-     &kObjectData[3328], 0},
-    {"friendlyCountry", "friendlyCountry", NID_friendlyCountry, 10,
-     &kObjectData[3338], 0},
-    {"simpleSecurityObject", "simpleSecurityObject", NID_simpleSecurityObject,
-     10, &kObjectData[3348], 0},
-    {"pilotOrganization", "pilotOrganization", NID_pilotOrganization, 10,
-     &kObjectData[3358], 0},
-    {"pilotDSA", "pilotDSA", NID_pilotDSA, 10, &kObjectData[3368], 0},
-    {"qualityLabelledData", "qualityLabelledData", NID_qualityLabelledData, 10,
-     &kObjectData[3378], 0},
-    {"UID", "userId", NID_userId, 10, &kObjectData[3388], 0},
-    {"textEncodedORAddress", "textEncodedORAddress", NID_textEncodedORAddress,
-     10, &kObjectData[3398], 0},
-    {"mail", "rfc822Mailbox", NID_rfc822Mailbox, 10, &kObjectData[3408], 0},
-    {"info", "info", NID_info, 10, &kObjectData[3418], 0},
-    {"favouriteDrink", "favouriteDrink", NID_favouriteDrink, 10,
-     &kObjectData[3428], 0},
-    {"roomNumber", "roomNumber", NID_roomNumber, 10, &kObjectData[3438], 0},
-    {"photo", "photo", NID_photo, 10, &kObjectData[3448], 0},
-    {"userClass", "userClass", NID_userClass, 10, &kObjectData[3458], 0},
-    {"host", "host", NID_host, 10, &kObjectData[3468], 0},
-    {"manager", "manager", NID_manager, 10, &kObjectData[3478], 0},
-    {"documentIdentifier", "documentIdentifier", NID_documentIdentifier, 10,
-     &kObjectData[3488], 0},
-    {"documentTitle", "documentTitle", NID_documentTitle, 10,
-     &kObjectData[3498], 0},
-    {"documentVersion", "documentVersion", NID_documentVersion, 10,
-     &kObjectData[3508], 0},
-    {"documentAuthor", "documentAuthor", NID_documentAuthor, 10,
-     &kObjectData[3518], 0},
-    {"documentLocation", "documentLocation", NID_documentLocation, 10,
-     &kObjectData[3528], 0},
-    {"homeTelephoneNumber", "homeTelephoneNumber", NID_homeTelephoneNumber, 10,
-     &kObjectData[3538], 0},
-    {"secretary", "secretary", NID_secretary, 10, &kObjectData[3548], 0},
-    {"otherMailbox", "otherMailbox", NID_otherMailbox, 10, &kObjectData[3558],
-     0},
-    {"lastModifiedTime", "lastModifiedTime", NID_lastModifiedTime, 10,
-     &kObjectData[3568], 0},
-    {"lastModifiedBy", "lastModifiedBy", NID_lastModifiedBy, 10,
-     &kObjectData[3578], 0},
-    {"aRecord", "aRecord", NID_aRecord, 10, &kObjectData[3588], 0},
-    {"pilotAttributeType27", "pilotAttributeType27", NID_pilotAttributeType27,
-     10, &kObjectData[3598], 0},
-    {"mXRecord", "mXRecord", NID_mXRecord, 10, &kObjectData[3608], 0},
-    {"nSRecord", "nSRecord", NID_nSRecord, 10, &kObjectData[3618], 0},
-    {"sOARecord", "sOARecord", NID_sOARecord, 10, &kObjectData[3628], 0},
-    {"cNAMERecord", "cNAMERecord", NID_cNAMERecord, 10, &kObjectData[3638], 0},
-    {"associatedDomain", "associatedDomain", NID_associatedDomain, 10,
-     &kObjectData[3648], 0},
-    {"associatedName", "associatedName", NID_associatedName, 10,
-     &kObjectData[3658], 0},
-    {"homePostalAddress", "homePostalAddress", NID_homePostalAddress, 10,
-     &kObjectData[3668], 0},
-    {"personalTitle", "personalTitle", NID_personalTitle, 10,
-     &kObjectData[3678], 0},
-    {"mobileTelephoneNumber", "mobileTelephoneNumber",
-     NID_mobileTelephoneNumber, 10, &kObjectData[3688], 0},
-    {"pagerTelephoneNumber", "pagerTelephoneNumber", NID_pagerTelephoneNumber,
-     10, &kObjectData[3698], 0},
-    {"friendlyCountryName", "friendlyCountryName", NID_friendlyCountryName, 10,
-     &kObjectData[3708], 0},
-    {"organizationalStatus", "organizationalStatus", NID_organizationalStatus,
-     10, &kObjectData[3718], 0},
-    {"janetMailbox", "janetMailbox", NID_janetMailbox, 10, &kObjectData[3728],
-     0},
-    {"mailPreferenceOption", "mailPreferenceOption", NID_mailPreferenceOption,
-     10, &kObjectData[3738], 0},
-    {"buildingName", "buildingName", NID_buildingName, 10, &kObjectData[3748],
-     0},
-    {"dSAQuality", "dSAQuality", NID_dSAQuality, 10, &kObjectData[3758], 0},
-    {"singleLevelQuality", "singleLevelQuality", NID_singleLevelQuality, 10,
-     &kObjectData[3768], 0},
-    {"subtreeMinimumQuality", "subtreeMinimumQuality",
-     NID_subtreeMinimumQuality, 10, &kObjectData[3778], 0},
-    {"subtreeMaximumQuality", "subtreeMaximumQuality",
-     NID_subtreeMaximumQuality, 10, &kObjectData[3788], 0},
-    {"personalSignature", "personalSignature", NID_personalSignature, 10,
-     &kObjectData[3798], 0},
-    {"dITRedirect", "dITRedirect", NID_dITRedirect, 10, &kObjectData[3808], 0},
-    {"audio", "audio", NID_audio, 10, &kObjectData[3818], 0},
-    {"documentPublisher", "documentPublisher", NID_documentPublisher, 10,
-     &kObjectData[3828], 0},
-    {"x500UniqueIdentifier", "x500UniqueIdentifier", NID_x500UniqueIdentifier,
-     3, &kObjectData[3838], 0},
-    {"mime-mhs", "MIME MHS", NID_mime_mhs, 5, &kObjectData[3841], 0},
-    {"mime-mhs-headings", "mime-mhs-headings", NID_mime_mhs_headings, 6,
-     &kObjectData[3846], 0},
-    {"mime-mhs-bodies", "mime-mhs-bodies", NID_mime_mhs_bodies, 6,
-     &kObjectData[3852], 0},
-    {"id-hex-partial-message", "id-hex-partial-message",
-     NID_id_hex_partial_message, 7, &kObjectData[3858], 0},
-    {"id-hex-multipart-message", "id-hex-multipart-message",
-     NID_id_hex_multipart_message, 7, &kObjectData[3865], 0},
-    {"generationQualifier", "generationQualifier", NID_generationQualifier, 3,
-     &kObjectData[3872], 0},
-    {"pseudonym", "pseudonym", NID_pseudonym, 3, &kObjectData[3875], 0},
-    {NULL, NULL, NID_undef, 0, NULL, 0},
-    {"id-set", "Secure Electronic Transactions", NID_id_set, 2,
-     &kObjectData[3878], 0},
-    {"set-ctype", "content types", NID_set_ctype, 3, &kObjectData[3880], 0},
-    {"set-msgExt", "message extensions", NID_set_msgExt, 3, &kObjectData[3883],
-     0},
-    {"set-attr", "set-attr", NID_set_attr, 3, &kObjectData[3886], 0},
-    {"set-policy", "set-policy", NID_set_policy, 3, &kObjectData[3889], 0},
-    {"set-certExt", "certificate extensions", NID_set_certExt, 3,
-     &kObjectData[3892], 0},
-    {"set-brand", "set-brand", NID_set_brand, 3, &kObjectData[3895], 0},
-    {"setct-PANData", "setct-PANData", NID_setct_PANData, 4, &kObjectData[3898],
-     0},
-    {"setct-PANToken", "setct-PANToken", NID_setct_PANToken, 4,
-     &kObjectData[3902], 0},
-    {"setct-PANOnly", "setct-PANOnly", NID_setct_PANOnly, 4, &kObjectData[3906],
-     0},
-    {"setct-OIData", "setct-OIData", NID_setct_OIData, 4, &kObjectData[3910],
-     0},
-    {"setct-PI", "setct-PI", NID_setct_PI, 4, &kObjectData[3914], 0},
-    {"setct-PIData", "setct-PIData", NID_setct_PIData, 4, &kObjectData[3918],
-     0},
-    {"setct-PIDataUnsigned", "setct-PIDataUnsigned", NID_setct_PIDataUnsigned,
-     4, &kObjectData[3922], 0},
-    {"setct-HODInput", "setct-HODInput", NID_setct_HODInput, 4,
-     &kObjectData[3926], 0},
-    {"setct-AuthResBaggage", "setct-AuthResBaggage", NID_setct_AuthResBaggage,
-     4, &kObjectData[3930], 0},
-    {"setct-AuthRevReqBaggage", "setct-AuthRevReqBaggage",
-     NID_setct_AuthRevReqBaggage, 4, &kObjectData[3934], 0},
-    {"setct-AuthRevResBaggage", "setct-AuthRevResBaggage",
-     NID_setct_AuthRevResBaggage, 4, &kObjectData[3938], 0},
-    {"setct-CapTokenSeq", "setct-CapTokenSeq", NID_setct_CapTokenSeq, 4,
-     &kObjectData[3942], 0},
-    {"setct-PInitResData", "setct-PInitResData", NID_setct_PInitResData, 4,
-     &kObjectData[3946], 0},
-    {"setct-PI-TBS", "setct-PI-TBS", NID_setct_PI_TBS, 4, &kObjectData[3950],
-     0},
-    {"setct-PResData", "setct-PResData", NID_setct_PResData, 4,
-     &kObjectData[3954], 0},
-    {"setct-AuthReqTBS", "setct-AuthReqTBS", NID_setct_AuthReqTBS, 4,
-     &kObjectData[3958], 0},
-    {"setct-AuthResTBS", "setct-AuthResTBS", NID_setct_AuthResTBS, 4,
-     &kObjectData[3962], 0},
-    {"setct-AuthResTBSX", "setct-AuthResTBSX", NID_setct_AuthResTBSX, 4,
-     &kObjectData[3966], 0},
-    {"setct-AuthTokenTBS", "setct-AuthTokenTBS", NID_setct_AuthTokenTBS, 4,
-     &kObjectData[3970], 0},
-    {"setct-CapTokenData", "setct-CapTokenData", NID_setct_CapTokenData, 4,
-     &kObjectData[3974], 0},
-    {"setct-CapTokenTBS", "setct-CapTokenTBS", NID_setct_CapTokenTBS, 4,
-     &kObjectData[3978], 0},
-    {"setct-AcqCardCodeMsg", "setct-AcqCardCodeMsg", NID_setct_AcqCardCodeMsg,
-     4, &kObjectData[3982], 0},
-    {"setct-AuthRevReqTBS", "setct-AuthRevReqTBS", NID_setct_AuthRevReqTBS, 4,
-     &kObjectData[3986], 0},
-    {"setct-AuthRevResData", "setct-AuthRevResData", NID_setct_AuthRevResData,
-     4, &kObjectData[3990], 0},
-    {"setct-AuthRevResTBS", "setct-AuthRevResTBS", NID_setct_AuthRevResTBS, 4,
-     &kObjectData[3994], 0},
-    {"setct-CapReqTBS", "setct-CapReqTBS", NID_setct_CapReqTBS, 4,
-     &kObjectData[3998], 0},
-    {"setct-CapReqTBSX", "setct-CapReqTBSX", NID_setct_CapReqTBSX, 4,
-     &kObjectData[4002], 0},
-    {"setct-CapResData", "setct-CapResData", NID_setct_CapResData, 4,
-     &kObjectData[4006], 0},
-    {"setct-CapRevReqTBS", "setct-CapRevReqTBS", NID_setct_CapRevReqTBS, 4,
-     &kObjectData[4010], 0},
-    {"setct-CapRevReqTBSX", "setct-CapRevReqTBSX", NID_setct_CapRevReqTBSX, 4,
-     &kObjectData[4014], 0},
-    {"setct-CapRevResData", "setct-CapRevResData", NID_setct_CapRevResData, 4,
-     &kObjectData[4018], 0},
-    {"setct-CredReqTBS", "setct-CredReqTBS", NID_setct_CredReqTBS, 4,
-     &kObjectData[4022], 0},
-    {"setct-CredReqTBSX", "setct-CredReqTBSX", NID_setct_CredReqTBSX, 4,
-     &kObjectData[4026], 0},
-    {"setct-CredResData", "setct-CredResData", NID_setct_CredResData, 4,
-     &kObjectData[4030], 0},
-    {"setct-CredRevReqTBS", "setct-CredRevReqTBS", NID_setct_CredRevReqTBS, 4,
-     &kObjectData[4034], 0},
-    {"setct-CredRevReqTBSX", "setct-CredRevReqTBSX", NID_setct_CredRevReqTBSX,
-     4, &kObjectData[4038], 0},
-    {"setct-CredRevResData", "setct-CredRevResData", NID_setct_CredRevResData,
-     4, &kObjectData[4042], 0},
-    {"setct-PCertReqData", "setct-PCertReqData", NID_setct_PCertReqData, 4,
-     &kObjectData[4046], 0},
-    {"setct-PCertResTBS", "setct-PCertResTBS", NID_setct_PCertResTBS, 4,
-     &kObjectData[4050], 0},
-    {"setct-BatchAdminReqData", "setct-BatchAdminReqData",
-     NID_setct_BatchAdminReqData, 4, &kObjectData[4054], 0},
-    {"setct-BatchAdminResData", "setct-BatchAdminResData",
-     NID_setct_BatchAdminResData, 4, &kObjectData[4058], 0},
-    {"setct-CardCInitResTBS", "setct-CardCInitResTBS",
-     NID_setct_CardCInitResTBS, 4, &kObjectData[4062], 0},
-    {"setct-MeAqCInitResTBS", "setct-MeAqCInitResTBS",
-     NID_setct_MeAqCInitResTBS, 4, &kObjectData[4066], 0},
-    {"setct-RegFormResTBS", "setct-RegFormResTBS", NID_setct_RegFormResTBS, 4,
-     &kObjectData[4070], 0},
-    {"setct-CertReqData", "setct-CertReqData", NID_setct_CertReqData, 4,
-     &kObjectData[4074], 0},
-    {"setct-CertReqTBS", "setct-CertReqTBS", NID_setct_CertReqTBS, 4,
-     &kObjectData[4078], 0},
-    {"setct-CertResData", "setct-CertResData", NID_setct_CertResData, 4,
-     &kObjectData[4082], 0},
-    {"setct-CertInqReqTBS", "setct-CertInqReqTBS", NID_setct_CertInqReqTBS, 4,
-     &kObjectData[4086], 0},
-    {"setct-ErrorTBS", "setct-ErrorTBS", NID_setct_ErrorTBS, 4,
-     &kObjectData[4090], 0},
-    {"setct-PIDualSignedTBE", "setct-PIDualSignedTBE",
-     NID_setct_PIDualSignedTBE, 4, &kObjectData[4094], 0},
-    {"setct-PIUnsignedTBE", "setct-PIUnsignedTBE", NID_setct_PIUnsignedTBE, 4,
-     &kObjectData[4098], 0},
-    {"setct-AuthReqTBE", "setct-AuthReqTBE", NID_setct_AuthReqTBE, 4,
-     &kObjectData[4102], 0},
-    {"setct-AuthResTBE", "setct-AuthResTBE", NID_setct_AuthResTBE, 4,
-     &kObjectData[4106], 0},
-    {"setct-AuthResTBEX", "setct-AuthResTBEX", NID_setct_AuthResTBEX, 4,
-     &kObjectData[4110], 0},
-    {"setct-AuthTokenTBE", "setct-AuthTokenTBE", NID_setct_AuthTokenTBE, 4,
-     &kObjectData[4114], 0},
-    {"setct-CapTokenTBE", "setct-CapTokenTBE", NID_setct_CapTokenTBE, 4,
-     &kObjectData[4118], 0},
-    {"setct-CapTokenTBEX", "setct-CapTokenTBEX", NID_setct_CapTokenTBEX, 4,
-     &kObjectData[4122], 0},
-    {"setct-AcqCardCodeMsgTBE", "setct-AcqCardCodeMsgTBE",
-     NID_setct_AcqCardCodeMsgTBE, 4, &kObjectData[4126], 0},
-    {"setct-AuthRevReqTBE", "setct-AuthRevReqTBE", NID_setct_AuthRevReqTBE, 4,
-     &kObjectData[4130], 0},
-    {"setct-AuthRevResTBE", "setct-AuthRevResTBE", NID_setct_AuthRevResTBE, 4,
-     &kObjectData[4134], 0},
-    {"setct-AuthRevResTBEB", "setct-AuthRevResTBEB", NID_setct_AuthRevResTBEB,
-     4, &kObjectData[4138], 0},
-    {"setct-CapReqTBE", "setct-CapReqTBE", NID_setct_CapReqTBE, 4,
-     &kObjectData[4142], 0},
-    {"setct-CapReqTBEX", "setct-CapReqTBEX", NID_setct_CapReqTBEX, 4,
-     &kObjectData[4146], 0},
-    {"setct-CapResTBE", "setct-CapResTBE", NID_setct_CapResTBE, 4,
-     &kObjectData[4150], 0},
-    {"setct-CapRevReqTBE", "setct-CapRevReqTBE", NID_setct_CapRevReqTBE, 4,
-     &kObjectData[4154], 0},
-    {"setct-CapRevReqTBEX", "setct-CapRevReqTBEX", NID_setct_CapRevReqTBEX, 4,
-     &kObjectData[4158], 0},
-    {"setct-CapRevResTBE", "setct-CapRevResTBE", NID_setct_CapRevResTBE, 4,
-     &kObjectData[4162], 0},
-    {"setct-CredReqTBE", "setct-CredReqTBE", NID_setct_CredReqTBE, 4,
-     &kObjectData[4166], 0},
-    {"setct-CredReqTBEX", "setct-CredReqTBEX", NID_setct_CredReqTBEX, 4,
-     &kObjectData[4170], 0},
-    {"setct-CredResTBE", "setct-CredResTBE", NID_setct_CredResTBE, 4,
-     &kObjectData[4174], 0},
-    {"setct-CredRevReqTBE", "setct-CredRevReqTBE", NID_setct_CredRevReqTBE, 4,
-     &kObjectData[4178], 0},
-    {"setct-CredRevReqTBEX", "setct-CredRevReqTBEX", NID_setct_CredRevReqTBEX,
-     4, &kObjectData[4182], 0},
-    {"setct-CredRevResTBE", "setct-CredRevResTBE", NID_setct_CredRevResTBE, 4,
-     &kObjectData[4186], 0},
-    {"setct-BatchAdminReqTBE", "setct-BatchAdminReqTBE",
-     NID_setct_BatchAdminReqTBE, 4, &kObjectData[4190], 0},
-    {"setct-BatchAdminResTBE", "setct-BatchAdminResTBE",
-     NID_setct_BatchAdminResTBE, 4, &kObjectData[4194], 0},
-    {"setct-RegFormReqTBE", "setct-RegFormReqTBE", NID_setct_RegFormReqTBE, 4,
-     &kObjectData[4198], 0},
-    {"setct-CertReqTBE", "setct-CertReqTBE", NID_setct_CertReqTBE, 4,
-     &kObjectData[4202], 0},
-    {"setct-CertReqTBEX", "setct-CertReqTBEX", NID_setct_CertReqTBEX, 4,
-     &kObjectData[4206], 0},
-    {"setct-CertResTBE", "setct-CertResTBE", NID_setct_CertResTBE, 4,
-     &kObjectData[4210], 0},
-    {"setct-CRLNotificationTBS", "setct-CRLNotificationTBS",
-     NID_setct_CRLNotificationTBS, 4, &kObjectData[4214], 0},
-    {"setct-CRLNotificationResTBS", "setct-CRLNotificationResTBS",
-     NID_setct_CRLNotificationResTBS, 4, &kObjectData[4218], 0},
-    {"setct-BCIDistributionTBS", "setct-BCIDistributionTBS",
-     NID_setct_BCIDistributionTBS, 4, &kObjectData[4222], 0},
-    {"setext-genCrypt", "generic cryptogram", NID_setext_genCrypt, 4,
-     &kObjectData[4226], 0},
-    {"setext-miAuth", "merchant initiated auth", NID_setext_miAuth, 4,
-     &kObjectData[4230], 0},
-    {"setext-pinSecure", "setext-pinSecure", NID_setext_pinSecure, 4,
-     &kObjectData[4234], 0},
-    {"setext-pinAny", "setext-pinAny", NID_setext_pinAny, 4, &kObjectData[4238],
-     0},
-    {"setext-track2", "setext-track2", NID_setext_track2, 4, &kObjectData[4242],
-     0},
-    {"setext-cv", "additional verification", NID_setext_cv, 4,
-     &kObjectData[4246], 0},
-    {"set-policy-root", "set-policy-root", NID_set_policy_root, 4,
-     &kObjectData[4250], 0},
-    {"setCext-hashedRoot", "setCext-hashedRoot", NID_setCext_hashedRoot, 4,
-     &kObjectData[4254], 0},
-    {"setCext-certType", "setCext-certType", NID_setCext_certType, 4,
-     &kObjectData[4258], 0},
-    {"setCext-merchData", "setCext-merchData", NID_setCext_merchData, 4,
-     &kObjectData[4262], 0},
-    {"setCext-cCertRequired", "setCext-cCertRequired",
-     NID_setCext_cCertRequired, 4, &kObjectData[4266], 0},
-    {"setCext-tunneling", "setCext-tunneling", NID_setCext_tunneling, 4,
-     &kObjectData[4270], 0},
-    {"setCext-setExt", "setCext-setExt", NID_setCext_setExt, 4,
-     &kObjectData[4274], 0},
-    {"setCext-setQualf", "setCext-setQualf", NID_setCext_setQualf, 4,
-     &kObjectData[4278], 0},
-    {"setCext-PGWYcapabilities", "setCext-PGWYcapabilities",
-     NID_setCext_PGWYcapabilities, 4, &kObjectData[4282], 0},
-    {"setCext-TokenIdentifier", "setCext-TokenIdentifier",
-     NID_setCext_TokenIdentifier, 4, &kObjectData[4286], 0},
-    {"setCext-Track2Data", "setCext-Track2Data", NID_setCext_Track2Data, 4,
-     &kObjectData[4290], 0},
-    {"setCext-TokenType", "setCext-TokenType", NID_setCext_TokenType, 4,
-     &kObjectData[4294], 0},
-    {"setCext-IssuerCapabilities", "setCext-IssuerCapabilities",
-     NID_setCext_IssuerCapabilities, 4, &kObjectData[4298], 0},
-    {"setAttr-Cert", "setAttr-Cert", NID_setAttr_Cert, 4, &kObjectData[4302],
-     0},
-    {"setAttr-PGWYcap", "payment gateway capabilities", NID_setAttr_PGWYcap, 4,
-     &kObjectData[4306], 0},
-    {"setAttr-TokenType", "setAttr-TokenType", NID_setAttr_TokenType, 4,
-     &kObjectData[4310], 0},
-    {"setAttr-IssCap", "issuer capabilities", NID_setAttr_IssCap, 4,
-     &kObjectData[4314], 0},
-    {"set-rootKeyThumb", "set-rootKeyThumb", NID_set_rootKeyThumb, 5,
-     &kObjectData[4318], 0},
-    {"set-addPolicy", "set-addPolicy", NID_set_addPolicy, 5, &kObjectData[4323],
-     0},
-    {"setAttr-Token-EMV", "setAttr-Token-EMV", NID_setAttr_Token_EMV, 5,
-     &kObjectData[4328], 0},
-    {"setAttr-Token-B0Prime", "setAttr-Token-B0Prime",
-     NID_setAttr_Token_B0Prime, 5, &kObjectData[4333], 0},
-    {"setAttr-IssCap-CVM", "setAttr-IssCap-CVM", NID_setAttr_IssCap_CVM, 5,
-     &kObjectData[4338], 0},
-    {"setAttr-IssCap-T2", "setAttr-IssCap-T2", NID_setAttr_IssCap_T2, 5,
-     &kObjectData[4343], 0},
-    {"setAttr-IssCap-Sig", "setAttr-IssCap-Sig", NID_setAttr_IssCap_Sig, 5,
-     &kObjectData[4348], 0},
-    {"setAttr-GenCryptgrm", "generate cryptogram", NID_setAttr_GenCryptgrm, 6,
-     &kObjectData[4353], 0},
-    {"setAttr-T2Enc", "encrypted track 2", NID_setAttr_T2Enc, 6,
-     &kObjectData[4359], 0},
-    {"setAttr-T2cleartxt", "cleartext track 2", NID_setAttr_T2cleartxt, 6,
-     &kObjectData[4365], 0},
-    {"setAttr-TokICCsig", "ICC or token signature", NID_setAttr_TokICCsig, 6,
-     &kObjectData[4371], 0},
-    {"setAttr-SecDevSig", "secure device signature", NID_setAttr_SecDevSig, 6,
-     &kObjectData[4377], 0},
-    {"set-brand-IATA-ATA", "set-brand-IATA-ATA", NID_set_brand_IATA_ATA, 4,
-     &kObjectData[4383], 0},
-    {"set-brand-Diners", "set-brand-Diners", NID_set_brand_Diners, 4,
-     &kObjectData[4387], 0},
-    {"set-brand-AmericanExpress", "set-brand-AmericanExpress",
-     NID_set_brand_AmericanExpress, 4, &kObjectData[4391], 0},
-    {"set-brand-JCB", "set-brand-JCB", NID_set_brand_JCB, 4, &kObjectData[4395],
-     0},
-    {"set-brand-Visa", "set-brand-Visa", NID_set_brand_Visa, 4,
-     &kObjectData[4399], 0},
-    {"set-brand-MasterCard", "set-brand-MasterCard", NID_set_brand_MasterCard,
-     4, &kObjectData[4403], 0},
-    {"set-brand-Novus", "set-brand-Novus", NID_set_brand_Novus, 5,
-     &kObjectData[4407], 0},
-    {"DES-CDMF", "des-cdmf", NID_des_cdmf, 8, &kObjectData[4412], 0},
-    {"rsaOAEPEncryptionSET", "rsaOAEPEncryptionSET", NID_rsaOAEPEncryptionSET,
-     9, &kObjectData[4420], 0},
-    {"ITU-T", "itu-t", NID_itu_t, 0, NULL, 0},
-    {"JOINT-ISO-ITU-T", "joint-iso-itu-t", NID_joint_iso_itu_t, 0, NULL, 0},
-    {"international-organizations", "International Organizations",
-     NID_international_organizations, 1, &kObjectData[4429], 0},
-    {"msSmartcardLogin", "Microsoft Smartcardlogin", NID_ms_smartcard_login, 10,
-     &kObjectData[4430], 0},
-    {"msUPN", "Microsoft Universal Principal Name", NID_ms_upn, 10,
-     &kObjectData[4440], 0},
-    {"AES-128-CFB1", "aes-128-cfb1", NID_aes_128_cfb1, 0, NULL, 0},
-    {"AES-192-CFB1", "aes-192-cfb1", NID_aes_192_cfb1, 0, NULL, 0},
-    {"AES-256-CFB1", "aes-256-cfb1", NID_aes_256_cfb1, 0, NULL, 0},
-    {"AES-128-CFB8", "aes-128-cfb8", NID_aes_128_cfb8, 0, NULL, 0},
-    {"AES-192-CFB8", "aes-192-cfb8", NID_aes_192_cfb8, 0, NULL, 0},
-    {"AES-256-CFB8", "aes-256-cfb8", NID_aes_256_cfb8, 0, NULL, 0},
-    {"DES-CFB1", "des-cfb1", NID_des_cfb1, 0, NULL, 0},
-    {"DES-CFB8", "des-cfb8", NID_des_cfb8, 0, NULL, 0},
-    {"DES-EDE3-CFB1", "des-ede3-cfb1", NID_des_ede3_cfb1, 0, NULL, 0},
-    {"DES-EDE3-CFB8", "des-ede3-cfb8", NID_des_ede3_cfb8, 0, NULL, 0},
-    {"street", "streetAddress", NID_streetAddress, 3, &kObjectData[4450], 0},
-    {"postalCode", "postalCode", NID_postalCode, 3, &kObjectData[4453], 0},
-    {"id-ppl", "id-ppl", NID_id_ppl, 7, &kObjectData[4456], 0},
-    {"proxyCertInfo", "Proxy Certificate Information", NID_proxyCertInfo, 8,
-     &kObjectData[4463], 0},
-    {"id-ppl-anyLanguage", "Any language", NID_id_ppl_anyLanguage, 8,
-     &kObjectData[4471], 0},
-    {"id-ppl-inheritAll", "Inherit all", NID_id_ppl_inheritAll, 8,
-     &kObjectData[4479], 0},
-    {"nameConstraints", "X509v3 Name Constraints", NID_name_constraints, 3,
-     &kObjectData[4487], 0},
-    {"id-ppl-independent", "Independent", NID_Independent, 8,
-     &kObjectData[4490], 0},
-    {"RSA-SHA256", "sha256WithRSAEncryption", NID_sha256WithRSAEncryption, 9,
-     &kObjectData[4498], 0},
-    {"RSA-SHA384", "sha384WithRSAEncryption", NID_sha384WithRSAEncryption, 9,
-     &kObjectData[4507], 0},
-    {"RSA-SHA512", "sha512WithRSAEncryption", NID_sha512WithRSAEncryption, 9,
-     &kObjectData[4516], 0},
-    {"RSA-SHA224", "sha224WithRSAEncryption", NID_sha224WithRSAEncryption, 9,
-     &kObjectData[4525], 0},
-    {"SHA256", "sha256", NID_sha256, 9, &kObjectData[4534], 0},
-    {"SHA384", "sha384", NID_sha384, 9, &kObjectData[4543], 0},
-    {"SHA512", "sha512", NID_sha512, 9, &kObjectData[4552], 0},
-    {"SHA224", "sha224", NID_sha224, 9, &kObjectData[4561], 0},
-    {"identified-organization", "identified-organization",
-     NID_identified_organization, 1, &kObjectData[4570], 0},
-    {"certicom-arc", "certicom-arc", NID_certicom_arc, 3, &kObjectData[4571],
-     0},
-    {"wap", "wap", NID_wap, 2, &kObjectData[4574], 0},
-    {"wap-wsg", "wap-wsg", NID_wap_wsg, 3, &kObjectData[4576], 0},
-    {"id-characteristic-two-basis", "id-characteristic-two-basis",
-     NID_X9_62_id_characteristic_two_basis, 8, &kObjectData[4579], 0},
-    {"onBasis", "onBasis", NID_X9_62_onBasis, 9, &kObjectData[4587], 0},
-    {"tpBasis", "tpBasis", NID_X9_62_tpBasis, 9, &kObjectData[4596], 0},
-    {"ppBasis", "ppBasis", NID_X9_62_ppBasis, 9, &kObjectData[4605], 0},
-    {"c2pnb163v1", "c2pnb163v1", NID_X9_62_c2pnb163v1, 8, &kObjectData[4614],
-     0},
-    {"c2pnb163v2", "c2pnb163v2", NID_X9_62_c2pnb163v2, 8, &kObjectData[4622],
-     0},
-    {"c2pnb163v3", "c2pnb163v3", NID_X9_62_c2pnb163v3, 8, &kObjectData[4630],
-     0},
-    {"c2pnb176v1", "c2pnb176v1", NID_X9_62_c2pnb176v1, 8, &kObjectData[4638],
-     0},
-    {"c2tnb191v1", "c2tnb191v1", NID_X9_62_c2tnb191v1, 8, &kObjectData[4646],
-     0},
-    {"c2tnb191v2", "c2tnb191v2", NID_X9_62_c2tnb191v2, 8, &kObjectData[4654],
-     0},
-    {"c2tnb191v3", "c2tnb191v3", NID_X9_62_c2tnb191v3, 8, &kObjectData[4662],
-     0},
-    {"c2onb191v4", "c2onb191v4", NID_X9_62_c2onb191v4, 8, &kObjectData[4670],
-     0},
-    {"c2onb191v5", "c2onb191v5", NID_X9_62_c2onb191v5, 8, &kObjectData[4678],
-     0},
-    {"c2pnb208w1", "c2pnb208w1", NID_X9_62_c2pnb208w1, 8, &kObjectData[4686],
-     0},
-    {"c2tnb239v1", "c2tnb239v1", NID_X9_62_c2tnb239v1, 8, &kObjectData[4694],
-     0},
-    {"c2tnb239v2", "c2tnb239v2", NID_X9_62_c2tnb239v2, 8, &kObjectData[4702],
-     0},
-    {"c2tnb239v3", "c2tnb239v3", NID_X9_62_c2tnb239v3, 8, &kObjectData[4710],
-     0},
-    {"c2onb239v4", "c2onb239v4", NID_X9_62_c2onb239v4, 8, &kObjectData[4718],
-     0},
-    {"c2onb239v5", "c2onb239v5", NID_X9_62_c2onb239v5, 8, &kObjectData[4726],
-     0},
-    {"c2pnb272w1", "c2pnb272w1", NID_X9_62_c2pnb272w1, 8, &kObjectData[4734],
-     0},
-    {"c2pnb304w1", "c2pnb304w1", NID_X9_62_c2pnb304w1, 8, &kObjectData[4742],
-     0},
-    {"c2tnb359v1", "c2tnb359v1", NID_X9_62_c2tnb359v1, 8, &kObjectData[4750],
-     0},
-    {"c2pnb368w1", "c2pnb368w1", NID_X9_62_c2pnb368w1, 8, &kObjectData[4758],
-     0},
-    {"c2tnb431r1", "c2tnb431r1", NID_X9_62_c2tnb431r1, 8, &kObjectData[4766],
-     0},
-    {"secp112r1", "secp112r1", NID_secp112r1, 5, &kObjectData[4774], 0},
-    {"secp112r2", "secp112r2", NID_secp112r2, 5, &kObjectData[4779], 0},
-    {"secp128r1", "secp128r1", NID_secp128r1, 5, &kObjectData[4784], 0},
-    {"secp128r2", "secp128r2", NID_secp128r2, 5, &kObjectData[4789], 0},
-    {"secp160k1", "secp160k1", NID_secp160k1, 5, &kObjectData[4794], 0},
-    {"secp160r1", "secp160r1", NID_secp160r1, 5, &kObjectData[4799], 0},
-    {"secp160r2", "secp160r2", NID_secp160r2, 5, &kObjectData[4804], 0},
-    {"secp192k1", "secp192k1", NID_secp192k1, 5, &kObjectData[4809], 0},
-    {"secp224k1", "secp224k1", NID_secp224k1, 5, &kObjectData[4814], 0},
-    {"secp224r1", "secp224r1", NID_secp224r1, 5, &kObjectData[4819], 0},
-    {"secp256k1", "secp256k1", NID_secp256k1, 5, &kObjectData[4824], 0},
-    {"secp384r1", "secp384r1", NID_secp384r1, 5, &kObjectData[4829], 0},
-    {"secp521r1", "secp521r1", NID_secp521r1, 5, &kObjectData[4834], 0},
-    {"sect113r1", "sect113r1", NID_sect113r1, 5, &kObjectData[4839], 0},
-    {"sect113r2", "sect113r2", NID_sect113r2, 5, &kObjectData[4844], 0},
-    {"sect131r1", "sect131r1", NID_sect131r1, 5, &kObjectData[4849], 0},
-    {"sect131r2", "sect131r2", NID_sect131r2, 5, &kObjectData[4854], 0},
-    {"sect163k1", "sect163k1", NID_sect163k1, 5, &kObjectData[4859], 0},
-    {"sect163r1", "sect163r1", NID_sect163r1, 5, &kObjectData[4864], 0},
-    {"sect163r2", "sect163r2", NID_sect163r2, 5, &kObjectData[4869], 0},
-    {"sect193r1", "sect193r1", NID_sect193r1, 5, &kObjectData[4874], 0},
-    {"sect193r2", "sect193r2", NID_sect193r2, 5, &kObjectData[4879], 0},
-    {"sect233k1", "sect233k1", NID_sect233k1, 5, &kObjectData[4884], 0},
-    {"sect233r1", "sect233r1", NID_sect233r1, 5, &kObjectData[4889], 0},
-    {"sect239k1", "sect239k1", NID_sect239k1, 5, &kObjectData[4894], 0},
-    {"sect283k1", "sect283k1", NID_sect283k1, 5, &kObjectData[4899], 0},
-    {"sect283r1", "sect283r1", NID_sect283r1, 5, &kObjectData[4904], 0},
-    {"sect409k1", "sect409k1", NID_sect409k1, 5, &kObjectData[4909], 0},
-    {"sect409r1", "sect409r1", NID_sect409r1, 5, &kObjectData[4914], 0},
-    {"sect571k1", "sect571k1", NID_sect571k1, 5, &kObjectData[4919], 0},
-    {"sect571r1", "sect571r1", NID_sect571r1, 5, &kObjectData[4924], 0},
-    {"wap-wsg-idm-ecid-wtls1", "wap-wsg-idm-ecid-wtls1",
-     NID_wap_wsg_idm_ecid_wtls1, 5, &kObjectData[4929], 0},
-    {"wap-wsg-idm-ecid-wtls3", "wap-wsg-idm-ecid-wtls3",
-     NID_wap_wsg_idm_ecid_wtls3, 5, &kObjectData[4934], 0},
-    {"wap-wsg-idm-ecid-wtls4", "wap-wsg-idm-ecid-wtls4",
-     NID_wap_wsg_idm_ecid_wtls4, 5, &kObjectData[4939], 0},
-    {"wap-wsg-idm-ecid-wtls5", "wap-wsg-idm-ecid-wtls5",
-     NID_wap_wsg_idm_ecid_wtls5, 5, &kObjectData[4944], 0},
-    {"wap-wsg-idm-ecid-wtls6", "wap-wsg-idm-ecid-wtls6",
-     NID_wap_wsg_idm_ecid_wtls6, 5, &kObjectData[4949], 0},
-    {"wap-wsg-idm-ecid-wtls7", "wap-wsg-idm-ecid-wtls7",
-     NID_wap_wsg_idm_ecid_wtls7, 5, &kObjectData[4954], 0},
-    {"wap-wsg-idm-ecid-wtls8", "wap-wsg-idm-ecid-wtls8",
-     NID_wap_wsg_idm_ecid_wtls8, 5, &kObjectData[4959], 0},
-    {"wap-wsg-idm-ecid-wtls9", "wap-wsg-idm-ecid-wtls9",
-     NID_wap_wsg_idm_ecid_wtls9, 5, &kObjectData[4964], 0},
-    {"wap-wsg-idm-ecid-wtls10", "wap-wsg-idm-ecid-wtls10",
-     NID_wap_wsg_idm_ecid_wtls10, 5, &kObjectData[4969], 0},
-    {"wap-wsg-idm-ecid-wtls11", "wap-wsg-idm-ecid-wtls11",
-     NID_wap_wsg_idm_ecid_wtls11, 5, &kObjectData[4974], 0},
-    {"wap-wsg-idm-ecid-wtls12", "wap-wsg-idm-ecid-wtls12",
-     NID_wap_wsg_idm_ecid_wtls12, 5, &kObjectData[4979], 0},
-    {"anyPolicy", "X509v3 Any Policy", NID_any_policy, 4, &kObjectData[4984],
-     0},
-    {"policyMappings", "X509v3 Policy Mappings", NID_policy_mappings, 3,
-     &kObjectData[4988], 0},
-    {"inhibitAnyPolicy", "X509v3 Inhibit Any Policy", NID_inhibit_any_policy, 3,
-     &kObjectData[4991], 0},
-    {"Oakley-EC2N-3", "ipsec3", NID_ipsec3, 0, NULL, 0},
-    {"Oakley-EC2N-4", "ipsec4", NID_ipsec4, 0, NULL, 0},
-    {"CAMELLIA-128-CBC", "camellia-128-cbc", NID_camellia_128_cbc, 11,
-     &kObjectData[4994], 0},
-    {"CAMELLIA-192-CBC", "camellia-192-cbc", NID_camellia_192_cbc, 11,
-     &kObjectData[5005], 0},
-    {"CAMELLIA-256-CBC", "camellia-256-cbc", NID_camellia_256_cbc, 11,
-     &kObjectData[5016], 0},
-    {"CAMELLIA-128-ECB", "camellia-128-ecb", NID_camellia_128_ecb, 8,
-     &kObjectData[5027], 0},
-    {"CAMELLIA-192-ECB", "camellia-192-ecb", NID_camellia_192_ecb, 8,
-     &kObjectData[5035], 0},
-    {"CAMELLIA-256-ECB", "camellia-256-ecb", NID_camellia_256_ecb, 8,
-     &kObjectData[5043], 0},
-    {"CAMELLIA-128-CFB", "camellia-128-cfb", NID_camellia_128_cfb128, 8,
-     &kObjectData[5051], 0},
-    {"CAMELLIA-192-CFB", "camellia-192-cfb", NID_camellia_192_cfb128, 8,
-     &kObjectData[5059], 0},
-    {"CAMELLIA-256-CFB", "camellia-256-cfb", NID_camellia_256_cfb128, 8,
-     &kObjectData[5067], 0},
-    {"CAMELLIA-128-CFB1", "camellia-128-cfb1", NID_camellia_128_cfb1, 0, NULL,
-     0},
-    {"CAMELLIA-192-CFB1", "camellia-192-cfb1", NID_camellia_192_cfb1, 0, NULL,
-     0},
-    {"CAMELLIA-256-CFB1", "camellia-256-cfb1", NID_camellia_256_cfb1, 0, NULL,
-     0},
-    {"CAMELLIA-128-CFB8", "camellia-128-cfb8", NID_camellia_128_cfb8, 0, NULL,
-     0},
-    {"CAMELLIA-192-CFB8", "camellia-192-cfb8", NID_camellia_192_cfb8, 0, NULL,
-     0},
-    {"CAMELLIA-256-CFB8", "camellia-256-cfb8", NID_camellia_256_cfb8, 0, NULL,
-     0},
-    {"CAMELLIA-128-OFB", "camellia-128-ofb", NID_camellia_128_ofb128, 8,
-     &kObjectData[5075], 0},
-    {"CAMELLIA-192-OFB", "camellia-192-ofb", NID_camellia_192_ofb128, 8,
-     &kObjectData[5083], 0},
-    {"CAMELLIA-256-OFB", "camellia-256-ofb", NID_camellia_256_ofb128, 8,
-     &kObjectData[5091], 0},
-    {"subjectDirectoryAttributes", "X509v3 Subject Directory Attributes",
-     NID_subject_directory_attributes, 3, &kObjectData[5099], 0},
-    {"issuingDistributionPoint", "X509v3 Issuing Distribution Point",
-     NID_issuing_distribution_point, 3, &kObjectData[5102], 0},
-    {"certificateIssuer", "X509v3 Certificate Issuer", NID_certificate_issuer,
-     3, &kObjectData[5105], 0},
-    {NULL, NULL, NID_undef, 0, NULL, 0},
-    {"KISA", "kisa", NID_kisa, 6, &kObjectData[5108], 0},
-    {NULL, NULL, NID_undef, 0, NULL, 0},
-    {NULL, NULL, NID_undef, 0, NULL, 0},
-    {"SEED-ECB", "seed-ecb", NID_seed_ecb, 8, &kObjectData[5114], 0},
-    {"SEED-CBC", "seed-cbc", NID_seed_cbc, 8, &kObjectData[5122], 0},
-    {"SEED-OFB", "seed-ofb", NID_seed_ofb128, 8, &kObjectData[5130], 0},
-    {"SEED-CFB", "seed-cfb", NID_seed_cfb128, 8, &kObjectData[5138], 0},
-    {"HMAC-MD5", "hmac-md5", NID_hmac_md5, 8, &kObjectData[5146], 0},
-    {"HMAC-SHA1", "hmac-sha1", NID_hmac_sha1, 8, &kObjectData[5154], 0},
-    {"id-PasswordBasedMAC", "password based MAC", NID_id_PasswordBasedMAC, 9,
-     &kObjectData[5162], 0},
-    {"id-DHBasedMac", "Diffie-Hellman based MAC", NID_id_DHBasedMac, 9,
-     &kObjectData[5171], 0},
-    {"id-it-suppLangTags", "id-it-suppLangTags", NID_id_it_suppLangTags, 8,
-     &kObjectData[5180], 0},
-    {"caRepository", "CA Repository", NID_caRepository, 8, &kObjectData[5188],
-     0},
-    {"id-smime-ct-compressedData", "id-smime-ct-compressedData",
-     NID_id_smime_ct_compressedData, 11, &kObjectData[5196], 0},
-    {"id-ct-asciiTextWithCRLF", "id-ct-asciiTextWithCRLF",
-     NID_id_ct_asciiTextWithCRLF, 11, &kObjectData[5207], 0},
-    {"id-aes128-wrap", "id-aes128-wrap", NID_id_aes128_wrap, 9,
-     &kObjectData[5218], 0},
-    {"id-aes192-wrap", "id-aes192-wrap", NID_id_aes192_wrap, 9,
-     &kObjectData[5227], 0},
-    {"id-aes256-wrap", "id-aes256-wrap", NID_id_aes256_wrap, 9,
-     &kObjectData[5236], 0},
-    {"ecdsa-with-Recommended", "ecdsa-with-Recommended",
-     NID_ecdsa_with_Recommended, 7, &kObjectData[5245], 0},
-    {"ecdsa-with-Specified", "ecdsa-with-Specified", NID_ecdsa_with_Specified,
-     7, &kObjectData[5252], 0},
-    {"ecdsa-with-SHA224", "ecdsa-with-SHA224", NID_ecdsa_with_SHA224, 8,
-     &kObjectData[5259], 0},
-    {"ecdsa-with-SHA256", "ecdsa-with-SHA256", NID_ecdsa_with_SHA256, 8,
-     &kObjectData[5267], 0},
-    {"ecdsa-with-SHA384", "ecdsa-with-SHA384", NID_ecdsa_with_SHA384, 8,
-     &kObjectData[5275], 0},
-    {"ecdsa-with-SHA512", "ecdsa-with-SHA512", NID_ecdsa_with_SHA512, 8,
-     &kObjectData[5283], 0},
-    {"hmacWithMD5", "hmacWithMD5", NID_hmacWithMD5, 8, &kObjectData[5291], 0},
-    {"hmacWithSHA224", "hmacWithSHA224", NID_hmacWithSHA224, 8,
-     &kObjectData[5299], 0},
-    {"hmacWithSHA256", "hmacWithSHA256", NID_hmacWithSHA256, 8,
-     &kObjectData[5307], 0},
-    {"hmacWithSHA384", "hmacWithSHA384", NID_hmacWithSHA384, 8,
-     &kObjectData[5315], 0},
-    {"hmacWithSHA512", "hmacWithSHA512", NID_hmacWithSHA512, 8,
-     &kObjectData[5323], 0},
-    {"dsa_with_SHA224", "dsa_with_SHA224", NID_dsa_with_SHA224, 9,
-     &kObjectData[5331], 0},
-    {"dsa_with_SHA256", "dsa_with_SHA256", NID_dsa_with_SHA256, 9,
-     &kObjectData[5340], 0},
-    {"whirlpool", "whirlpool", NID_whirlpool, 6, &kObjectData[5349], 0},
-    {"cryptopro", "cryptopro", NID_cryptopro, 5, &kObjectData[5355], 0},
-    {"cryptocom", "cryptocom", NID_cryptocom, 5, &kObjectData[5360], 0},
-    {"id-GostR3411-94-with-GostR3410-2001",
-     "GOST R 34.11-94 with GOST R 34.10-2001",
-     NID_id_GostR3411_94_with_GostR3410_2001, 6, &kObjectData[5365], 0},
-    {"id-GostR3411-94-with-GostR3410-94",
-     "GOST R 34.11-94 with GOST R 34.10-94",
-     NID_id_GostR3411_94_with_GostR3410_94, 6, &kObjectData[5371], 0},
-    {"md_gost94", "GOST R 34.11-94", NID_id_GostR3411_94, 6, &kObjectData[5377],
-     0},
-    {"id-HMACGostR3411-94", "HMAC GOST 34.11-94", NID_id_HMACGostR3411_94, 6,
-     &kObjectData[5383], 0},
-    {"gost2001", "GOST R 34.10-2001", NID_id_GostR3410_2001, 6,
-     &kObjectData[5389], 0},
-    {"gost94", "GOST R 34.10-94", NID_id_GostR3410_94, 6, &kObjectData[5395],
-     0},
-    {"gost89", "GOST 28147-89", NID_id_Gost28147_89, 6, &kObjectData[5401], 0},
-    {"gost89-cnt", "gost89-cnt", NID_gost89_cnt, 0, NULL, 0},
-    {"gost-mac", "GOST 28147-89 MAC", NID_id_Gost28147_89_MAC, 6,
-     &kObjectData[5407], 0},
-    {"prf-gostr3411-94", "GOST R 34.11-94 PRF", NID_id_GostR3411_94_prf, 6,
-     &kObjectData[5413], 0},
-    {"id-GostR3410-2001DH", "GOST R 34.10-2001 DH", NID_id_GostR3410_2001DH, 6,
-     &kObjectData[5419], 0},
-    {"id-GostR3410-94DH", "GOST R 34.10-94 DH", NID_id_GostR3410_94DH, 6,
-     &kObjectData[5425], 0},
-    {"id-Gost28147-89-CryptoPro-KeyMeshing",
-     "id-Gost28147-89-CryptoPro-KeyMeshing",
-     NID_id_Gost28147_89_CryptoPro_KeyMeshing, 7, &kObjectData[5431], 0},
-    {"id-Gost28147-89-None-KeyMeshing", "id-Gost28147-89-None-KeyMeshing",
-     NID_id_Gost28147_89_None_KeyMeshing, 7, &kObjectData[5438], 0},
-    {"id-GostR3411-94-TestParamSet", "id-GostR3411-94-TestParamSet",
-     NID_id_GostR3411_94_TestParamSet, 7, &kObjectData[5445], 0},
-    {"id-GostR3411-94-CryptoProParamSet", "id-GostR3411-94-CryptoProParamSet",
-     NID_id_GostR3411_94_CryptoProParamSet, 7, &kObjectData[5452], 0},
-    {"id-Gost28147-89-TestParamSet", "id-Gost28147-89-TestParamSet",
-     NID_id_Gost28147_89_TestParamSet, 7, &kObjectData[5459], 0},
-    {"id-Gost28147-89-CryptoPro-A-ParamSet",
-     "id-Gost28147-89-CryptoPro-A-ParamSet",
-     NID_id_Gost28147_89_CryptoPro_A_ParamSet, 7, &kObjectData[5466], 0},
-    {"id-Gost28147-89-CryptoPro-B-ParamSet",
-     "id-Gost28147-89-CryptoPro-B-ParamSet",
-     NID_id_Gost28147_89_CryptoPro_B_ParamSet, 7, &kObjectData[5473], 0},
-    {"id-Gost28147-89-CryptoPro-C-ParamSet",
-     "id-Gost28147-89-CryptoPro-C-ParamSet",
-     NID_id_Gost28147_89_CryptoPro_C_ParamSet, 7, &kObjectData[5480], 0},
-    {"id-Gost28147-89-CryptoPro-D-ParamSet",
-     "id-Gost28147-89-CryptoPro-D-ParamSet",
-     NID_id_Gost28147_89_CryptoPro_D_ParamSet, 7, &kObjectData[5487], 0},
-    {"id-Gost28147-89-CryptoPro-Oscar-1-1-ParamSet",
-     "id-Gost28147-89-CryptoPro-Oscar-1-1-ParamSet",
-     NID_id_Gost28147_89_CryptoPro_Oscar_1_1_ParamSet, 7, &kObjectData[5494],
-     0},
-    {"id-Gost28147-89-CryptoPro-Oscar-1-0-ParamSet",
-     "id-Gost28147-89-CryptoPro-Oscar-1-0-ParamSet",
-     NID_id_Gost28147_89_CryptoPro_Oscar_1_0_ParamSet, 7, &kObjectData[5501],
-     0},
-    {"id-Gost28147-89-CryptoPro-RIC-1-ParamSet",
-     "id-Gost28147-89-CryptoPro-RIC-1-ParamSet",
-     NID_id_Gost28147_89_CryptoPro_RIC_1_ParamSet, 7, &kObjectData[5508], 0},
-    {"id-GostR3410-94-TestParamSet", "id-GostR3410-94-TestParamSet",
-     NID_id_GostR3410_94_TestParamSet, 7, &kObjectData[5515], 0},
-    {"id-GostR3410-94-CryptoPro-A-ParamSet",
-     "id-GostR3410-94-CryptoPro-A-ParamSet",
-     NID_id_GostR3410_94_CryptoPro_A_ParamSet, 7, &kObjectData[5522], 0},
-    {"id-GostR3410-94-CryptoPro-B-ParamSet",
-     "id-GostR3410-94-CryptoPro-B-ParamSet",
-     NID_id_GostR3410_94_CryptoPro_B_ParamSet, 7, &kObjectData[5529], 0},
-    {"id-GostR3410-94-CryptoPro-C-ParamSet",
-     "id-GostR3410-94-CryptoPro-C-ParamSet",
-     NID_id_GostR3410_94_CryptoPro_C_ParamSet, 7, &kObjectData[5536], 0},
-    {"id-GostR3410-94-CryptoPro-D-ParamSet",
-     "id-GostR3410-94-CryptoPro-D-ParamSet",
-     NID_id_GostR3410_94_CryptoPro_D_ParamSet, 7, &kObjectData[5543], 0},
-    {"id-GostR3410-94-CryptoPro-XchA-ParamSet",
-     "id-GostR3410-94-CryptoPro-XchA-ParamSet",
-     NID_id_GostR3410_94_CryptoPro_XchA_ParamSet, 7, &kObjectData[5550], 0},
-    {"id-GostR3410-94-CryptoPro-XchB-ParamSet",
-     "id-GostR3410-94-CryptoPro-XchB-ParamSet",
-     NID_id_GostR3410_94_CryptoPro_XchB_ParamSet, 7, &kObjectData[5557], 0},
-    {"id-GostR3410-94-CryptoPro-XchC-ParamSet",
-     "id-GostR3410-94-CryptoPro-XchC-ParamSet",
-     NID_id_GostR3410_94_CryptoPro_XchC_ParamSet, 7, &kObjectData[5564], 0},
-    {"id-GostR3410-2001-TestParamSet", "id-GostR3410-2001-TestParamSet",
-     NID_id_GostR3410_2001_TestParamSet, 7, &kObjectData[5571], 0},
-    {"id-GostR3410-2001-CryptoPro-A-ParamSet",
-     "id-GostR3410-2001-CryptoPro-A-ParamSet",
-     NID_id_GostR3410_2001_CryptoPro_A_ParamSet, 7, &kObjectData[5578], 0},
-    {"id-GostR3410-2001-CryptoPro-B-ParamSet",
-     "id-GostR3410-2001-CryptoPro-B-ParamSet",
-     NID_id_GostR3410_2001_CryptoPro_B_ParamSet, 7, &kObjectData[5585], 0},
-    {"id-GostR3410-2001-CryptoPro-C-ParamSet",
-     "id-GostR3410-2001-CryptoPro-C-ParamSet",
-     NID_id_GostR3410_2001_CryptoPro_C_ParamSet, 7, &kObjectData[5592], 0},
-    {"id-GostR3410-2001-CryptoPro-XchA-ParamSet",
-     "id-GostR3410-2001-CryptoPro-XchA-ParamSet",
-     NID_id_GostR3410_2001_CryptoPro_XchA_ParamSet, 7, &kObjectData[5599], 0},
-    {"id-GostR3410-2001-CryptoPro-XchB-ParamSet",
-     "id-GostR3410-2001-CryptoPro-XchB-ParamSet",
-     NID_id_GostR3410_2001_CryptoPro_XchB_ParamSet, 7, &kObjectData[5606], 0},
-    {"id-GostR3410-94-a", "id-GostR3410-94-a", NID_id_GostR3410_94_a, 7,
-     &kObjectData[5613], 0},
-    {"id-GostR3410-94-aBis", "id-GostR3410-94-aBis", NID_id_GostR3410_94_aBis,
-     7, &kObjectData[5620], 0},
-    {"id-GostR3410-94-b", "id-GostR3410-94-b", NID_id_GostR3410_94_b, 7,
-     &kObjectData[5627], 0},
-    {"id-GostR3410-94-bBis", "id-GostR3410-94-bBis", NID_id_GostR3410_94_bBis,
-     7, &kObjectData[5634], 0},
-    {"id-Gost28147-89-cc", "GOST 28147-89 Cryptocom ParamSet",
-     NID_id_Gost28147_89_cc, 8, &kObjectData[5641], 0},
-    {"gost94cc", "GOST 34.10-94 Cryptocom", NID_id_GostR3410_94_cc, 8,
-     &kObjectData[5649], 0},
-    {"gost2001cc", "GOST 34.10-2001 Cryptocom", NID_id_GostR3410_2001_cc, 8,
-     &kObjectData[5657], 0},
-    {"id-GostR3411-94-with-GostR3410-94-cc",
-     "GOST R 34.11-94 with GOST R 34.10-94 Cryptocom",
-     NID_id_GostR3411_94_with_GostR3410_94_cc, 8, &kObjectData[5665], 0},
-    {"id-GostR3411-94-with-GostR3410-2001-cc",
-     "GOST R 34.11-94 with GOST R 34.10-2001 Cryptocom",
-     NID_id_GostR3411_94_with_GostR3410_2001_cc, 8, &kObjectData[5673], 0},
-    {"id-GostR3410-2001-ParamSet-cc",
-     "GOST R 3410-2001 Parameter Set Cryptocom",
-     NID_id_GostR3410_2001_ParamSet_cc, 8, &kObjectData[5681], 0},
-    {"HMAC", "hmac", NID_hmac, 0, NULL, 0},
-    {"LocalKeySet", "Microsoft Local Key set", NID_LocalKeySet, 9,
-     &kObjectData[5689], 0},
-    {"freshestCRL", "X509v3 Freshest CRL", NID_freshest_crl, 3,
-     &kObjectData[5698], 0},
-    {"id-on-permanentIdentifier", "Permanent Identifier",
-     NID_id_on_permanentIdentifier, 8, &kObjectData[5701], 0},
-    {"searchGuide", "searchGuide", NID_searchGuide, 3, &kObjectData[5709], 0},
-    {"businessCategory", "businessCategory", NID_businessCategory, 3,
-     &kObjectData[5712], 0},
-    {"postalAddress", "postalAddress", NID_postalAddress, 3, &kObjectData[5715],
-     0},
-    {"postOfficeBox", "postOfficeBox", NID_postOfficeBox, 3, &kObjectData[5718],
-     0},
-    {"physicalDeliveryOfficeName", "physicalDeliveryOfficeName",
-     NID_physicalDeliveryOfficeName, 3, &kObjectData[5721], 0},
-    {"telephoneNumber", "telephoneNumber", NID_telephoneNumber, 3,
-     &kObjectData[5724], 0},
-    {"telexNumber", "telexNumber", NID_telexNumber, 3, &kObjectData[5727], 0},
-    {"teletexTerminalIdentifier", "teletexTerminalIdentifier",
-     NID_teletexTerminalIdentifier, 3, &kObjectData[5730], 0},
-    {"facsimileTelephoneNumber", "facsimileTelephoneNumber",
-     NID_facsimileTelephoneNumber, 3, &kObjectData[5733], 0},
-    {"x121Address", "x121Address", NID_x121Address, 3, &kObjectData[5736], 0},
-    {"internationaliSDNNumber", "internationaliSDNNumber",
-     NID_internationaliSDNNumber, 3, &kObjectData[5739], 0},
-    {"registeredAddress", "registeredAddress", NID_registeredAddress, 3,
-     &kObjectData[5742], 0},
-    {"destinationIndicator", "destinationIndicator", NID_destinationIndicator,
-     3, &kObjectData[5745], 0},
-    {"preferredDeliveryMethod", "preferredDeliveryMethod",
-     NID_preferredDeliveryMethod, 3, &kObjectData[5748], 0},
-    {"presentationAddress", "presentationAddress", NID_presentationAddress, 3,
-     &kObjectData[5751], 0},
-    {"supportedApplicationContext", "supportedApplicationContext",
-     NID_supportedApplicationContext, 3, &kObjectData[5754], 0},
-    {"member", "member", NID_member, 3, &kObjectData[5757], 0},
-    {"owner", "owner", NID_owner, 3, &kObjectData[5760], 0},
-    {"roleOccupant", "roleOccupant", NID_roleOccupant, 3, &kObjectData[5763],
-     0},
-    {"seeAlso", "seeAlso", NID_seeAlso, 3, &kObjectData[5766], 0},
-    {"userPassword", "userPassword", NID_userPassword, 3, &kObjectData[5769],
-     0},
-    {"userCertificate", "userCertificate", NID_userCertificate, 3,
-     &kObjectData[5772], 0},
-    {"cACertificate", "cACertificate", NID_cACertificate, 3, &kObjectData[5775],
-     0},
-    {"authorityRevocationList", "authorityRevocationList",
-     NID_authorityRevocationList, 3, &kObjectData[5778], 0},
-    {"certificateRevocationList", "certificateRevocationList",
-     NID_certificateRevocationList, 3, &kObjectData[5781], 0},
-    {"crossCertificatePair", "crossCertificatePair", NID_crossCertificatePair,
-     3, &kObjectData[5784], 0},
-    {"enhancedSearchGuide", "enhancedSearchGuide", NID_enhancedSearchGuide, 3,
-     &kObjectData[5787], 0},
-    {"protocolInformation", "protocolInformation", NID_protocolInformation, 3,
-     &kObjectData[5790], 0},
-    {"distinguishedName", "distinguishedName", NID_distinguishedName, 3,
-     &kObjectData[5793], 0},
-    {"uniqueMember", "uniqueMember", NID_uniqueMember, 3, &kObjectData[5796],
-     0},
-    {"houseIdentifier", "houseIdentifier", NID_houseIdentifier, 3,
-     &kObjectData[5799], 0},
-    {"supportedAlgorithms", "supportedAlgorithms", NID_supportedAlgorithms, 3,
-     &kObjectData[5802], 0},
-    {"deltaRevocationList", "deltaRevocationList", NID_deltaRevocationList, 3,
-     &kObjectData[5805], 0},
-    {"dmdName", "dmdName", NID_dmdName, 3, &kObjectData[5808], 0},
-    {"id-alg-PWRI-KEK", "id-alg-PWRI-KEK", NID_id_alg_PWRI_KEK, 11,
-     &kObjectData[5811], 0},
-    {"CMAC", "cmac", NID_cmac, 0, NULL, 0},
-    {"id-aes128-GCM", "aes-128-gcm", NID_aes_128_gcm, 9, &kObjectData[5822], 0},
-    {"id-aes128-CCM", "aes-128-ccm", NID_aes_128_ccm, 9, &kObjectData[5831], 0},
-    {"id-aes128-wrap-pad", "id-aes128-wrap-pad", NID_id_aes128_wrap_pad, 9,
-     &kObjectData[5840], 0},
-    {"id-aes192-GCM", "aes-192-gcm", NID_aes_192_gcm, 9, &kObjectData[5849], 0},
-    {"id-aes192-CCM", "aes-192-ccm", NID_aes_192_ccm, 9, &kObjectData[5858], 0},
-    {"id-aes192-wrap-pad", "id-aes192-wrap-pad", NID_id_aes192_wrap_pad, 9,
-     &kObjectData[5867], 0},
-    {"id-aes256-GCM", "aes-256-gcm", NID_aes_256_gcm, 9, &kObjectData[5876], 0},
-    {"id-aes256-CCM", "aes-256-ccm", NID_aes_256_ccm, 9, &kObjectData[5885], 0},
-    {"id-aes256-wrap-pad", "id-aes256-wrap-pad", NID_id_aes256_wrap_pad, 9,
-     &kObjectData[5894], 0},
-    {"AES-128-CTR", "aes-128-ctr", NID_aes_128_ctr, 0, NULL, 0},
-    {"AES-192-CTR", "aes-192-ctr", NID_aes_192_ctr, 0, NULL, 0},
-    {"AES-256-CTR", "aes-256-ctr", NID_aes_256_ctr, 0, NULL, 0},
-    {"id-camellia128-wrap", "id-camellia128-wrap", NID_id_camellia128_wrap, 11,
-     &kObjectData[5903], 0},
-    {"id-camellia192-wrap", "id-camellia192-wrap", NID_id_camellia192_wrap, 11,
-     &kObjectData[5914], 0},
-    {"id-camellia256-wrap", "id-camellia256-wrap", NID_id_camellia256_wrap, 11,
-     &kObjectData[5925], 0},
-    {"anyExtendedKeyUsage", "Any Extended Key Usage", NID_anyExtendedKeyUsage,
-     4, &kObjectData[5936], 0},
-    {"MGF1", "mgf1", NID_mgf1, 9, &kObjectData[5940], 0},
-    {"RSASSA-PSS", "rsassaPss", NID_rsassaPss, 9, &kObjectData[5949], 0},
-    {"AES-128-XTS", "aes-128-xts", NID_aes_128_xts, 0, NULL, 0},
-    {"AES-256-XTS", "aes-256-xts", NID_aes_256_xts, 0, NULL, 0},
-    {"RC4-HMAC-MD5", "rc4-hmac-md5", NID_rc4_hmac_md5, 0, NULL, 0},
-    {"AES-128-CBC-HMAC-SHA1", "aes-128-cbc-hmac-sha1",
-     NID_aes_128_cbc_hmac_sha1, 0, NULL, 0},
-    {"AES-192-CBC-HMAC-SHA1", "aes-192-cbc-hmac-sha1",
-     NID_aes_192_cbc_hmac_sha1, 0, NULL, 0},
-    {"AES-256-CBC-HMAC-SHA1", "aes-256-cbc-hmac-sha1",
-     NID_aes_256_cbc_hmac_sha1, 0, NULL, 0},
-    {"RSAES-OAEP", "rsaesOaep", NID_rsaesOaep, 9, &kObjectData[5958], 0},
-    {"dhpublicnumber", "X9.42 DH", NID_dhpublicnumber, 7, &kObjectData[5967],
-     0},
-    {"brainpoolP160r1", "brainpoolP160r1", NID_brainpoolP160r1, 9,
-     &kObjectData[5974], 0},
-    {"brainpoolP160t1", "brainpoolP160t1", NID_brainpoolP160t1, 9,
-     &kObjectData[5983], 0},
-    {"brainpoolP192r1", "brainpoolP192r1", NID_brainpoolP192r1, 9,
-     &kObjectData[5992], 0},
-    {"brainpoolP192t1", "brainpoolP192t1", NID_brainpoolP192t1, 9,
-     &kObjectData[6001], 0},
-    {"brainpoolP224r1", "brainpoolP224r1", NID_brainpoolP224r1, 9,
-     &kObjectData[6010], 0},
-    {"brainpoolP224t1", "brainpoolP224t1", NID_brainpoolP224t1, 9,
-     &kObjectData[6019], 0},
-    {"brainpoolP256r1", "brainpoolP256r1", NID_brainpoolP256r1, 9,
-     &kObjectData[6028], 0},
-    {"brainpoolP256t1", "brainpoolP256t1", NID_brainpoolP256t1, 9,
-     &kObjectData[6037], 0},
-    {"brainpoolP320r1", "brainpoolP320r1", NID_brainpoolP320r1, 9,
-     &kObjectData[6046], 0},
-    {"brainpoolP320t1", "brainpoolP320t1", NID_brainpoolP320t1, 9,
-     &kObjectData[6055], 0},
-    {"brainpoolP384r1", "brainpoolP384r1", NID_brainpoolP384r1, 9,
-     &kObjectData[6064], 0},
-    {"brainpoolP384t1", "brainpoolP384t1", NID_brainpoolP384t1, 9,
-     &kObjectData[6073], 0},
-    {"brainpoolP512r1", "brainpoolP512r1", NID_brainpoolP512r1, 9,
-     &kObjectData[6082], 0},
-    {"brainpoolP512t1", "brainpoolP512t1", NID_brainpoolP512t1, 9,
-     &kObjectData[6091], 0},
-    {"PSPECIFIED", "pSpecified", NID_pSpecified, 9, &kObjectData[6100], 0},
-    {"dhSinglePass-stdDH-sha1kdf-scheme", "dhSinglePass-stdDH-sha1kdf-scheme",
-     NID_dhSinglePass_stdDH_sha1kdf_scheme, 9, &kObjectData[6109], 0},
-    {"dhSinglePass-stdDH-sha224kdf-scheme",
-     "dhSinglePass-stdDH-sha224kdf-scheme",
-     NID_dhSinglePass_stdDH_sha224kdf_scheme, 6, &kObjectData[6118], 0},
-    {"dhSinglePass-stdDH-sha256kdf-scheme",
-     "dhSinglePass-stdDH-sha256kdf-scheme",
-     NID_dhSinglePass_stdDH_sha256kdf_scheme, 6, &kObjectData[6124], 0},
-    {"dhSinglePass-stdDH-sha384kdf-scheme",
-     "dhSinglePass-stdDH-sha384kdf-scheme",
-     NID_dhSinglePass_stdDH_sha384kdf_scheme, 6, &kObjectData[6130], 0},
-    {"dhSinglePass-stdDH-sha512kdf-scheme",
-     "dhSinglePass-stdDH-sha512kdf-scheme",
-     NID_dhSinglePass_stdDH_sha512kdf_scheme, 6, &kObjectData[6136], 0},
-    {"dhSinglePass-cofactorDH-sha1kdf-scheme",
-     "dhSinglePass-cofactorDH-sha1kdf-scheme",
-     NID_dhSinglePass_cofactorDH_sha1kdf_scheme, 9, &kObjectData[6142], 0},
-    {"dhSinglePass-cofactorDH-sha224kdf-scheme",
-     "dhSinglePass-cofactorDH-sha224kdf-scheme",
-     NID_dhSinglePass_cofactorDH_sha224kdf_scheme, 6, &kObjectData[6151], 0},
-    {"dhSinglePass-cofactorDH-sha256kdf-scheme",
-     "dhSinglePass-cofactorDH-sha256kdf-scheme",
-     NID_dhSinglePass_cofactorDH_sha256kdf_scheme, 6, &kObjectData[6157], 0},
-    {"dhSinglePass-cofactorDH-sha384kdf-scheme",
-     "dhSinglePass-cofactorDH-sha384kdf-scheme",
-     NID_dhSinglePass_cofactorDH_sha384kdf_scheme, 6, &kObjectData[6163], 0},
-    {"dhSinglePass-cofactorDH-sha512kdf-scheme",
-     "dhSinglePass-cofactorDH-sha512kdf-scheme",
-     NID_dhSinglePass_cofactorDH_sha512kdf_scheme, 6, &kObjectData[6169], 0},
-    {"dh-std-kdf", "dh-std-kdf", NID_dh_std_kdf, 0, NULL, 0},
-    {"dh-cofactor-kdf", "dh-cofactor-kdf", NID_dh_cofactor_kdf, 0, NULL, 0},
-    {"X25519", "X25519", NID_X25519, 3, &kObjectData[6175], 0},
-    {"ED25519", "ED25519", NID_ED25519, 3, &kObjectData[6178], 0},
-    {"ChaCha20-Poly1305", "chacha20-poly1305", NID_chacha20_poly1305, 0, NULL,
-     0},
-    {"KxRSA", "kx-rsa", NID_kx_rsa, 0, NULL, 0},
-    {"KxECDHE", "kx-ecdhe", NID_kx_ecdhe, 0, NULL, 0},
-    {"KxPSK", "kx-psk", NID_kx_psk, 0, NULL, 0},
-    {"AuthRSA", "auth-rsa", NID_auth_rsa, 0, NULL, 0},
-    {"AuthECDSA", "auth-ecdsa", NID_auth_ecdsa, 0, NULL, 0},
-    {"AuthPSK", "auth-psk", NID_auth_psk, 0, NULL, 0},
-    {"KxANY", "kx-any", NID_kx_any, 0, NULL, 0},
-    {"AuthANY", "auth-any", NID_auth_any, 0, NULL, 0},
-    {NULL, NULL, NID_undef, 0, NULL, 0},
-    {"ED448", "ED448", NID_ED448, 3, &kObjectData[6181], 0},
-    {"X448", "X448", NID_X448, 3, &kObjectData[6184], 0},
-    {"SHA512-256", "sha512-256", NID_sha512_256, 9, &kObjectData[6187], 0},
-    {"HKDF", "hkdf", NID_hkdf, 0, NULL, 0},
-    {"X25519Kyber768Draft00", "X25519Kyber768Draft00",
-     NID_X25519Kyber768Draft00, 0, NULL, 0},
-    {"X25519MLKEM768", "X25519MLKEM768", NID_X25519MLKEM768, 0, NULL, 0},
-    {"id-alg-ml-kem-1024", "ML-KEM-1024", NID_ML_KEM_1024, 9,
-     &kObjectData[6196], 0},
-    {"id-ml-dsa-44", "ML-DSA-44", NID_ML_DSA_44, 9, &kObjectData[6205], 0},
-    {"id-ml-dsa-65", "ML-DSA-65", NID_ML_DSA_65, 9, &kObjectData[6214], 0},
-    {"id-ml-dsa-87", "ML-DSA-87", NID_ML_DSA_87, 9, &kObjectData[6223], 0},
-    {"id-alg-ml-kem-768", "ML-KEM-768", NID_ML_KEM_768, 9, &kObjectData[6232],
-     0},
-    {NULL, NULL, NID_undef, 0, NULL, 0},
-    {"X-Wing", "X-Wing", NID_X_Wing, 0, NULL, 0},
-    {"id-slh-dsa-sha2-128s", "SLH-DSA-SHA2-128s", NID_SLH_DSA_SHA2_128s, 9,
-     &kObjectData[6241], 0},
-    {"id-slh-dsa-shake-256f", "SLH-DSA-SHAKE-256f", NID_SLH_DSA_SHAKE_256f, 9,
-     &kObjectData[6250], 0},
-    {"id-hash-slh-dsa-sha2-128s-with-sha256", "SLH-DSA-SHA2-128s-WITH-SHA256",
-     NID_SLH_DSA_SHA2_128s_WITH_SHA256, 9, &kObjectData[6259], 0},
-    {"alg-mtcProof", "alg-mtcProof", NID_alg_mtcProof, 8, &kObjectData[6268],
-     0},
-    {"rdna-trustAnchorID", "rdna-trustAnchorID", NID_rdna_trustAnchorID, 8,
-     &kObjectData[6276], 0},
-    {"pe-mtcCertificationAuthority-SHA256",
-     "pe-mtcCertificationAuthority-SHA256",
-     NID_pe_mtcCertificationAuthority_SHA256, 8, &kObjectData[6284], 0},
-    {"alg-unsigned", "alg-unsigned", NID_alg_unsigned, 8, &kObjectData[6292],
-     0},
-    {"rdna-unsigned", "rdna-unsigned", NID_rdna_unsigned, 8, &kObjectData[6300],
-     0},
+static constexpr BuiltinObjectNames kObjectNames[NUM_NID] = {
+    {0 /* sn: "UNDEF" */, 6 /* ln: "undefined" */},
+    {16 /* sn: "rsadsi" */, 23 /* ln: "RSA Data Security, Inc." */},
+    {47 /* sn: "pkcs" */, 52 /* ln: "RSA Data Security, Inc. PKCS" */},
+    {81 /* sn: "MD2" */, 85 /* ln: "md2" */},
+    {89 /* sn: "MD5" */, 93 /* ln: "md5" */},
+    {97 /* sn: "RC4" */, 101 /* ln: "rc4" */},
+    {105 /* sn: "rsaEncryption" */, 105 /* ln: "rsaEncryption" */},
+    {119 /* sn: "RSA-MD2" */, 127 /* ln: "md2WithRSAEncryption" */},
+    {148 /* sn: "RSA-MD5" */, 156 /* ln: "md5WithRSAEncryption" */},
+    {177 /* sn: "PBE-MD2-DES" */, 189 /* ln: "pbeWithMD2AndDES-CBC" */},
+    {210 /* sn: "PBE-MD5-DES" */, 222 /* ln: "pbeWithMD5AndDES-CBC" */},
+    {243 /* sn: "X500" */, 248 /* ln: "directory services (X.500)" */},
+    {275 /* sn: "X509" */, 275 /* ln: "X509" */},
+    {280 /* sn: "CN" */, 283 /* ln: "commonName" */},
+    {294 /* sn: "C" */, 296 /* ln: "countryName" */},
+    {308 /* sn: "L" */, 310 /* ln: "localityName" */},
+    {323 /* sn: "ST" */, 326 /* ln: "stateOrProvinceName" */},
+    {346 /* sn: "O" */, 348 /* ln: "organizationName" */},
+    {365 /* sn: "OU" */, 368 /* ln: "organizationalUnitName" */},
+    {391 /* sn: "RSA" */, 395 /* ln: "rsa" */},
+    {399 /* sn: "pkcs7" */, 399 /* ln: "pkcs7" */},
+    {405 /* sn: "pkcs7-data" */, 405 /* ln: "pkcs7-data" */},
+    {416 /* sn: "pkcs7-signedData" */, 416 /* ln: "pkcs7-signedData" */},
+    {433 /* sn: "pkcs7-envelopedData" */, 433 /* ln: "pkcs7-envelopedData" */},
+    {453 /* sn: "pkcs7-signedAndEnvelopedData" */, 453 /* ln: "pkcs7-signedAndEnvelopedData" */},
+    {482 /* sn: "pkcs7-digestData" */, 482 /* ln: "pkcs7-digestData" */},
+    {499 /* sn: "pkcs7-encryptedData" */, 499 /* ln: "pkcs7-encryptedData" */},
+    {519 /* sn: "pkcs3" */, 519 /* ln: "pkcs3" */},
+    {525 /* sn: "dhKeyAgreement" */, 525 /* ln: "dhKeyAgreement" */},
+    {540 /* sn: "DES-ECB" */, 548 /* ln: "des-ecb" */},
+    {556 /* sn: "DES-CFB" */, 564 /* ln: "des-cfb" */},
+    {572 /* sn: "DES-CBC" */, 580 /* ln: "des-cbc" */},
+    {588 /* sn: "DES-EDE" */, 596 /* ln: "des-ede" */},
+    {604 /* sn: "DES-EDE3" */, 613 /* ln: "des-ede3" */},
+    {622 /* sn: "IDEA-CBC" */, 631 /* ln: "idea-cbc" */},
+    {640 /* sn: "IDEA-CFB" */, 649 /* ln: "idea-cfb" */},
+    {658 /* sn: "IDEA-ECB" */, 667 /* ln: "idea-ecb" */},
+    {676 /* sn: "RC2-CBC" */, 684 /* ln: "rc2-cbc" */},
+    {692 /* sn: "RC2-ECB" */, 700 /* ln: "rc2-ecb" */},
+    {708 /* sn: "RC2-CFB" */, 716 /* ln: "rc2-cfb" */},
+    {724 /* sn: "RC2-OFB" */, 732 /* ln: "rc2-ofb" */},
+    {740 /* sn: "SHA" */, 744 /* ln: "sha" */},
+    {748 /* sn: "RSA-SHA" */, 756 /* ln: "shaWithRSAEncryption" */},
+    {777 /* sn: "DES-EDE-CBC" */, 789 /* ln: "des-ede-cbc" */},
+    {801 /* sn: "DES-EDE3-CBC" */, 814 /* ln: "des-ede3-cbc" */},
+    {827 /* sn: "DES-OFB" */, 835 /* ln: "des-ofb" */},
+    {843 /* sn: "IDEA-OFB" */, 852 /* ln: "idea-ofb" */},
+    {861 /* sn: "pkcs9" */, 861 /* ln: "pkcs9" */},
+    {867 /* sn: "emailAddress" */, 867 /* ln: "emailAddress" */},
+    {880 /* sn: "unstructuredName" */, 880 /* ln: "unstructuredName" */},
+    {897 /* sn: "contentType" */, 897 /* ln: "contentType" */},
+    {909 /* sn: "messageDigest" */, 909 /* ln: "messageDigest" */},
+    {923 /* sn: "signingTime" */, 923 /* ln: "signingTime" */},
+    {935 /* sn: "countersignature" */, 935 /* ln: "countersignature" */},
+    {952 /* sn: "challengePassword" */, 952 /* ln: "challengePassword" */},
+    {970 /* sn: "unstructuredAddress" */, 970 /* ln: "unstructuredAddress" */},
+    {990 /* sn: "extendedCertificateAttributes" */, 990 /* ln: "extendedCertificateAttributes" */},
+    {1020 /* sn: "Netscape" */, 1029 /* ln: "Netscape Communications Corp." */},
+    {1059 /* sn: "nsCertExt" */, 1069 /* ln: "Netscape Certificate Extension" */},
+    {1100 /* sn: "nsDataType" */, 1111 /* ln: "Netscape Data Type" */},
+    {1130 /* sn: "DES-EDE-CFB" */, 1142 /* ln: "des-ede-cfb" */},
+    {1154 /* sn: "DES-EDE3-CFB" */, 1167 /* ln: "des-ede3-cfb" */},
+    {1180 /* sn: "DES-EDE-OFB" */, 1192 /* ln: "des-ede-ofb" */},
+    {1204 /* sn: "DES-EDE3-OFB" */, 1217 /* ln: "des-ede3-ofb" */},
+    {1230 /* sn: "SHA1" */, 1235 /* ln: "sha1" */},
+    {1240 /* sn: "RSA-SHA1" */, 1249 /* ln: "sha1WithRSAEncryption" */},
+    {1271 /* sn: "DSA-SHA" */, 1279 /* ln: "dsaWithSHA" */},
+    {1290 /* sn: "DSA-old" */, 1298 /* ln: "dsaEncryption-old" */},
+    {1316 /* sn: "PBE-SHA1-RC2-64" */, 1332 /* ln: "pbeWithSHA1AndRC2-CBC" */},
+    {1354 /* sn: "PBKDF2" */, 1354 /* ln: "PBKDF2" */},
+    {1361 /* sn: "DSA-SHA1-old" */, 1374 /* ln: "dsaWithSHA1-old" */},
+    {1390 /* sn: "nsCertType" */, 1401 /* ln: "Netscape Cert Type" */},
+    {1420 /* sn: "nsBaseUrl" */, 1430 /* ln: "Netscape Base Url" */},
+    {1448 /* sn: "nsRevocationUrl" */, 1464 /* ln: "Netscape Revocation Url" */},
+    {1488 /* sn: "nsCaRevocationUrl" */, 1506 /* ln: "Netscape CA Revocation Url" */},
+    {1533 /* sn: "nsRenewalUrl" */, 1546 /* ln: "Netscape Renewal Url" */},
+    {1567 /* sn: "nsCaPolicyUrl" */, 1581 /* ln: "Netscape CA Policy Url" */},
+    {1604 /* sn: "nsSslServerName" */, 1620 /* ln: "Netscape SSL Server Name" */},
+    {1645 /* sn: "nsComment" */, 1655 /* ln: "Netscape Comment" */},
+    {1672 /* sn: "nsCertSequence" */, 1687 /* ln: "Netscape Certificate Sequence" */},
+    {1717 /* sn: "DESX-CBC" */, 1726 /* ln: "desx-cbc" */},
+    {1735 /* sn: "id-ce" */, 1735 /* ln: "id-ce" */},
+    {1741 /* sn: "subjectKeyIdentifier" */, 1762 /* ln: "X509v3 Subject Key Identifier" */},
+    {1792 /* sn: "keyUsage" */, 1801 /* ln: "X509v3 Key Usage" */},
+    {1818 /* sn: "privateKeyUsagePeriod" */, 1840 /* ln: "X509v3 Private Key Usage Period" */},
+    {1872 /* sn: "subjectAltName" */, 1887 /* ln: "X509v3 Subject Alternative Name" */},
+    {1919 /* sn: "issuerAltName" */, 1933 /* ln: "X509v3 Issuer Alternative Name" */},
+    {1964 /* sn: "basicConstraints" */, 1981 /* ln: "X509v3 Basic Constraints" */},
+    {2006 /* sn: "crlNumber" */, 2016 /* ln: "X509v3 CRL Number" */},
+    {2034 /* sn: "certificatePolicies" */, 2054 /* ln: "X509v3 Certificate Policies" */},
+    {2082 /* sn: "authorityKeyIdentifier" */, 2105 /* ln: "X509v3 Authority Key Identifier" */},
+    {2137 /* sn: "BF-CBC" */, 2144 /* ln: "bf-cbc" */},
+    {2151 /* sn: "BF-ECB" */, 2158 /* ln: "bf-ecb" */},
+    {2165 /* sn: "BF-CFB" */, 2172 /* ln: "bf-cfb" */},
+    {2179 /* sn: "BF-OFB" */, 2186 /* ln: "bf-ofb" */},
+    {2193 /* sn: "MDC2" */, 2198 /* ln: "mdc2" */},
+    {2203 /* sn: "RSA-MDC2" */, 2212 /* ln: "mdc2WithRSA" */},
+    {2224 /* sn: "RC4-40" */, 2231 /* ln: "rc4-40" */},
+    {2238 /* sn: "RC2-40-CBC" */, 2249 /* ln: "rc2-40-cbc" */},
+    {2260 /* sn: "GN" */, 2263 /* ln: "givenName" */},
+    {2273 /* sn: "SN" */, 2276 /* ln: "surname" */},
+    {2284 /* sn: "initials" */, 2284 /* ln: "initials" */},
+    {kInvalidNameOffset, kInvalidNameOffset},
+    {2293 /* sn: "crlDistributionPoints" */, 2315 /* ln: "X509v3 CRL Distribution Points" */},
+    {2346 /* sn: "RSA-NP-MD5" */, 2357 /* ln: "md5WithRSA" */},
+    {2368 /* sn: "serialNumber" */, 2368 /* ln: "serialNumber" */},
+    {2381 /* sn: "title" */, 2381 /* ln: "title" */},
+    {2387 /* sn: "description" */, 2387 /* ln: "description" */},
+    {2399 /* sn: "CAST5-CBC" */, 2409 /* ln: "cast5-cbc" */},
+    {2419 /* sn: "CAST5-ECB" */, 2429 /* ln: "cast5-ecb" */},
+    {2439 /* sn: "CAST5-CFB" */, 2449 /* ln: "cast5-cfb" */},
+    {2459 /* sn: "CAST5-OFB" */, 2469 /* ln: "cast5-ofb" */},
+    {2479 /* sn: "pbeWithMD5AndCast5CBC" */, 2479 /* ln: "pbeWithMD5AndCast5CBC" */},
+    {2501 /* sn: "DSA-SHA1" */, 2510 /* ln: "dsaWithSHA1" */},
+    {2522 /* sn: "MD5-SHA1" */, 2531 /* ln: "md5-sha1" */},
+    {2540 /* sn: "RSA-SHA1-2" */, 2551 /* ln: "sha1WithRSA" */},
+    {2563 /* sn: "DSA" */, 2567 /* ln: "dsaEncryption" */},
+    {2581 /* sn: "RIPEMD160" */, 2591 /* ln: "ripemd160" */},
+    {kInvalidNameOffset, kInvalidNameOffset},
+    {2601 /* sn: "RSA-RIPEMD160" */, 2615 /* ln: "ripemd160WithRSA" */},
+    {2632 /* sn: "RC5-CBC" */, 2640 /* ln: "rc5-cbc" */},
+    {2648 /* sn: "RC5-ECB" */, 2656 /* ln: "rc5-ecb" */},
+    {2664 /* sn: "RC5-CFB" */, 2672 /* ln: "rc5-cfb" */},
+    {2680 /* sn: "RC5-OFB" */, 2688 /* ln: "rc5-ofb" */},
+    {kInvalidNameOffset, kInvalidNameOffset},
+    {2696 /* sn: "ZLIB" */, 2701 /* ln: "zlib compression" */},
+    {2718 /* sn: "extendedKeyUsage" */, 2735 /* ln: "X509v3 Extended Key Usage" */},
+    {2761 /* sn: "PKIX" */, 2761 /* ln: "PKIX" */},
+    {2766 /* sn: "id-kp" */, 2766 /* ln: "id-kp" */},
+    {2772 /* sn: "serverAuth" */, 2783 /* ln: "TLS Web Server Authentication" */},
+    {2813 /* sn: "clientAuth" */, 2824 /* ln: "TLS Web Client Authentication" */},
+    {2854 /* sn: "codeSigning" */, 2866 /* ln: "Code Signing" */},
+    {2879 /* sn: "emailProtection" */, 2895 /* ln: "E-mail Protection" */},
+    {2913 /* sn: "timeStamping" */, 2926 /* ln: "Time Stamping" */},
+    {2940 /* sn: "msCodeInd" */, 2950 /* ln: "Microsoft Individual Code Signing" */},
+    {2984 /* sn: "msCodeCom" */, 2994 /* ln: "Microsoft Commercial Code Signing" */},
+    {3028 /* sn: "msCTLSign" */, 3038 /* ln: "Microsoft Trust List Signing" */},
+    {3067 /* sn: "msSGC" */, 3073 /* ln: "Microsoft Server Gated Crypto" */},
+    {3103 /* sn: "msEFS" */, 3109 /* ln: "Microsoft Encrypted File System" */},
+    {3141 /* sn: "nsSGC" */, 3147 /* ln: "Netscape Server Gated Crypto" */},
+    {3176 /* sn: "deltaCRL" */, 3185 /* ln: "X509v3 Delta CRL Indicator" */},
+    {3212 /* sn: "CRLReason" */, 3222 /* ln: "X509v3 CRL Reason Code" */},
+    {3245 /* sn: "invalidityDate" */, 3260 /* ln: "Invalidity Date" */},
+    {3276 /* sn: "SXNetID" */, 3284 /* ln: "Strong Extranet ID" */},
+    {3303 /* sn: "PBE-SHA1-RC4-128" */, 3320 /* ln: "pbeWithSHA1And128BitRC4" */},
+    {3344 /* sn: "PBE-SHA1-RC4-40" */, 3360 /* ln: "pbeWithSHA1And40BitRC4" */},
+    {3383 /* sn: "PBE-SHA1-3DES" */, 3397 /* ln: "pbeWithSHA1And3-KeyTripleDES-CBC" */},
+    {3430 /* sn: "PBE-SHA1-2DES" */, 3444 /* ln: "pbeWithSHA1And2-KeyTripleDES-CBC" */},
+    {3477 /* sn: "PBE-SHA1-RC2-128" */, 3494 /* ln: "pbeWithSHA1And128BitRC2-CBC" */},
+    {3522 /* sn: "PBE-SHA1-RC2-40" */, 3538 /* ln: "pbeWithSHA1And40BitRC2-CBC" */},
+    {3565 /* sn: "keyBag" */, 3565 /* ln: "keyBag" */},
+    {3572 /* sn: "pkcs8ShroudedKeyBag" */, 3572 /* ln: "pkcs8ShroudedKeyBag" */},
+    {3592 /* sn: "certBag" */, 3592 /* ln: "certBag" */},
+    {3600 /* sn: "crlBag" */, 3600 /* ln: "crlBag" */},
+    {3607 /* sn: "secretBag" */, 3607 /* ln: "secretBag" */},
+    {3617 /* sn: "safeContentsBag" */, 3617 /* ln: "safeContentsBag" */},
+    {3633 /* sn: "friendlyName" */, 3633 /* ln: "friendlyName" */},
+    {3646 /* sn: "localKeyID" */, 3646 /* ln: "localKeyID" */},
+    {3657 /* sn: "x509Certificate" */, 3657 /* ln: "x509Certificate" */},
+    {3673 /* sn: "sdsiCertificate" */, 3673 /* ln: "sdsiCertificate" */},
+    {3689 /* sn: "x509Crl" */, 3689 /* ln: "x509Crl" */},
+    {3697 /* sn: "PBES2" */, 3697 /* ln: "PBES2" */},
+    {3703 /* sn: "PBMAC1" */, 3703 /* ln: "PBMAC1" */},
+    {3710 /* sn: "hmacWithSHA1" */, 3710 /* ln: "hmacWithSHA1" */},
+    {3723 /* sn: "id-qt-cps" */, 3733 /* ln: "Policy Qualifier CPS" */},
+    {3754 /* sn: "id-qt-unotice" */, 3768 /* ln: "Policy Qualifier User Notice" */},
+    {3797 /* sn: "RC2-64-CBC" */, 3808 /* ln: "rc2-64-cbc" */},
+    {3819 /* sn: "SMIME-CAPS" */, 3830 /* ln: "S/MIME Capabilities" */},
+    {3850 /* sn: "PBE-MD2-RC2-64" */, 3865 /* ln: "pbeWithMD2AndRC2-CBC" */},
+    {3886 /* sn: "PBE-MD5-RC2-64" */, 3901 /* ln: "pbeWithMD5AndRC2-CBC" */},
+    {3922 /* sn: "PBE-SHA1-DES" */, 3935 /* ln: "pbeWithSHA1AndDES-CBC" */},
+    {3957 /* sn: "msExtReq" */, 3966 /* ln: "Microsoft Extension Request" */},
+    {3994 /* sn: "extReq" */, 4001 /* ln: "Extension Request" */},
+    {4019 /* sn: "name" */, 4019 /* ln: "name" */},
+    {4024 /* sn: "dnQualifier" */, 4024 /* ln: "dnQualifier" */},
+    {4036 /* sn: "id-pe" */, 4036 /* ln: "id-pe" */},
+    {4042 /* sn: "id-ad" */, 4042 /* ln: "id-ad" */},
+    {4048 /* sn: "authorityInfoAccess" */, 4068 /* ln: "Authority Information Access" */},
+    {4097 /* sn: "OCSP" */, 4097 /* ln: "OCSP" */},
+    {4102 /* sn: "caIssuers" */, 4112 /* ln: "CA Issuers" */},
+    {4123 /* sn: "OCSPSigning" */, 4135 /* ln: "OCSP Signing" */},
+    {4148 /* sn: "ISO" */, 4152 /* ln: "iso" */},
+    {4156 /* sn: "member-body" */, 4168 /* ln: "ISO Member Body" */},
+    {4184 /* sn: "ISO-US" */, 4191 /* ln: "ISO US Member Body" */},
+    {4210 /* sn: "X9-57" */, 4216 /* ln: "X9.57" */},
+    {4222 /* sn: "X9cm" */, 4227 /* ln: "X9.57 CM ?" */},
+    {4238 /* sn: "pkcs1" */, 4238 /* ln: "pkcs1" */},
+    {4244 /* sn: "pkcs5" */, 4244 /* ln: "pkcs5" */},
+    {4250 /* sn: "SMIME" */, 4256 /* ln: "S/MIME" */},
+    {4263 /* sn: "id-smime-mod" */, 4263 /* ln: "id-smime-mod" */},
+    {4276 /* sn: "id-smime-ct" */, 4276 /* ln: "id-smime-ct" */},
+    {4288 /* sn: "id-smime-aa" */, 4288 /* ln: "id-smime-aa" */},
+    {4300 /* sn: "id-smime-alg" */, 4300 /* ln: "id-smime-alg" */},
+    {4313 /* sn: "id-smime-cd" */, 4313 /* ln: "id-smime-cd" */},
+    {4325 /* sn: "id-smime-spq" */, 4325 /* ln: "id-smime-spq" */},
+    {4338 /* sn: "id-smime-cti" */, 4338 /* ln: "id-smime-cti" */},
+    {4351 /* sn: "id-smime-mod-cms" */, 4351 /* ln: "id-smime-mod-cms" */},
+    {4368 /* sn: "id-smime-mod-ess" */, 4368 /* ln: "id-smime-mod-ess" */},
+    {4385 /* sn: "id-smime-mod-oid" */, 4385 /* ln: "id-smime-mod-oid" */},
+    {4402 /* sn: "id-smime-mod-msg-v3" */, 4402 /* ln: "id-smime-mod-msg-v3" */},
+    {4422 /* sn: "id-smime-mod-ets-eSignature-88" */, 4422 /* ln: "id-smime-mod-ets-eSignature-88" */},
+    {4453 /* sn: "id-smime-mod-ets-eSignature-97" */, 4453 /* ln: "id-smime-mod-ets-eSignature-97" */},
+    {4484 /* sn: "id-smime-mod-ets-eSigPolicy-88" */, 4484 /* ln: "id-smime-mod-ets-eSigPolicy-88" */},
+    {4515 /* sn: "id-smime-mod-ets-eSigPolicy-97" */, 4515 /* ln: "id-smime-mod-ets-eSigPolicy-97" */},
+    {4546 /* sn: "id-smime-ct-receipt" */, 4546 /* ln: "id-smime-ct-receipt" */},
+    {4566 /* sn: "id-smime-ct-authData" */, 4566 /* ln: "id-smime-ct-authData" */},
+    {4587 /* sn: "id-smime-ct-publishCert" */, 4587 /* ln: "id-smime-ct-publishCert" */},
+    {4611 /* sn: "id-smime-ct-TSTInfo" */, 4611 /* ln: "id-smime-ct-TSTInfo" */},
+    {4631 /* sn: "id-smime-ct-TDTInfo" */, 4631 /* ln: "id-smime-ct-TDTInfo" */},
+    {4651 /* sn: "id-smime-ct-contentInfo" */, 4651 /* ln: "id-smime-ct-contentInfo" */},
+    {4675 /* sn: "id-smime-ct-DVCSRequestData" */, 4675 /* ln: "id-smime-ct-DVCSRequestData" */},
+    {4703 /* sn: "id-smime-ct-DVCSResponseData" */, 4703 /* ln: "id-smime-ct-DVCSResponseData" */},
+    {4732 /* sn: "id-smime-aa-receiptRequest" */, 4732 /* ln: "id-smime-aa-receiptRequest" */},
+    {4759 /* sn: "id-smime-aa-securityLabel" */, 4759 /* ln: "id-smime-aa-securityLabel" */},
+    {4785 /* sn: "id-smime-aa-mlExpandHistory" */, 4785 /* ln: "id-smime-aa-mlExpandHistory" */},
+    {4813 /* sn: "id-smime-aa-contentHint" */, 4813 /* ln: "id-smime-aa-contentHint" */},
+    {4837 /* sn: "id-smime-aa-msgSigDigest" */, 4837 /* ln: "id-smime-aa-msgSigDigest" */},
+    {4862 /* sn: "id-smime-aa-encapContentType" */, 4862 /* ln: "id-smime-aa-encapContentType" */},
+    {4891 /* sn: "id-smime-aa-contentIdentifier" */, 4891 /* ln: "id-smime-aa-contentIdentifier" */},
+    {4921 /* sn: "id-smime-aa-macValue" */, 4921 /* ln: "id-smime-aa-macValue" */},
+    {4942 /* sn: "id-smime-aa-equivalentLabels" */, 4942 /* ln: "id-smime-aa-equivalentLabels" */},
+    {4971 /* sn: "id-smime-aa-contentReference" */, 4971 /* ln: "id-smime-aa-contentReference" */},
+    {5000 /* sn: "id-smime-aa-encrypKeyPref" */, 5000 /* ln: "id-smime-aa-encrypKeyPref" */},
+    {5026 /* sn: "id-smime-aa-signingCertificate" */, 5026 /* ln: "id-smime-aa-signingCertificate" */},
+    {5057 /* sn: "id-smime-aa-smimeEncryptCerts" */, 5057 /* ln: "id-smime-aa-smimeEncryptCerts" */},
+    {5087 /* sn: "id-smime-aa-timeStampToken" */, 5087 /* ln: "id-smime-aa-timeStampToken" */},
+    {5114 /* sn: "id-smime-aa-ets-sigPolicyId" */, 5114 /* ln: "id-smime-aa-ets-sigPolicyId" */},
+    {5142 /* sn: "id-smime-aa-ets-commitmentType" */, 5142 /* ln: "id-smime-aa-ets-commitmentType" */},
+    {5173 /* sn: "id-smime-aa-ets-signerLocation" */, 5173 /* ln: "id-smime-aa-ets-signerLocation" */},
+    {5204 /* sn: "id-smime-aa-ets-signerAttr" */, 5204 /* ln: "id-smime-aa-ets-signerAttr" */},
+    {5231 /* sn: "id-smime-aa-ets-otherSigCert" */, 5231 /* ln: "id-smime-aa-ets-otherSigCert" */},
+    {5260 /* sn: "id-smime-aa-ets-contentTimestamp" */, 5260 /* ln: "id-smime-aa-ets-contentTimestamp" */},
+    {5293 /* sn: "id-smime-aa-ets-CertificateRefs" */, 5293 /* ln: "id-smime-aa-ets-CertificateRefs" */},
+    {5325 /* sn: "id-smime-aa-ets-RevocationRefs" */, 5325 /* ln: "id-smime-aa-ets-RevocationRefs" */},
+    {5356 /* sn: "id-smime-aa-ets-certValues" */, 5356 /* ln: "id-smime-aa-ets-certValues" */},
+    {5383 /* sn: "id-smime-aa-ets-revocationValues" */, 5383 /* ln: "id-smime-aa-ets-revocationValues" */},
+    {5416 /* sn: "id-smime-aa-ets-escTimeStamp" */, 5416 /* ln: "id-smime-aa-ets-escTimeStamp" */},
+    {5445 /* sn: "id-smime-aa-ets-certCRLTimestamp" */, 5445 /* ln: "id-smime-aa-ets-certCRLTimestamp" */},
+    {5478 /* sn: "id-smime-aa-ets-archiveTimeStamp" */, 5478 /* ln: "id-smime-aa-ets-archiveTimeStamp" */},
+    {5511 /* sn: "id-smime-aa-signatureType" */, 5511 /* ln: "id-smime-aa-signatureType" */},
+    {5537 /* sn: "id-smime-aa-dvcs-dvc" */, 5537 /* ln: "id-smime-aa-dvcs-dvc" */},
+    {5558 /* sn: "id-smime-alg-ESDHwith3DES" */, 5558 /* ln: "id-smime-alg-ESDHwith3DES" */},
+    {5584 /* sn: "id-smime-alg-ESDHwithRC2" */, 5584 /* ln: "id-smime-alg-ESDHwithRC2" */},
+    {5609 /* sn: "id-smime-alg-3DESwrap" */, 5609 /* ln: "id-smime-alg-3DESwrap" */},
+    {5631 /* sn: "id-smime-alg-RC2wrap" */, 5631 /* ln: "id-smime-alg-RC2wrap" */},
+    {5652 /* sn: "id-smime-alg-ESDH" */, 5652 /* ln: "id-smime-alg-ESDH" */},
+    {5670 /* sn: "id-smime-alg-CMS3DESwrap" */, 5670 /* ln: "id-smime-alg-CMS3DESwrap" */},
+    {5695 /* sn: "id-smime-alg-CMSRC2wrap" */, 5695 /* ln: "id-smime-alg-CMSRC2wrap" */},
+    {5719 /* sn: "id-smime-cd-ldap" */, 5719 /* ln: "id-smime-cd-ldap" */},
+    {5736 /* sn: "id-smime-spq-ets-sqt-uri" */, 5736 /* ln: "id-smime-spq-ets-sqt-uri" */},
+    {5761 /* sn: "id-smime-spq-ets-sqt-unotice" */, 5761 /* ln: "id-smime-spq-ets-sqt-unotice" */},
+    {5790 /* sn: "id-smime-cti-ets-proofOfOrigin" */, 5790 /* ln: "id-smime-cti-ets-proofOfOrigin" */},
+    {5821 /* sn: "id-smime-cti-ets-proofOfReceipt" */, 5821 /* ln: "id-smime-cti-ets-proofOfReceipt" */},
+    {5853 /* sn: "id-smime-cti-ets-proofOfDelivery" */, 5853 /* ln: "id-smime-cti-ets-proofOfDelivery" */},
+    {5886 /* sn: "id-smime-cti-ets-proofOfSender" */, 5886 /* ln: "id-smime-cti-ets-proofOfSender" */},
+    {5917 /* sn: "id-smime-cti-ets-proofOfApproval" */, 5917 /* ln: "id-smime-cti-ets-proofOfApproval" */},
+    {5950 /* sn: "id-smime-cti-ets-proofOfCreation" */, 5950 /* ln: "id-smime-cti-ets-proofOfCreation" */},
+    {5983 /* sn: "MD4" */, 5987 /* ln: "md4" */},
+    {5991 /* sn: "id-pkix-mod" */, 5991 /* ln: "id-pkix-mod" */},
+    {6003 /* sn: "id-qt" */, 6003 /* ln: "id-qt" */},
+    {6009 /* sn: "id-it" */, 6009 /* ln: "id-it" */},
+    {6015 /* sn: "id-pkip" */, 6015 /* ln: "id-pkip" */},
+    {6023 /* sn: "id-alg" */, 6023 /* ln: "id-alg" */},
+    {6030 /* sn: "id-cmc" */, 6030 /* ln: "id-cmc" */},
+    {6037 /* sn: "id-on" */, 6037 /* ln: "id-on" */},
+    {6043 /* sn: "id-pda" */, 6043 /* ln: "id-pda" */},
+    {6050 /* sn: "id-aca" */, 6050 /* ln: "id-aca" */},
+    {6057 /* sn: "id-qcs" */, 6057 /* ln: "id-qcs" */},
+    {6064 /* sn: "id-cct" */, 6064 /* ln: "id-cct" */},
+    {6071 /* sn: "id-pkix1-explicit-88" */, 6071 /* ln: "id-pkix1-explicit-88" */},
+    {6092 /* sn: "id-pkix1-implicit-88" */, 6092 /* ln: "id-pkix1-implicit-88" */},
+    {6113 /* sn: "id-pkix1-explicit-93" */, 6113 /* ln: "id-pkix1-explicit-93" */},
+    {6134 /* sn: "id-pkix1-implicit-93" */, 6134 /* ln: "id-pkix1-implicit-93" */},
+    {6155 /* sn: "id-mod-crmf" */, 6155 /* ln: "id-mod-crmf" */},
+    {6167 /* sn: "id-mod-cmc" */, 6167 /* ln: "id-mod-cmc" */},
+    {6178 /* sn: "id-mod-kea-profile-88" */, 6178 /* ln: "id-mod-kea-profile-88" */},
+    {6200 /* sn: "id-mod-kea-profile-93" */, 6200 /* ln: "id-mod-kea-profile-93" */},
+    {6222 /* sn: "id-mod-cmp" */, 6222 /* ln: "id-mod-cmp" */},
+    {6233 /* sn: "id-mod-qualified-cert-88" */, 6233 /* ln: "id-mod-qualified-cert-88" */},
+    {6258 /* sn: "id-mod-qualified-cert-93" */, 6258 /* ln: "id-mod-qualified-cert-93" */},
+    {6283 /* sn: "id-mod-attribute-cert" */, 6283 /* ln: "id-mod-attribute-cert" */},
+    {6305 /* sn: "id-mod-timestamp-protocol" */, 6305 /* ln: "id-mod-timestamp-protocol" */},
+    {6331 /* sn: "id-mod-ocsp" */, 6331 /* ln: "id-mod-ocsp" */},
+    {6343 /* sn: "id-mod-dvcs" */, 6343 /* ln: "id-mod-dvcs" */},
+    {6355 /* sn: "id-mod-cmp2000" */, 6355 /* ln: "id-mod-cmp2000" */},
+    {6370 /* sn: "biometricInfo" */, 6384 /* ln: "Biometric Info" */},
+    {6399 /* sn: "qcStatements" */, 6399 /* ln: "qcStatements" */},
+    {6412 /* sn: "ac-auditEntity" */, 6412 /* ln: "ac-auditEntity" */},
+    {6427 /* sn: "ac-targeting" */, 6427 /* ln: "ac-targeting" */},
+    {6440 /* sn: "aaControls" */, 6440 /* ln: "aaControls" */},
+    {6451 /* sn: "sbgp-ipAddrBlock" */, 6451 /* ln: "sbgp-ipAddrBlock" */},
+    {6468 /* sn: "sbgp-autonomousSysNum" */, 6468 /* ln: "sbgp-autonomousSysNum" */},
+    {6490 /* sn: "sbgp-routerIdentifier" */, 6490 /* ln: "sbgp-routerIdentifier" */},
+    {6512 /* sn: "textNotice" */, 6512 /* ln: "textNotice" */},
+    {6523 /* sn: "ipsecEndSystem" */, 6538 /* ln: "IPSec End System" */},
+    {6555 /* sn: "ipsecTunnel" */, 6567 /* ln: "IPSec Tunnel" */},
+    {6580 /* sn: "ipsecUser" */, 6590 /* ln: "IPSec User" */},
+    {6601 /* sn: "DVCS" */, 6606 /* ln: "dvcs" */},
+    {6611 /* sn: "id-it-caProtEncCert" */, 6611 /* ln: "id-it-caProtEncCert" */},
+    {6631 /* sn: "id-it-signKeyPairTypes" */, 6631 /* ln: "id-it-signKeyPairTypes" */},
+    {6654 /* sn: "id-it-encKeyPairTypes" */, 6654 /* ln: "id-it-encKeyPairTypes" */},
+    {6676 /* sn: "id-it-preferredSymmAlg" */, 6676 /* ln: "id-it-preferredSymmAlg" */},
+    {6699 /* sn: "id-it-caKeyUpdateInfo" */, 6699 /* ln: "id-it-caKeyUpdateInfo" */},
+    {6721 /* sn: "id-it-currentCRL" */, 6721 /* ln: "id-it-currentCRL" */},
+    {6738 /* sn: "id-it-unsupportedOIDs" */, 6738 /* ln: "id-it-unsupportedOIDs" */},
+    {6760 /* sn: "id-it-subscriptionRequest" */, 6760 /* ln: "id-it-subscriptionRequest" */},
+    {6786 /* sn: "id-it-subscriptionResponse" */, 6786 /* ln: "id-it-subscriptionResponse" */},
+    {6813 /* sn: "id-it-keyPairParamReq" */, 6813 /* ln: "id-it-keyPairParamReq" */},
+    {6835 /* sn: "id-it-keyPairParamRep" */, 6835 /* ln: "id-it-keyPairParamRep" */},
+    {6857 /* sn: "id-it-revPassphrase" */, 6857 /* ln: "id-it-revPassphrase" */},
+    {6877 /* sn: "id-it-implicitConfirm" */, 6877 /* ln: "id-it-implicitConfirm" */},
+    {6899 /* sn: "id-it-confirmWaitTime" */, 6899 /* ln: "id-it-confirmWaitTime" */},
+    {6921 /* sn: "id-it-origPKIMessage" */, 6921 /* ln: "id-it-origPKIMessage" */},
+    {6942 /* sn: "id-regCtrl" */, 6942 /* ln: "id-regCtrl" */},
+    {6953 /* sn: "id-regInfo" */, 6953 /* ln: "id-regInfo" */},
+    {6964 /* sn: "id-regCtrl-regToken" */, 6964 /* ln: "id-regCtrl-regToken" */},
+    {6984 /* sn: "id-regCtrl-authenticator" */, 6984 /* ln: "id-regCtrl-authenticator" */},
+    {7009 /* sn: "id-regCtrl-pkiPublicationInfo" */, 7009 /* ln: "id-regCtrl-pkiPublicationInfo" */},
+    {7039 /* sn: "id-regCtrl-pkiArchiveOptions" */, 7039 /* ln: "id-regCtrl-pkiArchiveOptions" */},
+    {7068 /* sn: "id-regCtrl-oldCertID" */, 7068 /* ln: "id-regCtrl-oldCertID" */},
+    {7089 /* sn: "id-regCtrl-protocolEncrKey" */, 7089 /* ln: "id-regCtrl-protocolEncrKey" */},
+    {7116 /* sn: "id-regInfo-utf8Pairs" */, 7116 /* ln: "id-regInfo-utf8Pairs" */},
+    {7137 /* sn: "id-regInfo-certReq" */, 7137 /* ln: "id-regInfo-certReq" */},
+    {7156 /* sn: "id-alg-des40" */, 7156 /* ln: "id-alg-des40" */},
+    {7169 /* sn: "id-alg-noSignature" */, 7169 /* ln: "id-alg-noSignature" */},
+    {7188 /* sn: "id-alg-dh-sig-hmac-sha1" */, 7188 /* ln: "id-alg-dh-sig-hmac-sha1" */},
+    {7212 /* sn: "id-alg-dh-pop" */, 7212 /* ln: "id-alg-dh-pop" */},
+    {7226 /* sn: "id-cmc-statusInfo" */, 7226 /* ln: "id-cmc-statusInfo" */},
+    {7244 /* sn: "id-cmc-identification" */, 7244 /* ln: "id-cmc-identification" */},
+    {7266 /* sn: "id-cmc-identityProof" */, 7266 /* ln: "id-cmc-identityProof" */},
+    {7287 /* sn: "id-cmc-dataReturn" */, 7287 /* ln: "id-cmc-dataReturn" */},
+    {7305 /* sn: "id-cmc-transactionId" */, 7305 /* ln: "id-cmc-transactionId" */},
+    {7326 /* sn: "id-cmc-senderNonce" */, 7326 /* ln: "id-cmc-senderNonce" */},
+    {7345 /* sn: "id-cmc-recipientNonce" */, 7345 /* ln: "id-cmc-recipientNonce" */},
+    {7367 /* sn: "id-cmc-addExtensions" */, 7367 /* ln: "id-cmc-addExtensions" */},
+    {7388 /* sn: "id-cmc-encryptedPOP" */, 7388 /* ln: "id-cmc-encryptedPOP" */},
+    {7408 /* sn: "id-cmc-decryptedPOP" */, 7408 /* ln: "id-cmc-decryptedPOP" */},
+    {7428 /* sn: "id-cmc-lraPOPWitness" */, 7428 /* ln: "id-cmc-lraPOPWitness" */},
+    {7449 /* sn: "id-cmc-getCert" */, 7449 /* ln: "id-cmc-getCert" */},
+    {7464 /* sn: "id-cmc-getCRL" */, 7464 /* ln: "id-cmc-getCRL" */},
+    {7478 /* sn: "id-cmc-revokeRequest" */, 7478 /* ln: "id-cmc-revokeRequest" */},
+    {7499 /* sn: "id-cmc-regInfo" */, 7499 /* ln: "id-cmc-regInfo" */},
+    {7514 /* sn: "id-cmc-responseInfo" */, 7514 /* ln: "id-cmc-responseInfo" */},
+    {7534 /* sn: "id-cmc-queryPending" */, 7534 /* ln: "id-cmc-queryPending" */},
+    {7554 /* sn: "id-cmc-popLinkRandom" */, 7554 /* ln: "id-cmc-popLinkRandom" */},
+    {7575 /* sn: "id-cmc-popLinkWitness" */, 7575 /* ln: "id-cmc-popLinkWitness" */},
+    {7597 /* sn: "id-cmc-confirmCertAcceptance" */, 7597 /* ln: "id-cmc-confirmCertAcceptance" */},
+    {7626 /* sn: "id-on-personalData" */, 7626 /* ln: "id-on-personalData" */},
+    {7645 /* sn: "id-pda-dateOfBirth" */, 7645 /* ln: "id-pda-dateOfBirth" */},
+    {7664 /* sn: "id-pda-placeOfBirth" */, 7664 /* ln: "id-pda-placeOfBirth" */},
+    {kInvalidNameOffset, kInvalidNameOffset},
+    {7684 /* sn: "id-pda-gender" */, 7684 /* ln: "id-pda-gender" */},
+    {7698 /* sn: "id-pda-countryOfCitizenship" */, 7698 /* ln: "id-pda-countryOfCitizenship" */},
+    {7726 /* sn: "id-pda-countryOfResidence" */, 7726 /* ln: "id-pda-countryOfResidence" */},
+    {7752 /* sn: "id-aca-authenticationInfo" */, 7752 /* ln: "id-aca-authenticationInfo" */},
+    {7778 /* sn: "id-aca-accessIdentity" */, 7778 /* ln: "id-aca-accessIdentity" */},
+    {7800 /* sn: "id-aca-chargingIdentity" */, 7800 /* ln: "id-aca-chargingIdentity" */},
+    {7824 /* sn: "id-aca-group" */, 7824 /* ln: "id-aca-group" */},
+    {7837 /* sn: "id-aca-role" */, 7837 /* ln: "id-aca-role" */},
+    {7849 /* sn: "id-qcs-pkixQCSyntax-v1" */, 7849 /* ln: "id-qcs-pkixQCSyntax-v1" */},
+    {7872 /* sn: "id-cct-crs" */, 7872 /* ln: "id-cct-crs" */},
+    {7883 /* sn: "id-cct-PKIData" */, 7883 /* ln: "id-cct-PKIData" */},
+    {7898 /* sn: "id-cct-PKIResponse" */, 7898 /* ln: "id-cct-PKIResponse" */},
+    {7917 /* sn: "ad_timestamping" */, 7933 /* ln: "AD Time Stamping" */},
+    {7950 /* sn: "AD_DVCS" */, 7958 /* ln: "ad dvcs" */},
+    {7966 /* sn: "basicOCSPResponse" */, 7984 /* ln: "Basic OCSP Response" */},
+    {8004 /* sn: "Nonce" */, 8010 /* ln: "OCSP Nonce" */},
+    {8021 /* sn: "CrlID" */, 8027 /* ln: "OCSP CRL ID" */},
+    {8039 /* sn: "acceptableResponses" */, 8059 /* ln: "Acceptable OCSP Responses" */},
+    {8085 /* sn: "noCheck" */, 8093 /* ln: "OCSP No Check" */},
+    {8107 /* sn: "archiveCutoff" */, 8121 /* ln: "OCSP Archive Cutoff" */},
+    {8141 /* sn: "serviceLocator" */, 8156 /* ln: "OCSP Service Locator" */},
+    {8177 /* sn: "extendedStatus" */, 8192 /* ln: "Extended OCSP Status" */},
+    {8213 /* sn: "valid" */, 8213 /* ln: "valid" */},
+    {8219 /* sn: "path" */, 8219 /* ln: "path" */},
+    {8224 /* sn: "trustRoot" */, 8234 /* ln: "Trust Root" */},
+    {8245 /* sn: "algorithm" */, 8245 /* ln: "algorithm" */},
+    {8255 /* sn: "rsaSignature" */, 8255 /* ln: "rsaSignature" */},
+    {8268 /* sn: "X500algorithms" */, 8283 /* ln: "directory services - algorithms" */},
+    {8315 /* sn: "ORG" */, 8319 /* ln: "org" */},
+    {8323 /* sn: "DOD" */, 8327 /* ln: "dod" */},
+    {8331 /* sn: "IANA" */, 8336 /* ln: "iana" */},
+    {8341 /* sn: "directory" */, 8351 /* ln: "Directory" */},
+    {8361 /* sn: "mgmt" */, 8366 /* ln: "Management" */},
+    {8377 /* sn: "experimental" */, 8390 /* ln: "Experimental" */},
+    {8403 /* sn: "private" */, 8411 /* ln: "Private" */},
+    {8419 /* sn: "security" */, 8428 /* ln: "Security" */},
+    {8437 /* sn: "snmpv2" */, 8444 /* ln: "SNMPv2" */},
+    {8451 /* sn: "Mail" */, 8451 /* ln: "Mail" */},
+    {8456 /* sn: "enterprises" */, 8468 /* ln: "Enterprises" */},
+    {8480 /* sn: "dcobject" */, 8489 /* ln: "dcObject" */},
+    {8498 /* sn: "DC" */, 8501 /* ln: "domainComponent" */},
+    {8517 /* sn: "domain" */, 8524 /* ln: "Domain" */},
+    {kInvalidNameOffset, kInvalidNameOffset},
+    {8531 /* sn: "selected-attribute-types" */, 8556 /* ln: "Selected Attribute Types" */},
+    {8581 /* sn: "clearance" */, 8581 /* ln: "clearance" */},
+    {8591 /* sn: "RSA-MD4" */, 8599 /* ln: "md4WithRSAEncryption" */},
+    {8620 /* sn: "ac-proxying" */, 8620 /* ln: "ac-proxying" */},
+    {8632 /* sn: "subjectInfoAccess" */, 8650 /* ln: "Subject Information Access" */},
+    {8677 /* sn: "id-aca-encAttrs" */, 8677 /* ln: "id-aca-encAttrs" */},
+    {8693 /* sn: "role" */, 8693 /* ln: "role" */},
+    {8698 /* sn: "policyConstraints" */, 8716 /* ln: "X509v3 Policy Constraints" */},
+    {8742 /* sn: "targetInformation" */, 8760 /* ln: "X509v3 AC Targeting" */},
+    {8780 /* sn: "noRevAvail" */, 8791 /* ln: "X509v3 No Revocation Available" */},
+    {kInvalidNameOffset, kInvalidNameOffset},
+    {8822 /* sn: "ansi-X9-62" */, 8833 /* ln: "ANSI X9.62" */},
+    {8844 /* sn: "prime-field" */, 8844 /* ln: "prime-field" */},
+    {8856 /* sn: "characteristic-two-field" */, 8856 /* ln: "characteristic-two-field" */},
+    {8881 /* sn: "id-ecPublicKey" */, 8881 /* ln: "id-ecPublicKey" */},
+    {8896 /* sn: "prime192v1" */, 8896 /* ln: "prime192v1" */},
+    {8907 /* sn: "prime192v2" */, 8907 /* ln: "prime192v2" */},
+    {8918 /* sn: "prime192v3" */, 8918 /* ln: "prime192v3" */},
+    {8929 /* sn: "prime239v1" */, 8929 /* ln: "prime239v1" */},
+    {8940 /* sn: "prime239v2" */, 8940 /* ln: "prime239v2" */},
+    {8951 /* sn: "prime239v3" */, 8951 /* ln: "prime239v3" */},
+    {8962 /* sn: "prime256v1" */, 8962 /* ln: "prime256v1" */},
+    {8973 /* sn: "ecdsa-with-SHA1" */, 8973 /* ln: "ecdsa-with-SHA1" */},
+    {8989 /* sn: "CSPName" */, 8997 /* ln: "Microsoft CSP Name" */},
+    {9016 /* sn: "AES-128-ECB" */, 9028 /* ln: "aes-128-ecb" */},
+    {9040 /* sn: "AES-128-CBC" */, 9052 /* ln: "aes-128-cbc" */},
+    {9064 /* sn: "AES-128-OFB" */, 9076 /* ln: "aes-128-ofb" */},
+    {9088 /* sn: "AES-128-CFB" */, 9100 /* ln: "aes-128-cfb" */},
+    {9112 /* sn: "AES-192-ECB" */, 9124 /* ln: "aes-192-ecb" */},
+    {9136 /* sn: "AES-192-CBC" */, 9148 /* ln: "aes-192-cbc" */},
+    {9160 /* sn: "AES-192-OFB" */, 9172 /* ln: "aes-192-ofb" */},
+    {9184 /* sn: "AES-192-CFB" */, 9196 /* ln: "aes-192-cfb" */},
+    {9208 /* sn: "AES-256-ECB" */, 9220 /* ln: "aes-256-ecb" */},
+    {9232 /* sn: "AES-256-CBC" */, 9244 /* ln: "aes-256-cbc" */},
+    {9256 /* sn: "AES-256-OFB" */, 9268 /* ln: "aes-256-ofb" */},
+    {9280 /* sn: "AES-256-CFB" */, 9292 /* ln: "aes-256-cfb" */},
+    {9304 /* sn: "holdInstructionCode" */, 9324 /* ln: "Hold Instruction Code" */},
+    {9346 /* sn: "holdInstructionNone" */, 9366 /* ln: "Hold Instruction None" */},
+    {9388 /* sn: "holdInstructionCallIssuer" */, 9414 /* ln: "Hold Instruction Call Issuer" */},
+    {9443 /* sn: "holdInstructionReject" */, 9465 /* ln: "Hold Instruction Reject" */},
+    {9489 /* sn: "data" */, 9489 /* ln: "data" */},
+    {9494 /* sn: "pss" */, 9494 /* ln: "pss" */},
+    {9498 /* sn: "ucl" */, 9498 /* ln: "ucl" */},
+    {9502 /* sn: "pilot" */, 9502 /* ln: "pilot" */},
+    {9508 /* sn: "pilotAttributeType" */, 9508 /* ln: "pilotAttributeType" */},
+    {9527 /* sn: "pilotAttributeSyntax" */, 9527 /* ln: "pilotAttributeSyntax" */},
+    {9548 /* sn: "pilotObjectClass" */, 9548 /* ln: "pilotObjectClass" */},
+    {9565 /* sn: "pilotGroups" */, 9565 /* ln: "pilotGroups" */},
+    {9577 /* sn: "iA5StringSyntax" */, 9577 /* ln: "iA5StringSyntax" */},
+    {9593 /* sn: "caseIgnoreIA5StringSyntax" */, 9593 /* ln: "caseIgnoreIA5StringSyntax" */},
+    {9619 /* sn: "pilotObject" */, 9619 /* ln: "pilotObject" */},
+    {9631 /* sn: "pilotPerson" */, 9631 /* ln: "pilotPerson" */},
+    {9643 /* sn: "account" */, 9643 /* ln: "account" */},
+    {9651 /* sn: "document" */, 9651 /* ln: "document" */},
+    {9660 /* sn: "room" */, 9660 /* ln: "room" */},
+    {9665 /* sn: "documentSeries" */, 9665 /* ln: "documentSeries" */},
+    {9680 /* sn: "rFC822localPart" */, 9680 /* ln: "rFC822localPart" */},
+    {9696 /* sn: "dNSDomain" */, 9696 /* ln: "dNSDomain" */},
+    {9706 /* sn: "domainRelatedObject" */, 9706 /* ln: "domainRelatedObject" */},
+    {9726 /* sn: "friendlyCountry" */, 9726 /* ln: "friendlyCountry" */},
+    {9742 /* sn: "simpleSecurityObject" */, 9742 /* ln: "simpleSecurityObject" */},
+    {9763 /* sn: "pilotOrganization" */, 9763 /* ln: "pilotOrganization" */},
+    {9781 /* sn: "pilotDSA" */, 9781 /* ln: "pilotDSA" */},
+    {9790 /* sn: "qualityLabelledData" */, 9790 /* ln: "qualityLabelledData" */},
+    {9810 /* sn: "UID" */, 9814 /* ln: "userId" */},
+    {9821 /* sn: "textEncodedORAddress" */, 9821 /* ln: "textEncodedORAddress" */},
+    {9842 /* sn: "mail" */, 9847 /* ln: "rfc822Mailbox" */},
+    {9861 /* sn: "info" */, 9861 /* ln: "info" */},
+    {9866 /* sn: "favouriteDrink" */, 9866 /* ln: "favouriteDrink" */},
+    {9881 /* sn: "roomNumber" */, 9881 /* ln: "roomNumber" */},
+    {9892 /* sn: "photo" */, 9892 /* ln: "photo" */},
+    {9898 /* sn: "userClass" */, 9898 /* ln: "userClass" */},
+    {9908 /* sn: "host" */, 9908 /* ln: "host" */},
+    {9913 /* sn: "manager" */, 9913 /* ln: "manager" */},
+    {9921 /* sn: "documentIdentifier" */, 9921 /* ln: "documentIdentifier" */},
+    {9940 /* sn: "documentTitle" */, 9940 /* ln: "documentTitle" */},
+    {9954 /* sn: "documentVersion" */, 9954 /* ln: "documentVersion" */},
+    {9970 /* sn: "documentAuthor" */, 9970 /* ln: "documentAuthor" */},
+    {9985 /* sn: "documentLocation" */, 9985 /* ln: "documentLocation" */},
+    {10002 /* sn: "homeTelephoneNumber" */, 10002 /* ln: "homeTelephoneNumber" */},
+    {10022 /* sn: "secretary" */, 10022 /* ln: "secretary" */},
+    {10032 /* sn: "otherMailbox" */, 10032 /* ln: "otherMailbox" */},
+    {10045 /* sn: "lastModifiedTime" */, 10045 /* ln: "lastModifiedTime" */},
+    {10062 /* sn: "lastModifiedBy" */, 10062 /* ln: "lastModifiedBy" */},
+    {10077 /* sn: "aRecord" */, 10077 /* ln: "aRecord" */},
+    {10085 /* sn: "pilotAttributeType27" */, 10085 /* ln: "pilotAttributeType27" */},
+    {10106 /* sn: "mXRecord" */, 10106 /* ln: "mXRecord" */},
+    {10115 /* sn: "nSRecord" */, 10115 /* ln: "nSRecord" */},
+    {10124 /* sn: "sOARecord" */, 10124 /* ln: "sOARecord" */},
+    {10134 /* sn: "cNAMERecord" */, 10134 /* ln: "cNAMERecord" */},
+    {10146 /* sn: "associatedDomain" */, 10146 /* ln: "associatedDomain" */},
+    {10163 /* sn: "associatedName" */, 10163 /* ln: "associatedName" */},
+    {10178 /* sn: "homePostalAddress" */, 10178 /* ln: "homePostalAddress" */},
+    {10196 /* sn: "personalTitle" */, 10196 /* ln: "personalTitle" */},
+    {10210 /* sn: "mobileTelephoneNumber" */, 10210 /* ln: "mobileTelephoneNumber" */},
+    {10232 /* sn: "pagerTelephoneNumber" */, 10232 /* ln: "pagerTelephoneNumber" */},
+    {10253 /* sn: "friendlyCountryName" */, 10253 /* ln: "friendlyCountryName" */},
+    {10273 /* sn: "organizationalStatus" */, 10273 /* ln: "organizationalStatus" */},
+    {10294 /* sn: "janetMailbox" */, 10294 /* ln: "janetMailbox" */},
+    {10307 /* sn: "mailPreferenceOption" */, 10307 /* ln: "mailPreferenceOption" */},
+    {10328 /* sn: "buildingName" */, 10328 /* ln: "buildingName" */},
+    {10341 /* sn: "dSAQuality" */, 10341 /* ln: "dSAQuality" */},
+    {10352 /* sn: "singleLevelQuality" */, 10352 /* ln: "singleLevelQuality" */},
+    {10371 /* sn: "subtreeMinimumQuality" */, 10371 /* ln: "subtreeMinimumQuality" */},
+    {10393 /* sn: "subtreeMaximumQuality" */, 10393 /* ln: "subtreeMaximumQuality" */},
+    {10415 /* sn: "personalSignature" */, 10415 /* ln: "personalSignature" */},
+    {10433 /* sn: "dITRedirect" */, 10433 /* ln: "dITRedirect" */},
+    {10445 /* sn: "audio" */, 10445 /* ln: "audio" */},
+    {10451 /* sn: "documentPublisher" */, 10451 /* ln: "documentPublisher" */},
+    {10469 /* sn: "x500UniqueIdentifier" */, 10469 /* ln: "x500UniqueIdentifier" */},
+    {10490 /* sn: "mime-mhs" */, 10499 /* ln: "MIME MHS" */},
+    {10508 /* sn: "mime-mhs-headings" */, 10508 /* ln: "mime-mhs-headings" */},
+    {10526 /* sn: "mime-mhs-bodies" */, 10526 /* ln: "mime-mhs-bodies" */},
+    {10542 /* sn: "id-hex-partial-message" */, 10542 /* ln: "id-hex-partial-message" */},
+    {10565 /* sn: "id-hex-multipart-message" */, 10565 /* ln: "id-hex-multipart-message" */},
+    {10590 /* sn: "generationQualifier" */, 10590 /* ln: "generationQualifier" */},
+    {10610 /* sn: "pseudonym" */, 10610 /* ln: "pseudonym" */},
+    {kInvalidNameOffset, kInvalidNameOffset},
+    {10620 /* sn: "id-set" */, 10627 /* ln: "Secure Electronic Transactions" */},
+    {10658 /* sn: "set-ctype" */, 10668 /* ln: "content types" */},
+    {10682 /* sn: "set-msgExt" */, 10693 /* ln: "message extensions" */},
+    {10712 /* sn: "set-attr" */, 10712 /* ln: "set-attr" */},
+    {10721 /* sn: "set-policy" */, 10721 /* ln: "set-policy" */},
+    {10732 /* sn: "set-certExt" */, 10744 /* ln: "certificate extensions" */},
+    {10767 /* sn: "set-brand" */, 10767 /* ln: "set-brand" */},
+    {10777 /* sn: "setct-PANData" */, 10777 /* ln: "setct-PANData" */},
+    {10791 /* sn: "setct-PANToken" */, 10791 /* ln: "setct-PANToken" */},
+    {10806 /* sn: "setct-PANOnly" */, 10806 /* ln: "setct-PANOnly" */},
+    {10820 /* sn: "setct-OIData" */, 10820 /* ln: "setct-OIData" */},
+    {10833 /* sn: "setct-PI" */, 10833 /* ln: "setct-PI" */},
+    {10842 /* sn: "setct-PIData" */, 10842 /* ln: "setct-PIData" */},
+    {10855 /* sn: "setct-PIDataUnsigned" */, 10855 /* ln: "setct-PIDataUnsigned" */},
+    {10876 /* sn: "setct-HODInput" */, 10876 /* ln: "setct-HODInput" */},
+    {10891 /* sn: "setct-AuthResBaggage" */, 10891 /* ln: "setct-AuthResBaggage" */},
+    {10912 /* sn: "setct-AuthRevReqBaggage" */, 10912 /* ln: "setct-AuthRevReqBaggage" */},
+    {10936 /* sn: "setct-AuthRevResBaggage" */, 10936 /* ln: "setct-AuthRevResBaggage" */},
+    {10960 /* sn: "setct-CapTokenSeq" */, 10960 /* ln: "setct-CapTokenSeq" */},
+    {10978 /* sn: "setct-PInitResData" */, 10978 /* ln: "setct-PInitResData" */},
+    {10997 /* sn: "setct-PI-TBS" */, 10997 /* ln: "setct-PI-TBS" */},
+    {11010 /* sn: "setct-PResData" */, 11010 /* ln: "setct-PResData" */},
+    {11025 /* sn: "setct-AuthReqTBS" */, 11025 /* ln: "setct-AuthReqTBS" */},
+    {11042 /* sn: "setct-AuthResTBS" */, 11042 /* ln: "setct-AuthResTBS" */},
+    {11059 /* sn: "setct-AuthResTBSX" */, 11059 /* ln: "setct-AuthResTBSX" */},
+    {11077 /* sn: "setct-AuthTokenTBS" */, 11077 /* ln: "setct-AuthTokenTBS" */},
+    {11096 /* sn: "setct-CapTokenData" */, 11096 /* ln: "setct-CapTokenData" */},
+    {11115 /* sn: "setct-CapTokenTBS" */, 11115 /* ln: "setct-CapTokenTBS" */},
+    {11133 /* sn: "setct-AcqCardCodeMsg" */, 11133 /* ln: "setct-AcqCardCodeMsg" */},
+    {11154 /* sn: "setct-AuthRevReqTBS" */, 11154 /* ln: "setct-AuthRevReqTBS" */},
+    {11174 /* sn: "setct-AuthRevResData" */, 11174 /* ln: "setct-AuthRevResData" */},
+    {11195 /* sn: "setct-AuthRevResTBS" */, 11195 /* ln: "setct-AuthRevResTBS" */},
+    {11215 /* sn: "setct-CapReqTBS" */, 11215 /* ln: "setct-CapReqTBS" */},
+    {11231 /* sn: "setct-CapReqTBSX" */, 11231 /* ln: "setct-CapReqTBSX" */},
+    {11248 /* sn: "setct-CapResData" */, 11248 /* ln: "setct-CapResData" */},
+    {11265 /* sn: "setct-CapRevReqTBS" */, 11265 /* ln: "setct-CapRevReqTBS" */},
+    {11284 /* sn: "setct-CapRevReqTBSX" */, 11284 /* ln: "setct-CapRevReqTBSX" */},
+    {11304 /* sn: "setct-CapRevResData" */, 11304 /* ln: "setct-CapRevResData" */},
+    {11324 /* sn: "setct-CredReqTBS" */, 11324 /* ln: "setct-CredReqTBS" */},
+    {11341 /* sn: "setct-CredReqTBSX" */, 11341 /* ln: "setct-CredReqTBSX" */},
+    {11359 /* sn: "setct-CredResData" */, 11359 /* ln: "setct-CredResData" */},
+    {11377 /* sn: "setct-CredRevReqTBS" */, 11377 /* ln: "setct-CredRevReqTBS" */},
+    {11397 /* sn: "setct-CredRevReqTBSX" */, 11397 /* ln: "setct-CredRevReqTBSX" */},
+    {11418 /* sn: "setct-CredRevResData" */, 11418 /* ln: "setct-CredRevResData" */},
+    {11439 /* sn: "setct-PCertReqData" */, 11439 /* ln: "setct-PCertReqData" */},
+    {11458 /* sn: "setct-PCertResTBS" */, 11458 /* ln: "setct-PCertResTBS" */},
+    {11476 /* sn: "setct-BatchAdminReqData" */, 11476 /* ln: "setct-BatchAdminReqData" */},
+    {11500 /* sn: "setct-BatchAdminResData" */, 11500 /* ln: "setct-BatchAdminResData" */},
+    {11524 /* sn: "setct-CardCInitResTBS" */, 11524 /* ln: "setct-CardCInitResTBS" */},
+    {11546 /* sn: "setct-MeAqCInitResTBS" */, 11546 /* ln: "setct-MeAqCInitResTBS" */},
+    {11568 /* sn: "setct-RegFormResTBS" */, 11568 /* ln: "setct-RegFormResTBS" */},
+    {11588 /* sn: "setct-CertReqData" */, 11588 /* ln: "setct-CertReqData" */},
+    {11606 /* sn: "setct-CertReqTBS" */, 11606 /* ln: "setct-CertReqTBS" */},
+    {11623 /* sn: "setct-CertResData" */, 11623 /* ln: "setct-CertResData" */},
+    {11641 /* sn: "setct-CertInqReqTBS" */, 11641 /* ln: "setct-CertInqReqTBS" */},
+    {11661 /* sn: "setct-ErrorTBS" */, 11661 /* ln: "setct-ErrorTBS" */},
+    {11676 /* sn: "setct-PIDualSignedTBE" */, 11676 /* ln: "setct-PIDualSignedTBE" */},
+    {11698 /* sn: "setct-PIUnsignedTBE" */, 11698 /* ln: "setct-PIUnsignedTBE" */},
+    {11718 /* sn: "setct-AuthReqTBE" */, 11718 /* ln: "setct-AuthReqTBE" */},
+    {11735 /* sn: "setct-AuthResTBE" */, 11735 /* ln: "setct-AuthResTBE" */},
+    {11752 /* sn: "setct-AuthResTBEX" */, 11752 /* ln: "setct-AuthResTBEX" */},
+    {11770 /* sn: "setct-AuthTokenTBE" */, 11770 /* ln: "setct-AuthTokenTBE" */},
+    {11789 /* sn: "setct-CapTokenTBE" */, 11789 /* ln: "setct-CapTokenTBE" */},
+    {11807 /* sn: "setct-CapTokenTBEX" */, 11807 /* ln: "setct-CapTokenTBEX" */},
+    {11826 /* sn: "setct-AcqCardCodeMsgTBE" */, 11826 /* ln: "setct-AcqCardCodeMsgTBE" */},
+    {11850 /* sn: "setct-AuthRevReqTBE" */, 11850 /* ln: "setct-AuthRevReqTBE" */},
+    {11870 /* sn: "setct-AuthRevResTBE" */, 11870 /* ln: "setct-AuthRevResTBE" */},
+    {11890 /* sn: "setct-AuthRevResTBEB" */, 11890 /* ln: "setct-AuthRevResTBEB" */},
+    {11911 /* sn: "setct-CapReqTBE" */, 11911 /* ln: "setct-CapReqTBE" */},
+    {11927 /* sn: "setct-CapReqTBEX" */, 11927 /* ln: "setct-CapReqTBEX" */},
+    {11944 /* sn: "setct-CapResTBE" */, 11944 /* ln: "setct-CapResTBE" */},
+    {11960 /* sn: "setct-CapRevReqTBE" */, 11960 /* ln: "setct-CapRevReqTBE" */},
+    {11979 /* sn: "setct-CapRevReqTBEX" */, 11979 /* ln: "setct-CapRevReqTBEX" */},
+    {11999 /* sn: "setct-CapRevResTBE" */, 11999 /* ln: "setct-CapRevResTBE" */},
+    {12018 /* sn: "setct-CredReqTBE" */, 12018 /* ln: "setct-CredReqTBE" */},
+    {12035 /* sn: "setct-CredReqTBEX" */, 12035 /* ln: "setct-CredReqTBEX" */},
+    {12053 /* sn: "setct-CredResTBE" */, 12053 /* ln: "setct-CredResTBE" */},
+    {12070 /* sn: "setct-CredRevReqTBE" */, 12070 /* ln: "setct-CredRevReqTBE" */},
+    {12090 /* sn: "setct-CredRevReqTBEX" */, 12090 /* ln: "setct-CredRevReqTBEX" */},
+    {12111 /* sn: "setct-CredRevResTBE" */, 12111 /* ln: "setct-CredRevResTBE" */},
+    {12131 /* sn: "setct-BatchAdminReqTBE" */, 12131 /* ln: "setct-BatchAdminReqTBE" */},
+    {12154 /* sn: "setct-BatchAdminResTBE" */, 12154 /* ln: "setct-BatchAdminResTBE" */},
+    {12177 /* sn: "setct-RegFormReqTBE" */, 12177 /* ln: "setct-RegFormReqTBE" */},
+    {12197 /* sn: "setct-CertReqTBE" */, 12197 /* ln: "setct-CertReqTBE" */},
+    {12214 /* sn: "setct-CertReqTBEX" */, 12214 /* ln: "setct-CertReqTBEX" */},
+    {12232 /* sn: "setct-CertResTBE" */, 12232 /* ln: "setct-CertResTBE" */},
+    {12249 /* sn: "setct-CRLNotificationTBS" */, 12249 /* ln: "setct-CRLNotificationTBS" */},
+    {12274 /* sn: "setct-CRLNotificationResTBS" */, 12274 /* ln: "setct-CRLNotificationResTBS" */},
+    {12302 /* sn: "setct-BCIDistributionTBS" */, 12302 /* ln: "setct-BCIDistributionTBS" */},
+    {12327 /* sn: "setext-genCrypt" */, 12343 /* ln: "generic cryptogram" */},
+    {12362 /* sn: "setext-miAuth" */, 12376 /* ln: "merchant initiated auth" */},
+    {12400 /* sn: "setext-pinSecure" */, 12400 /* ln: "setext-pinSecure" */},
+    {12417 /* sn: "setext-pinAny" */, 12417 /* ln: "setext-pinAny" */},
+    {12431 /* sn: "setext-track2" */, 12431 /* ln: "setext-track2" */},
+    {12445 /* sn: "setext-cv" */, 12455 /* ln: "additional verification" */},
+    {12479 /* sn: "set-policy-root" */, 12479 /* ln: "set-policy-root" */},
+    {12495 /* sn: "setCext-hashedRoot" */, 12495 /* ln: "setCext-hashedRoot" */},
+    {12514 /* sn: "setCext-certType" */, 12514 /* ln: "setCext-certType" */},
+    {12531 /* sn: "setCext-merchData" */, 12531 /* ln: "setCext-merchData" */},
+    {12549 /* sn: "setCext-cCertRequired" */, 12549 /* ln: "setCext-cCertRequired" */},
+    {12571 /* sn: "setCext-tunneling" */, 12571 /* ln: "setCext-tunneling" */},
+    {12589 /* sn: "setCext-setExt" */, 12589 /* ln: "setCext-setExt" */},
+    {12604 /* sn: "setCext-setQualf" */, 12604 /* ln: "setCext-setQualf" */},
+    {12621 /* sn: "setCext-PGWYcapabilities" */, 12621 /* ln: "setCext-PGWYcapabilities" */},
+    {12646 /* sn: "setCext-TokenIdentifier" */, 12646 /* ln: "setCext-TokenIdentifier" */},
+    {12670 /* sn: "setCext-Track2Data" */, 12670 /* ln: "setCext-Track2Data" */},
+    {12689 /* sn: "setCext-TokenType" */, 12689 /* ln: "setCext-TokenType" */},
+    {12707 /* sn: "setCext-IssuerCapabilities" */, 12707 /* ln: "setCext-IssuerCapabilities" */},
+    {12734 /* sn: "setAttr-Cert" */, 12734 /* ln: "setAttr-Cert" */},
+    {12747 /* sn: "setAttr-PGWYcap" */, 12763 /* ln: "payment gateway capabilities" */},
+    {12792 /* sn: "setAttr-TokenType" */, 12792 /* ln: "setAttr-TokenType" */},
+    {12810 /* sn: "setAttr-IssCap" */, 12825 /* ln: "issuer capabilities" */},
+    {12845 /* sn: "set-rootKeyThumb" */, 12845 /* ln: "set-rootKeyThumb" */},
+    {12862 /* sn: "set-addPolicy" */, 12862 /* ln: "set-addPolicy" */},
+    {12876 /* sn: "setAttr-Token-EMV" */, 12876 /* ln: "setAttr-Token-EMV" */},
+    {12894 /* sn: "setAttr-Token-B0Prime" */, 12894 /* ln: "setAttr-Token-B0Prime" */},
+    {12916 /* sn: "setAttr-IssCap-CVM" */, 12916 /* ln: "setAttr-IssCap-CVM" */},
+    {12935 /* sn: "setAttr-IssCap-T2" */, 12935 /* ln: "setAttr-IssCap-T2" */},
+    {12953 /* sn: "setAttr-IssCap-Sig" */, 12953 /* ln: "setAttr-IssCap-Sig" */},
+    {12972 /* sn: "setAttr-GenCryptgrm" */, 12992 /* ln: "generate cryptogram" */},
+    {13012 /* sn: "setAttr-T2Enc" */, 13026 /* ln: "encrypted track 2" */},
+    {13044 /* sn: "setAttr-T2cleartxt" */, 13063 /* ln: "cleartext track 2" */},
+    {13081 /* sn: "setAttr-TokICCsig" */, 13099 /* ln: "ICC or token signature" */},
+    {13122 /* sn: "setAttr-SecDevSig" */, 13140 /* ln: "secure device signature" */},
+    {13164 /* sn: "set-brand-IATA-ATA" */, 13164 /* ln: "set-brand-IATA-ATA" */},
+    {13183 /* sn: "set-brand-Diners" */, 13183 /* ln: "set-brand-Diners" */},
+    {13200 /* sn: "set-brand-AmericanExpress" */, 13200 /* ln: "set-brand-AmericanExpress" */},
+    {13226 /* sn: "set-brand-JCB" */, 13226 /* ln: "set-brand-JCB" */},
+    {13240 /* sn: "set-brand-Visa" */, 13240 /* ln: "set-brand-Visa" */},
+    {13255 /* sn: "set-brand-MasterCard" */, 13255 /* ln: "set-brand-MasterCard" */},
+    {13276 /* sn: "set-brand-Novus" */, 13276 /* ln: "set-brand-Novus" */},
+    {13292 /* sn: "DES-CDMF" */, 13301 /* ln: "des-cdmf" */},
+    {13310 /* sn: "rsaOAEPEncryptionSET" */, 13310 /* ln: "rsaOAEPEncryptionSET" */},
+    {13331 /* sn: "ITU-T" */, 13337 /* ln: "itu-t" */},
+    {13343 /* sn: "JOINT-ISO-ITU-T" */, 13359 /* ln: "joint-iso-itu-t" */},
+    {13375 /* sn: "international-organizations" */, 13403 /* ln: "International Organizations" */},
+    {13431 /* sn: "msSmartcardLogin" */, 13448 /* ln: "Microsoft Smartcardlogin" */},
+    {13473 /* sn: "msUPN" */, 13479 /* ln: "Microsoft Universal Principal Name" */},
+    {13514 /* sn: "AES-128-CFB1" */, 13527 /* ln: "aes-128-cfb1" */},
+    {13540 /* sn: "AES-192-CFB1" */, 13553 /* ln: "aes-192-cfb1" */},
+    {13566 /* sn: "AES-256-CFB1" */, 13579 /* ln: "aes-256-cfb1" */},
+    {13592 /* sn: "AES-128-CFB8" */, 13605 /* ln: "aes-128-cfb8" */},
+    {13618 /* sn: "AES-192-CFB8" */, 13631 /* ln: "aes-192-cfb8" */},
+    {13644 /* sn: "AES-256-CFB8" */, 13657 /* ln: "aes-256-cfb8" */},
+    {13670 /* sn: "DES-CFB1" */, 13679 /* ln: "des-cfb1" */},
+    {13688 /* sn: "DES-CFB8" */, 13697 /* ln: "des-cfb8" */},
+    {13706 /* sn: "DES-EDE3-CFB1" */, 13720 /* ln: "des-ede3-cfb1" */},
+    {13734 /* sn: "DES-EDE3-CFB8" */, 13748 /* ln: "des-ede3-cfb8" */},
+    {13762 /* sn: "street" */, 13769 /* ln: "streetAddress" */},
+    {13783 /* sn: "postalCode" */, 13783 /* ln: "postalCode" */},
+    {13794 /* sn: "id-ppl" */, 13794 /* ln: "id-ppl" */},
+    {13801 /* sn: "proxyCertInfo" */, 13815 /* ln: "Proxy Certificate Information" */},
+    {13845 /* sn: "id-ppl-anyLanguage" */, 13864 /* ln: "Any language" */},
+    {13877 /* sn: "id-ppl-inheritAll" */, 13895 /* ln: "Inherit all" */},
+    {13907 /* sn: "nameConstraints" */, 13923 /* ln: "X509v3 Name Constraints" */},
+    {13947 /* sn: "id-ppl-independent" */, 13966 /* ln: "Independent" */},
+    {13978 /* sn: "RSA-SHA256" */, 13989 /* ln: "sha256WithRSAEncryption" */},
+    {14013 /* sn: "RSA-SHA384" */, 14024 /* ln: "sha384WithRSAEncryption" */},
+    {14048 /* sn: "RSA-SHA512" */, 14059 /* ln: "sha512WithRSAEncryption" */},
+    {14083 /* sn: "RSA-SHA224" */, 14094 /* ln: "sha224WithRSAEncryption" */},
+    {14118 /* sn: "SHA256" */, 14125 /* ln: "sha256" */},
+    {14132 /* sn: "SHA384" */, 14139 /* ln: "sha384" */},
+    {14146 /* sn: "SHA512" */, 14153 /* ln: "sha512" */},
+    {14160 /* sn: "SHA224" */, 14167 /* ln: "sha224" */},
+    {14174 /* sn: "identified-organization" */, 14174 /* ln: "identified-organization" */},
+    {14198 /* sn: "certicom-arc" */, 14198 /* ln: "certicom-arc" */},
+    {14211 /* sn: "wap" */, 14211 /* ln: "wap" */},
+    {14215 /* sn: "wap-wsg" */, 14215 /* ln: "wap-wsg" */},
+    {14223 /* sn: "id-characteristic-two-basis" */, 14223 /* ln: "id-characteristic-two-basis" */},
+    {14251 /* sn: "onBasis" */, 14251 /* ln: "onBasis" */},
+    {14259 /* sn: "tpBasis" */, 14259 /* ln: "tpBasis" */},
+    {14267 /* sn: "ppBasis" */, 14267 /* ln: "ppBasis" */},
+    {14275 /* sn: "c2pnb163v1" */, 14275 /* ln: "c2pnb163v1" */},
+    {14286 /* sn: "c2pnb163v2" */, 14286 /* ln: "c2pnb163v2" */},
+    {14297 /* sn: "c2pnb163v3" */, 14297 /* ln: "c2pnb163v3" */},
+    {14308 /* sn: "c2pnb176v1" */, 14308 /* ln: "c2pnb176v1" */},
+    {14319 /* sn: "c2tnb191v1" */, 14319 /* ln: "c2tnb191v1" */},
+    {14330 /* sn: "c2tnb191v2" */, 14330 /* ln: "c2tnb191v2" */},
+    {14341 /* sn: "c2tnb191v3" */, 14341 /* ln: "c2tnb191v3" */},
+    {14352 /* sn: "c2onb191v4" */, 14352 /* ln: "c2onb191v4" */},
+    {14363 /* sn: "c2onb191v5" */, 14363 /* ln: "c2onb191v5" */},
+    {14374 /* sn: "c2pnb208w1" */, 14374 /* ln: "c2pnb208w1" */},
+    {14385 /* sn: "c2tnb239v1" */, 14385 /* ln: "c2tnb239v1" */},
+    {14396 /* sn: "c2tnb239v2" */, 14396 /* ln: "c2tnb239v2" */},
+    {14407 /* sn: "c2tnb239v3" */, 14407 /* ln: "c2tnb239v3" */},
+    {14418 /* sn: "c2onb239v4" */, 14418 /* ln: "c2onb239v4" */},
+    {14429 /* sn: "c2onb239v5" */, 14429 /* ln: "c2onb239v5" */},
+    {14440 /* sn: "c2pnb272w1" */, 14440 /* ln: "c2pnb272w1" */},
+    {14451 /* sn: "c2pnb304w1" */, 14451 /* ln: "c2pnb304w1" */},
+    {14462 /* sn: "c2tnb359v1" */, 14462 /* ln: "c2tnb359v1" */},
+    {14473 /* sn: "c2pnb368w1" */, 14473 /* ln: "c2pnb368w1" */},
+    {14484 /* sn: "c2tnb431r1" */, 14484 /* ln: "c2tnb431r1" */},
+    {14495 /* sn: "secp112r1" */, 14495 /* ln: "secp112r1" */},
+    {14505 /* sn: "secp112r2" */, 14505 /* ln: "secp112r2" */},
+    {14515 /* sn: "secp128r1" */, 14515 /* ln: "secp128r1" */},
+    {14525 /* sn: "secp128r2" */, 14525 /* ln: "secp128r2" */},
+    {14535 /* sn: "secp160k1" */, 14535 /* ln: "secp160k1" */},
+    {14545 /* sn: "secp160r1" */, 14545 /* ln: "secp160r1" */},
+    {14555 /* sn: "secp160r2" */, 14555 /* ln: "secp160r2" */},
+    {14565 /* sn: "secp192k1" */, 14565 /* ln: "secp192k1" */},
+    {14575 /* sn: "secp224k1" */, 14575 /* ln: "secp224k1" */},
+    {14585 /* sn: "secp224r1" */, 14585 /* ln: "secp224r1" */},
+    {14595 /* sn: "secp256k1" */, 14595 /* ln: "secp256k1" */},
+    {14605 /* sn: "secp384r1" */, 14605 /* ln: "secp384r1" */},
+    {14615 /* sn: "secp521r1" */, 14615 /* ln: "secp521r1" */},
+    {14625 /* sn: "sect113r1" */, 14625 /* ln: "sect113r1" */},
+    {14635 /* sn: "sect113r2" */, 14635 /* ln: "sect113r2" */},
+    {14645 /* sn: "sect131r1" */, 14645 /* ln: "sect131r1" */},
+    {14655 /* sn: "sect131r2" */, 14655 /* ln: "sect131r2" */},
+    {14665 /* sn: "sect163k1" */, 14665 /* ln: "sect163k1" */},
+    {14675 /* sn: "sect163r1" */, 14675 /* ln: "sect163r1" */},
+    {14685 /* sn: "sect163r2" */, 14685 /* ln: "sect163r2" */},
+    {14695 /* sn: "sect193r1" */, 14695 /* ln: "sect193r1" */},
+    {14705 /* sn: "sect193r2" */, 14705 /* ln: "sect193r2" */},
+    {14715 /* sn: "sect233k1" */, 14715 /* ln: "sect233k1" */},
+    {14725 /* sn: "sect233r1" */, 14725 /* ln: "sect233r1" */},
+    {14735 /* sn: "sect239k1" */, 14735 /* ln: "sect239k1" */},
+    {14745 /* sn: "sect283k1" */, 14745 /* ln: "sect283k1" */},
+    {14755 /* sn: "sect283r1" */, 14755 /* ln: "sect283r1" */},
+    {14765 /* sn: "sect409k1" */, 14765 /* ln: "sect409k1" */},
+    {14775 /* sn: "sect409r1" */, 14775 /* ln: "sect409r1" */},
+    {14785 /* sn: "sect571k1" */, 14785 /* ln: "sect571k1" */},
+    {14795 /* sn: "sect571r1" */, 14795 /* ln: "sect571r1" */},
+    {14805 /* sn: "wap-wsg-idm-ecid-wtls1" */, 14805 /* ln: "wap-wsg-idm-ecid-wtls1" */},
+    {14828 /* sn: "wap-wsg-idm-ecid-wtls3" */, 14828 /* ln: "wap-wsg-idm-ecid-wtls3" */},
+    {14851 /* sn: "wap-wsg-idm-ecid-wtls4" */, 14851 /* ln: "wap-wsg-idm-ecid-wtls4" */},
+    {14874 /* sn: "wap-wsg-idm-ecid-wtls5" */, 14874 /* ln: "wap-wsg-idm-ecid-wtls5" */},
+    {14897 /* sn: "wap-wsg-idm-ecid-wtls6" */, 14897 /* ln: "wap-wsg-idm-ecid-wtls6" */},
+    {14920 /* sn: "wap-wsg-idm-ecid-wtls7" */, 14920 /* ln: "wap-wsg-idm-ecid-wtls7" */},
+    {14943 /* sn: "wap-wsg-idm-ecid-wtls8" */, 14943 /* ln: "wap-wsg-idm-ecid-wtls8" */},
+    {14966 /* sn: "wap-wsg-idm-ecid-wtls9" */, 14966 /* ln: "wap-wsg-idm-ecid-wtls9" */},
+    {14989 /* sn: "wap-wsg-idm-ecid-wtls10" */, 14989 /* ln: "wap-wsg-idm-ecid-wtls10" */},
+    {15013 /* sn: "wap-wsg-idm-ecid-wtls11" */, 15013 /* ln: "wap-wsg-idm-ecid-wtls11" */},
+    {15037 /* sn: "wap-wsg-idm-ecid-wtls12" */, 15037 /* ln: "wap-wsg-idm-ecid-wtls12" */},
+    {15061 /* sn: "anyPolicy" */, 15071 /* ln: "X509v3 Any Policy" */},
+    {15089 /* sn: "policyMappings" */, 15104 /* ln: "X509v3 Policy Mappings" */},
+    {15127 /* sn: "inhibitAnyPolicy" */, 15144 /* ln: "X509v3 Inhibit Any Policy" */},
+    {15170 /* sn: "Oakley-EC2N-3" */, 15184 /* ln: "ipsec3" */},
+    {15191 /* sn: "Oakley-EC2N-4" */, 15205 /* ln: "ipsec4" */},
+    {15212 /* sn: "CAMELLIA-128-CBC" */, 15229 /* ln: "camellia-128-cbc" */},
+    {15246 /* sn: "CAMELLIA-192-CBC" */, 15263 /* ln: "camellia-192-cbc" */},
+    {15280 /* sn: "CAMELLIA-256-CBC" */, 15297 /* ln: "camellia-256-cbc" */},
+    {15314 /* sn: "CAMELLIA-128-ECB" */, 15331 /* ln: "camellia-128-ecb" */},
+    {15348 /* sn: "CAMELLIA-192-ECB" */, 15365 /* ln: "camellia-192-ecb" */},
+    {15382 /* sn: "CAMELLIA-256-ECB" */, 15399 /* ln: "camellia-256-ecb" */},
+    {15416 /* sn: "CAMELLIA-128-CFB" */, 15433 /* ln: "camellia-128-cfb" */},
+    {15450 /* sn: "CAMELLIA-192-CFB" */, 15467 /* ln: "camellia-192-cfb" */},
+    {15484 /* sn: "CAMELLIA-256-CFB" */, 15501 /* ln: "camellia-256-cfb" */},
+    {15518 /* sn: "CAMELLIA-128-CFB1" */, 15536 /* ln: "camellia-128-cfb1" */},
+    {15554 /* sn: "CAMELLIA-192-CFB1" */, 15572 /* ln: "camellia-192-cfb1" */},
+    {15590 /* sn: "CAMELLIA-256-CFB1" */, 15608 /* ln: "camellia-256-cfb1" */},
+    {15626 /* sn: "CAMELLIA-128-CFB8" */, 15644 /* ln: "camellia-128-cfb8" */},
+    {15662 /* sn: "CAMELLIA-192-CFB8" */, 15680 /* ln: "camellia-192-cfb8" */},
+    {15698 /* sn: "CAMELLIA-256-CFB8" */, 15716 /* ln: "camellia-256-cfb8" */},
+    {15734 /* sn: "CAMELLIA-128-OFB" */, 15751 /* ln: "camellia-128-ofb" */},
+    {15768 /* sn: "CAMELLIA-192-OFB" */, 15785 /* ln: "camellia-192-ofb" */},
+    {15802 /* sn: "CAMELLIA-256-OFB" */, 15819 /* ln: "camellia-256-ofb" */},
+    {15836 /* sn: "subjectDirectoryAttributes" */, 15863 /* ln: "X509v3 Subject Directory Attributes" */},
+    {15899 /* sn: "issuingDistributionPoint" */, 15924 /* ln: "X509v3 Issuing Distribution Point" */},
+    {15958 /* sn: "certificateIssuer" */, 15976 /* ln: "X509v3 Certificate Issuer" */},
+    {kInvalidNameOffset, kInvalidNameOffset},
+    {16002 /* sn: "KISA" */, 16007 /* ln: "kisa" */},
+    {kInvalidNameOffset, kInvalidNameOffset},
+    {kInvalidNameOffset, kInvalidNameOffset},
+    {16012 /* sn: "SEED-ECB" */, 16021 /* ln: "seed-ecb" */},
+    {16030 /* sn: "SEED-CBC" */, 16039 /* ln: "seed-cbc" */},
+    {16048 /* sn: "SEED-OFB" */, 16057 /* ln: "seed-ofb" */},
+    {16066 /* sn: "SEED-CFB" */, 16075 /* ln: "seed-cfb" */},
+    {16084 /* sn: "HMAC-MD5" */, 16093 /* ln: "hmac-md5" */},
+    {16102 /* sn: "HMAC-SHA1" */, 16112 /* ln: "hmac-sha1" */},
+    {16122 /* sn: "id-PasswordBasedMAC" */, 16142 /* ln: "password based MAC" */},
+    {16161 /* sn: "id-DHBasedMac" */, 16175 /* ln: "Diffie-Hellman based MAC" */},
+    {16200 /* sn: "id-it-suppLangTags" */, 16200 /* ln: "id-it-suppLangTags" */},
+    {16219 /* sn: "caRepository" */, 16232 /* ln: "CA Repository" */},
+    {16246 /* sn: "id-smime-ct-compressedData" */, 16246 /* ln: "id-smime-ct-compressedData" */},
+    {16273 /* sn: "id-ct-asciiTextWithCRLF" */, 16273 /* ln: "id-ct-asciiTextWithCRLF" */},
+    {16297 /* sn: "id-aes128-wrap" */, 16297 /* ln: "id-aes128-wrap" */},
+    {16312 /* sn: "id-aes192-wrap" */, 16312 /* ln: "id-aes192-wrap" */},
+    {16327 /* sn: "id-aes256-wrap" */, 16327 /* ln: "id-aes256-wrap" */},
+    {16342 /* sn: "ecdsa-with-Recommended" */, 16342 /* ln: "ecdsa-with-Recommended" */},
+    {16365 /* sn: "ecdsa-with-Specified" */, 16365 /* ln: "ecdsa-with-Specified" */},
+    {16386 /* sn: "ecdsa-with-SHA224" */, 16386 /* ln: "ecdsa-with-SHA224" */},
+    {16404 /* sn: "ecdsa-with-SHA256" */, 16404 /* ln: "ecdsa-with-SHA256" */},
+    {16422 /* sn: "ecdsa-with-SHA384" */, 16422 /* ln: "ecdsa-with-SHA384" */},
+    {16440 /* sn: "ecdsa-with-SHA512" */, 16440 /* ln: "ecdsa-with-SHA512" */},
+    {16458 /* sn: "hmacWithMD5" */, 16458 /* ln: "hmacWithMD5" */},
+    {16470 /* sn: "hmacWithSHA224" */, 16470 /* ln: "hmacWithSHA224" */},
+    {16485 /* sn: "hmacWithSHA256" */, 16485 /* ln: "hmacWithSHA256" */},
+    {16500 /* sn: "hmacWithSHA384" */, 16500 /* ln: "hmacWithSHA384" */},
+    {16515 /* sn: "hmacWithSHA512" */, 16515 /* ln: "hmacWithSHA512" */},
+    {16530 /* sn: "dsa_with_SHA224" */, 16530 /* ln: "dsa_with_SHA224" */},
+    {16546 /* sn: "dsa_with_SHA256" */, 16546 /* ln: "dsa_with_SHA256" */},
+    {16562 /* sn: "whirlpool" */, 16562 /* ln: "whirlpool" */},
+    {16572 /* sn: "cryptopro" */, 16572 /* ln: "cryptopro" */},
+    {16582 /* sn: "cryptocom" */, 16582 /* ln: "cryptocom" */},
+    {16592 /* sn: "id-GostR3411-94-with-GostR3410-2001" */, 16628 /* ln: "GOST R 34.11-94 with GOST R 34.10-2001" */},
+    {16667 /* sn: "id-GostR3411-94-with-GostR3410-94" */, 16701 /* ln: "GOST R 34.11-94 with GOST R 34.10-94" */},
+    {16738 /* sn: "md_gost94" */, 16748 /* ln: "GOST R 34.11-94" */},
+    {16764 /* sn: "id-HMACGostR3411-94" */, 16784 /* ln: "HMAC GOST 34.11-94" */},
+    {16803 /* sn: "gost2001" */, 16812 /* ln: "GOST R 34.10-2001" */},
+    {16830 /* sn: "gost94" */, 16837 /* ln: "GOST R 34.10-94" */},
+    {16853 /* sn: "gost89" */, 16860 /* ln: "GOST 28147-89" */},
+    {16874 /* sn: "gost89-cnt" */, 16874 /* ln: "gost89-cnt" */},
+    {16885 /* sn: "gost-mac" */, 16894 /* ln: "GOST 28147-89 MAC" */},
+    {16912 /* sn: "prf-gostr3411-94" */, 16929 /* ln: "GOST R 34.11-94 PRF" */},
+    {16949 /* sn: "id-GostR3410-2001DH" */, 16969 /* ln: "GOST R 34.10-2001 DH" */},
+    {16990 /* sn: "id-GostR3410-94DH" */, 17008 /* ln: "GOST R 34.10-94 DH" */},
+    {17027 /* sn: "id-Gost28147-89-CryptoPro-KeyMeshing" */, 17027 /* ln: "id-Gost28147-89-CryptoPro-KeyMeshing" */},
+    {17064 /* sn: "id-Gost28147-89-None-KeyMeshing" */, 17064 /* ln: "id-Gost28147-89-None-KeyMeshing" */},
+    {17096 /* sn: "id-GostR3411-94-TestParamSet" */, 17096 /* ln: "id-GostR3411-94-TestParamSet" */},
+    {17125 /* sn: "id-GostR3411-94-CryptoProParamSet" */, 17125 /* ln: "id-GostR3411-94-CryptoProParamSet" */},
+    {17159 /* sn: "id-Gost28147-89-TestParamSet" */, 17159 /* ln: "id-Gost28147-89-TestParamSet" */},
+    {17188 /* sn: "id-Gost28147-89-CryptoPro-A-ParamSet" */, 17188 /* ln: "id-Gost28147-89-CryptoPro-A-ParamSet" */},
+    {17225 /* sn: "id-Gost28147-89-CryptoPro-B-ParamSet" */, 17225 /* ln: "id-Gost28147-89-CryptoPro-B-ParamSet" */},
+    {17262 /* sn: "id-Gost28147-89-CryptoPro-C-ParamSet" */, 17262 /* ln: "id-Gost28147-89-CryptoPro-C-ParamSet" */},
+    {17299 /* sn: "id-Gost28147-89-CryptoPro-D-ParamSet" */, 17299 /* ln: "id-Gost28147-89-CryptoPro-D-ParamSet" */},
+    {17336 /* sn: "id-Gost28147-89-CryptoPro-Oscar-1-1-ParamSet" */, 17336 /* ln: "id-Gost28147-89-CryptoPro-Oscar-1-1-ParamSet" */},
+    {17381 /* sn: "id-Gost28147-89-CryptoPro-Oscar-1-0-ParamSet" */, 17381 /* ln: "id-Gost28147-89-CryptoPro-Oscar-1-0-ParamSet" */},
+    {17426 /* sn: "id-Gost28147-89-CryptoPro-RIC-1-ParamSet" */, 17426 /* ln: "id-Gost28147-89-CryptoPro-RIC-1-ParamSet" */},
+    {17467 /* sn: "id-GostR3410-94-TestParamSet" */, 17467 /* ln: "id-GostR3410-94-TestParamSet" */},
+    {17496 /* sn: "id-GostR3410-94-CryptoPro-A-ParamSet" */, 17496 /* ln: "id-GostR3410-94-CryptoPro-A-ParamSet" */},
+    {17533 /* sn: "id-GostR3410-94-CryptoPro-B-ParamSet" */, 17533 /* ln: "id-GostR3410-94-CryptoPro-B-ParamSet" */},
+    {17570 /* sn: "id-GostR3410-94-CryptoPro-C-ParamSet" */, 17570 /* ln: "id-GostR3410-94-CryptoPro-C-ParamSet" */},
+    {17607 /* sn: "id-GostR3410-94-CryptoPro-D-ParamSet" */, 17607 /* ln: "id-GostR3410-94-CryptoPro-D-ParamSet" */},
+    {17644 /* sn: "id-GostR3410-94-CryptoPro-XchA-ParamSet" */, 17644 /* ln: "id-GostR3410-94-CryptoPro-XchA-ParamSet" */},
+    {17684 /* sn: "id-GostR3410-94-CryptoPro-XchB-ParamSet" */, 17684 /* ln: "id-GostR3410-94-CryptoPro-XchB-ParamSet" */},
+    {17724 /* sn: "id-GostR3410-94-CryptoPro-XchC-ParamSet" */, 17724 /* ln: "id-GostR3410-94-CryptoPro-XchC-ParamSet" */},
+    {17764 /* sn: "id-GostR3410-2001-TestParamSet" */, 17764 /* ln: "id-GostR3410-2001-TestParamSet" */},
+    {17795 /* sn: "id-GostR3410-2001-CryptoPro-A-ParamSet" */, 17795 /* ln: "id-GostR3410-2001-CryptoPro-A-ParamSet" */},
+    {17834 /* sn: "id-GostR3410-2001-CryptoPro-B-ParamSet" */, 17834 /* ln: "id-GostR3410-2001-CryptoPro-B-ParamSet" */},
+    {17873 /* sn: "id-GostR3410-2001-CryptoPro-C-ParamSet" */, 17873 /* ln: "id-GostR3410-2001-CryptoPro-C-ParamSet" */},
+    {17912 /* sn: "id-GostR3410-2001-CryptoPro-XchA-ParamSet" */, 17912 /* ln: "id-GostR3410-2001-CryptoPro-XchA-ParamSet" */},
+    {17954 /* sn: "id-GostR3410-2001-CryptoPro-XchB-ParamSet" */, 17954 /* ln: "id-GostR3410-2001-CryptoPro-XchB-ParamSet" */},
+    {17996 /* sn: "id-GostR3410-94-a" */, 17996 /* ln: "id-GostR3410-94-a" */},
+    {18014 /* sn: "id-GostR3410-94-aBis" */, 18014 /* ln: "id-GostR3410-94-aBis" */},
+    {18035 /* sn: "id-GostR3410-94-b" */, 18035 /* ln: "id-GostR3410-94-b" */},
+    {18053 /* sn: "id-GostR3410-94-bBis" */, 18053 /* ln: "id-GostR3410-94-bBis" */},
+    {18074 /* sn: "id-Gost28147-89-cc" */, 18093 /* ln: "GOST 28147-89 Cryptocom ParamSet" */},
+    {18126 /* sn: "gost94cc" */, 18135 /* ln: "GOST 34.10-94 Cryptocom" */},
+    {18159 /* sn: "gost2001cc" */, 18170 /* ln: "GOST 34.10-2001 Cryptocom" */},
+    {18196 /* sn: "id-GostR3411-94-with-GostR3410-94-cc" */, 18233 /* ln: "GOST R 34.11-94 with GOST R 34.10-94 Cryptocom" */},
+    {18280 /* sn: "id-GostR3411-94-with-GostR3410-2001-cc" */, 18319 /* ln: "GOST R 34.11-94 with GOST R 34.10-2001 Cryptocom" */},
+    {18368 /* sn: "id-GostR3410-2001-ParamSet-cc" */, 18398 /* ln: "GOST R 3410-2001 Parameter Set Cryptocom" */},
+    {18439 /* sn: "HMAC" */, 18444 /* ln: "hmac" */},
+    {18449 /* sn: "LocalKeySet" */, 18461 /* ln: "Microsoft Local Key set" */},
+    {18485 /* sn: "freshestCRL" */, 18497 /* ln: "X509v3 Freshest CRL" */},
+    {18517 /* sn: "id-on-permanentIdentifier" */, 18543 /* ln: "Permanent Identifier" */},
+    {18564 /* sn: "searchGuide" */, 18564 /* ln: "searchGuide" */},
+    {18576 /* sn: "businessCategory" */, 18576 /* ln: "businessCategory" */},
+    {18593 /* sn: "postalAddress" */, 18593 /* ln: "postalAddress" */},
+    {18607 /* sn: "postOfficeBox" */, 18607 /* ln: "postOfficeBox" */},
+    {18621 /* sn: "physicalDeliveryOfficeName" */, 18621 /* ln: "physicalDeliveryOfficeName" */},
+    {18648 /* sn: "telephoneNumber" */, 18648 /* ln: "telephoneNumber" */},
+    {18664 /* sn: "telexNumber" */, 18664 /* ln: "telexNumber" */},
+    {18676 /* sn: "teletexTerminalIdentifier" */, 18676 /* ln: "teletexTerminalIdentifier" */},
+    {18702 /* sn: "facsimileTelephoneNumber" */, 18702 /* ln: "facsimileTelephoneNumber" */},
+    {18727 /* sn: "x121Address" */, 18727 /* ln: "x121Address" */},
+    {18739 /* sn: "internationaliSDNNumber" */, 18739 /* ln: "internationaliSDNNumber" */},
+    {18763 /* sn: "registeredAddress" */, 18763 /* ln: "registeredAddress" */},
+    {18781 /* sn: "destinationIndicator" */, 18781 /* ln: "destinationIndicator" */},
+    {18802 /* sn: "preferredDeliveryMethod" */, 18802 /* ln: "preferredDeliveryMethod" */},
+    {18826 /* sn: "presentationAddress" */, 18826 /* ln: "presentationAddress" */},
+    {18846 /* sn: "supportedApplicationContext" */, 18846 /* ln: "supportedApplicationContext" */},
+    {18874 /* sn: "member" */, 18874 /* ln: "member" */},
+    {18881 /* sn: "owner" */, 18881 /* ln: "owner" */},
+    {18887 /* sn: "roleOccupant" */, 18887 /* ln: "roleOccupant" */},
+    {18900 /* sn: "seeAlso" */, 18900 /* ln: "seeAlso" */},
+    {18908 /* sn: "userPassword" */, 18908 /* ln: "userPassword" */},
+    {18921 /* sn: "userCertificate" */, 18921 /* ln: "userCertificate" */},
+    {18937 /* sn: "cACertificate" */, 18937 /* ln: "cACertificate" */},
+    {18951 /* sn: "authorityRevocationList" */, 18951 /* ln: "authorityRevocationList" */},
+    {18975 /* sn: "certificateRevocationList" */, 18975 /* ln: "certificateRevocationList" */},
+    {19001 /* sn: "crossCertificatePair" */, 19001 /* ln: "crossCertificatePair" */},
+    {19022 /* sn: "enhancedSearchGuide" */, 19022 /* ln: "enhancedSearchGuide" */},
+    {19042 /* sn: "protocolInformation" */, 19042 /* ln: "protocolInformation" */},
+    {19062 /* sn: "distinguishedName" */, 19062 /* ln: "distinguishedName" */},
+    {19080 /* sn: "uniqueMember" */, 19080 /* ln: "uniqueMember" */},
+    {19093 /* sn: "houseIdentifier" */, 19093 /* ln: "houseIdentifier" */},
+    {19109 /* sn: "supportedAlgorithms" */, 19109 /* ln: "supportedAlgorithms" */},
+    {19129 /* sn: "deltaRevocationList" */, 19129 /* ln: "deltaRevocationList" */},
+    {19149 /* sn: "dmdName" */, 19149 /* ln: "dmdName" */},
+    {19157 /* sn: "id-alg-PWRI-KEK" */, 19157 /* ln: "id-alg-PWRI-KEK" */},
+    {19173 /* sn: "CMAC" */, 19178 /* ln: "cmac" */},
+    {19183 /* sn: "id-aes128-GCM" */, 19197 /* ln: "aes-128-gcm" */},
+    {19209 /* sn: "id-aes128-CCM" */, 19223 /* ln: "aes-128-ccm" */},
+    {19235 /* sn: "id-aes128-wrap-pad" */, 19235 /* ln: "id-aes128-wrap-pad" */},
+    {19254 /* sn: "id-aes192-GCM" */, 19268 /* ln: "aes-192-gcm" */},
+    {19280 /* sn: "id-aes192-CCM" */, 19294 /* ln: "aes-192-ccm" */},
+    {19306 /* sn: "id-aes192-wrap-pad" */, 19306 /* ln: "id-aes192-wrap-pad" */},
+    {19325 /* sn: "id-aes256-GCM" */, 19339 /* ln: "aes-256-gcm" */},
+    {19351 /* sn: "id-aes256-CCM" */, 19365 /* ln: "aes-256-ccm" */},
+    {19377 /* sn: "id-aes256-wrap-pad" */, 19377 /* ln: "id-aes256-wrap-pad" */},
+    {19396 /* sn: "AES-128-CTR" */, 19408 /* ln: "aes-128-ctr" */},
+    {19420 /* sn: "AES-192-CTR" */, 19432 /* ln: "aes-192-ctr" */},
+    {19444 /* sn: "AES-256-CTR" */, 19456 /* ln: "aes-256-ctr" */},
+    {19468 /* sn: "id-camellia128-wrap" */, 19468 /* ln: "id-camellia128-wrap" */},
+    {19488 /* sn: "id-camellia192-wrap" */, 19488 /* ln: "id-camellia192-wrap" */},
+    {19508 /* sn: "id-camellia256-wrap" */, 19508 /* ln: "id-camellia256-wrap" */},
+    {19528 /* sn: "anyExtendedKeyUsage" */, 19548 /* ln: "Any Extended Key Usage" */},
+    {19571 /* sn: "MGF1" */, 19576 /* ln: "mgf1" */},
+    {19581 /* sn: "RSASSA-PSS" */, 19592 /* ln: "rsassaPss" */},
+    {19602 /* sn: "AES-128-XTS" */, 19614 /* ln: "aes-128-xts" */},
+    {19626 /* sn: "AES-256-XTS" */, 19638 /* ln: "aes-256-xts" */},
+    {19650 /* sn: "RC4-HMAC-MD5" */, 19663 /* ln: "rc4-hmac-md5" */},
+    {19676 /* sn: "AES-128-CBC-HMAC-SHA1" */, 19698 /* ln: "aes-128-cbc-hmac-sha1" */},
+    {19720 /* sn: "AES-192-CBC-HMAC-SHA1" */, 19742 /* ln: "aes-192-cbc-hmac-sha1" */},
+    {19764 /* sn: "AES-256-CBC-HMAC-SHA1" */, 19786 /* ln: "aes-256-cbc-hmac-sha1" */},
+    {19808 /* sn: "RSAES-OAEP" */, 19819 /* ln: "rsaesOaep" */},
+    {19829 /* sn: "dhpublicnumber" */, 19844 /* ln: "X9.42 DH" */},
+    {19853 /* sn: "brainpoolP160r1" */, 19853 /* ln: "brainpoolP160r1" */},
+    {19869 /* sn: "brainpoolP160t1" */, 19869 /* ln: "brainpoolP160t1" */},
+    {19885 /* sn: "brainpoolP192r1" */, 19885 /* ln: "brainpoolP192r1" */},
+    {19901 /* sn: "brainpoolP192t1" */, 19901 /* ln: "brainpoolP192t1" */},
+    {19917 /* sn: "brainpoolP224r1" */, 19917 /* ln: "brainpoolP224r1" */},
+    {19933 /* sn: "brainpoolP224t1" */, 19933 /* ln: "brainpoolP224t1" */},
+    {19949 /* sn: "brainpoolP256r1" */, 19949 /* ln: "brainpoolP256r1" */},
+    {19965 /* sn: "brainpoolP256t1" */, 19965 /* ln: "brainpoolP256t1" */},
+    {19981 /* sn: "brainpoolP320r1" */, 19981 /* ln: "brainpoolP320r1" */},
+    {19997 /* sn: "brainpoolP320t1" */, 19997 /* ln: "brainpoolP320t1" */},
+    {20013 /* sn: "brainpoolP384r1" */, 20013 /* ln: "brainpoolP384r1" */},
+    {20029 /* sn: "brainpoolP384t1" */, 20029 /* ln: "brainpoolP384t1" */},
+    {20045 /* sn: "brainpoolP512r1" */, 20045 /* ln: "brainpoolP512r1" */},
+    {20061 /* sn: "brainpoolP512t1" */, 20061 /* ln: "brainpoolP512t1" */},
+    {20077 /* sn: "PSPECIFIED" */, 20088 /* ln: "pSpecified" */},
+    {20099 /* sn: "dhSinglePass-stdDH-sha1kdf-scheme" */, 20099 /* ln: "dhSinglePass-stdDH-sha1kdf-scheme" */},
+    {20133 /* sn: "dhSinglePass-stdDH-sha224kdf-scheme" */, 20133 /* ln: "dhSinglePass-stdDH-sha224kdf-scheme" */},
+    {20169 /* sn: "dhSinglePass-stdDH-sha256kdf-scheme" */, 20169 /* ln: "dhSinglePass-stdDH-sha256kdf-scheme" */},
+    {20205 /* sn: "dhSinglePass-stdDH-sha384kdf-scheme" */, 20205 /* ln: "dhSinglePass-stdDH-sha384kdf-scheme" */},
+    {20241 /* sn: "dhSinglePass-stdDH-sha512kdf-scheme" */, 20241 /* ln: "dhSinglePass-stdDH-sha512kdf-scheme" */},
+    {20277 /* sn: "dhSinglePass-cofactorDH-sha1kdf-scheme" */, 20277 /* ln: "dhSinglePass-cofactorDH-sha1kdf-scheme" */},
+    {20316 /* sn: "dhSinglePass-cofactorDH-sha224kdf-scheme" */, 20316 /* ln: "dhSinglePass-cofactorDH-sha224kdf-scheme" */},
+    {20357 /* sn: "dhSinglePass-cofactorDH-sha256kdf-scheme" */, 20357 /* ln: "dhSinglePass-cofactorDH-sha256kdf-scheme" */},
+    {20398 /* sn: "dhSinglePass-cofactorDH-sha384kdf-scheme" */, 20398 /* ln: "dhSinglePass-cofactorDH-sha384kdf-scheme" */},
+    {20439 /* sn: "dhSinglePass-cofactorDH-sha512kdf-scheme" */, 20439 /* ln: "dhSinglePass-cofactorDH-sha512kdf-scheme" */},
+    {20480 /* sn: "dh-std-kdf" */, 20480 /* ln: "dh-std-kdf" */},
+    {20491 /* sn: "dh-cofactor-kdf" */, 20491 /* ln: "dh-cofactor-kdf" */},
+    {20507 /* sn: "X25519" */, 20507 /* ln: "X25519" */},
+    {20514 /* sn: "ED25519" */, 20514 /* ln: "ED25519" */},
+    {20522 /* sn: "ChaCha20-Poly1305" */, 20540 /* ln: "chacha20-poly1305" */},
+    {20558 /* sn: "KxRSA" */, 20564 /* ln: "kx-rsa" */},
+    {20571 /* sn: "KxECDHE" */, 20579 /* ln: "kx-ecdhe" */},
+    {20588 /* sn: "KxPSK" */, 20594 /* ln: "kx-psk" */},
+    {20601 /* sn: "AuthRSA" */, 20609 /* ln: "auth-rsa" */},
+    {20618 /* sn: "AuthECDSA" */, 20628 /* ln: "auth-ecdsa" */},
+    {20639 /* sn: "AuthPSK" */, 20647 /* ln: "auth-psk" */},
+    {20656 /* sn: "KxANY" */, 20662 /* ln: "kx-any" */},
+    {20669 /* sn: "AuthANY" */, 20677 /* ln: "auth-any" */},
+    {kInvalidNameOffset, kInvalidNameOffset},
+    {20686 /* sn: "ED448" */, 20686 /* ln: "ED448" */},
+    {20692 /* sn: "X448" */, 20692 /* ln: "X448" */},
+    {20697 /* sn: "SHA512-256" */, 20708 /* ln: "sha512-256" */},
+    {20719 /* sn: "HKDF" */, 20724 /* ln: "hkdf" */},
+    {20729 /* sn: "X25519Kyber768Draft00" */, 20729 /* ln: "X25519Kyber768Draft00" */},
+    {20751 /* sn: "X25519MLKEM768" */, 20751 /* ln: "X25519MLKEM768" */},
+    {20766 /* sn: "id-alg-ml-kem-1024" */, 20785 /* ln: "ML-KEM-1024" */},
+    {20797 /* sn: "id-ml-dsa-44" */, 20810 /* ln: "ML-DSA-44" */},
+    {20820 /* sn: "id-ml-dsa-65" */, 20833 /* ln: "ML-DSA-65" */},
+    {20843 /* sn: "id-ml-dsa-87" */, 20856 /* ln: "ML-DSA-87" */},
+    {20866 /* sn: "id-alg-ml-kem-768" */, 20884 /* ln: "ML-KEM-768" */},
+    {kInvalidNameOffset, kInvalidNameOffset},
+    {20895 /* sn: "X-Wing" */, 20895 /* ln: "X-Wing" */},
+    {20902 /* sn: "id-slh-dsa-sha2-128s" */, 20923 /* ln: "SLH-DSA-SHA2-128s" */},
+    {20941 /* sn: "id-slh-dsa-shake-256f" */, 20963 /* ln: "SLH-DSA-SHAKE-256f" */},
+    {20982 /* sn: "id-hash-slh-dsa-sha2-128s-with-sha256" */, 21020 /* ln: "SLH-DSA-SHA2-128s-WITH-SHA256" */},
+    {21050 /* sn: "alg-mtcProof" */, 21050 /* ln: "alg-mtcProof" */},
+    {21063 /* sn: "rdna-trustAnchorID" */, 21063 /* ln: "rdna-trustAnchorID" */},
+    {21082 /* sn: "pe-mtcCertificationAuthority-SHA256" */, 21082 /* ln: "pe-mtcCertificationAuthority-SHA256" */},
+    {21118 /* sn: "alg-unsigned" */, 21118 /* ln: "alg-unsigned" */},
+    {21131 /* sn: "rdna-unsigned" */, 21131 /* ln: "rdna-unsigned" */},
 };
+
+static constexpr BuiltinASN1Object kObjects[] = {
+    BuiltinASN1Object(NID_rsadsi, 6, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d}),  // 1.2.840.113549
+    BuiltinASN1Object(NID_pkcs, 7, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01}),  // 1.2.840.113549.1
+    BuiltinASN1Object(NID_md2, 8, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x02, 0x02}),  // 1.2.840.113549.2.2
+    BuiltinASN1Object(NID_md5, 8, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x02, 0x05}),  // 1.2.840.113549.2.5
+    BuiltinASN1Object(NID_rc4, 8, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x03, 0x04}),  // 1.2.840.113549.3.4
+    BuiltinASN1Object(NID_rsaEncryption, 9, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x01, 0x01}),  // 1.2.840.113549.1.1.1
+    BuiltinASN1Object(NID_md2WithRSAEncryption, 9, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x01, 0x02}),  // 1.2.840.113549.1.1.2
+    BuiltinASN1Object(NID_md5WithRSAEncryption, 9, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x01, 0x04}),  // 1.2.840.113549.1.1.4
+    BuiltinASN1Object(NID_pbeWithMD2AndDES_CBC, 9, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x05, 0x01}),  // 1.2.840.113549.1.5.1
+    BuiltinASN1Object(NID_pbeWithMD5AndDES_CBC, 9, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x05, 0x03}),  // 1.2.840.113549.1.5.3
+    BuiltinASN1Object(NID_X500, 1, {0x55}),  // 2.5
+    BuiltinASN1Object(NID_X509, 2, {0x55, 0x04}),  // 2.5.4
+    BuiltinASN1Object(NID_commonName, 3, {0x55, 0x04, 0x03}),  // 2.5.4.3
+    BuiltinASN1Object(NID_countryName, 3, {0x55, 0x04, 0x06}),  // 2.5.4.6
+    BuiltinASN1Object(NID_localityName, 3, {0x55, 0x04, 0x07}),  // 2.5.4.7
+    BuiltinASN1Object(NID_stateOrProvinceName, 3, {0x55, 0x04, 0x08}),  // 2.5.4.8
+    BuiltinASN1Object(NID_organizationName, 3, {0x55, 0x04, 0x0a}),  // 2.5.4.10
+    BuiltinASN1Object(NID_organizationalUnitName, 3, {0x55, 0x04, 0x0b}),  // 2.5.4.11
+    BuiltinASN1Object(NID_rsa, 4, {0x55, 0x08, 0x01, 0x01}),  // 2.5.8.1.1
+    BuiltinASN1Object(NID_pkcs7, 8, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x07}),  // 1.2.840.113549.1.7
+    BuiltinASN1Object(NID_pkcs7_data, 9, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x07, 0x01}),  // 1.2.840.113549.1.7.1
+    BuiltinASN1Object(NID_pkcs7_signed, 9, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x07, 0x02}),  // 1.2.840.113549.1.7.2
+    BuiltinASN1Object(NID_pkcs7_enveloped, 9, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x07, 0x03}),  // 1.2.840.113549.1.7.3
+    BuiltinASN1Object(NID_pkcs7_signedAndEnveloped, 9, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x07, 0x04}),  // 1.2.840.113549.1.7.4
+    BuiltinASN1Object(NID_pkcs7_digest, 9, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x07, 0x05}),  // 1.2.840.113549.1.7.5
+    BuiltinASN1Object(NID_pkcs7_encrypted, 9, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x07, 0x06}),  // 1.2.840.113549.1.7.6
+    BuiltinASN1Object(NID_pkcs3, 8, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x03}),  // 1.2.840.113549.1.3
+    BuiltinASN1Object(NID_dhKeyAgreement, 9, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x03, 0x01}),  // 1.2.840.113549.1.3.1
+    BuiltinASN1Object(NID_des_ecb, 5, {0x2b, 0x0e, 0x03, 0x02, 0x06}),  // 1.3.14.3.2.6
+    BuiltinASN1Object(NID_des_cfb64, 5, {0x2b, 0x0e, 0x03, 0x02, 0x09}),  // 1.3.14.3.2.9
+    BuiltinASN1Object(NID_des_cbc, 5, {0x2b, 0x0e, 0x03, 0x02, 0x07}),  // 1.3.14.3.2.7
+    BuiltinASN1Object(NID_des_ede_ecb, 5, {0x2b, 0x0e, 0x03, 0x02, 0x11}),  // 1.3.14.3.2.17
+    BuiltinASN1Object(NID_des_ede3_ecb, 0, {}),
+    BuiltinASN1Object(NID_idea_cbc, 11, {0x2b, 0x06, 0x01, 0x04, 0x01, 0x81, 0x3c, 0x07, 0x01, 0x01, 0x02}),  // 1.3.6.1.4.1.188.7.1.1.2
+    BuiltinASN1Object(NID_idea_cfb64, 0, {}),
+    BuiltinASN1Object(NID_idea_ecb, 0, {}),
+    BuiltinASN1Object(NID_rc2_cbc, 8, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x03, 0x02}),  // 1.2.840.113549.3.2
+    BuiltinASN1Object(NID_rc2_ecb, 0, {}),
+    BuiltinASN1Object(NID_rc2_cfb64, 0, {}),
+    BuiltinASN1Object(NID_rc2_ofb64, 0, {}),
+    BuiltinASN1Object(NID_sha, 5, {0x2b, 0x0e, 0x03, 0x02, 0x12}),  // 1.3.14.3.2.18
+    BuiltinASN1Object(NID_shaWithRSAEncryption, 5, {0x2b, 0x0e, 0x03, 0x02, 0x0f}),  // 1.3.14.3.2.15
+    BuiltinASN1Object(NID_des_ede_cbc, 0, {}),
+    BuiltinASN1Object(NID_des_ede3_cbc, 8, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x03, 0x07}),  // 1.2.840.113549.3.7
+    BuiltinASN1Object(NID_des_ofb64, 5, {0x2b, 0x0e, 0x03, 0x02, 0x08}),  // 1.3.14.3.2.8
+    BuiltinASN1Object(NID_idea_ofb64, 0, {}),
+    BuiltinASN1Object(NID_pkcs9, 8, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09}),  // 1.2.840.113549.1.9
+    BuiltinASN1Object(NID_pkcs9_emailAddress, 9, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09, 0x01}),  // 1.2.840.113549.1.9.1
+    BuiltinASN1Object(NID_pkcs9_unstructuredName, 9, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09, 0x02}),  // 1.2.840.113549.1.9.2
+    BuiltinASN1Object(NID_pkcs9_contentType, 9, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09, 0x03}),  // 1.2.840.113549.1.9.3
+    BuiltinASN1Object(NID_pkcs9_messageDigest, 9, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09, 0x04}),  // 1.2.840.113549.1.9.4
+    BuiltinASN1Object(NID_pkcs9_signingTime, 9, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09, 0x05}),  // 1.2.840.113549.1.9.5
+    BuiltinASN1Object(NID_pkcs9_countersignature, 9, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09, 0x06}),  // 1.2.840.113549.1.9.6
+    BuiltinASN1Object(NID_pkcs9_challengePassword, 9, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09, 0x07}),  // 1.2.840.113549.1.9.7
+    BuiltinASN1Object(NID_pkcs9_unstructuredAddress, 9, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09, 0x08}),  // 1.2.840.113549.1.9.8
+    BuiltinASN1Object(NID_pkcs9_extCertAttributes, 9, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09, 0x09}),  // 1.2.840.113549.1.9.9
+    BuiltinASN1Object(NID_netscape, 7, {0x60, 0x86, 0x48, 0x01, 0x86, 0xf8, 0x42}),  // 2.16.840.1.113730
+    BuiltinASN1Object(NID_netscape_cert_extension, 8, {0x60, 0x86, 0x48, 0x01, 0x86, 0xf8, 0x42, 0x01}),  // 2.16.840.1.113730.1
+    BuiltinASN1Object(NID_netscape_data_type, 8, {0x60, 0x86, 0x48, 0x01, 0x86, 0xf8, 0x42, 0x02}),  // 2.16.840.1.113730.2
+    BuiltinASN1Object(NID_des_ede_cfb64, 0, {}),
+    BuiltinASN1Object(NID_des_ede3_cfb64, 0, {}),
+    BuiltinASN1Object(NID_des_ede_ofb64, 0, {}),
+    BuiltinASN1Object(NID_des_ede3_ofb64, 0, {}),
+    BuiltinASN1Object(NID_sha1, 5, {0x2b, 0x0e, 0x03, 0x02, 0x1a}),  // 1.3.14.3.2.26
+    BuiltinASN1Object(NID_sha1WithRSAEncryption, 9, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x01, 0x05}),  // 1.2.840.113549.1.1.5
+    BuiltinASN1Object(NID_dsaWithSHA, 5, {0x2b, 0x0e, 0x03, 0x02, 0x0d}),  // 1.3.14.3.2.13
+    BuiltinASN1Object(NID_dsa_2, 5, {0x2b, 0x0e, 0x03, 0x02, 0x0c}),  // 1.3.14.3.2.12
+    BuiltinASN1Object(NID_pbeWithSHA1AndRC2_CBC, 9, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x05, 0x0b}),  // 1.2.840.113549.1.5.11
+    BuiltinASN1Object(NID_id_pbkdf2, 9, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x05, 0x0c}),  // 1.2.840.113549.1.5.12
+    BuiltinASN1Object(NID_dsaWithSHA1_2, 5, {0x2b, 0x0e, 0x03, 0x02, 0x1b}),  // 1.3.14.3.2.27
+    BuiltinASN1Object(NID_netscape_cert_type, 9, {0x60, 0x86, 0x48, 0x01, 0x86, 0xf8, 0x42, 0x01, 0x01}),  // 2.16.840.1.113730.1.1
+    BuiltinASN1Object(NID_netscape_base_url, 9, {0x60, 0x86, 0x48, 0x01, 0x86, 0xf8, 0x42, 0x01, 0x02}),  // 2.16.840.1.113730.1.2
+    BuiltinASN1Object(NID_netscape_revocation_url, 9, {0x60, 0x86, 0x48, 0x01, 0x86, 0xf8, 0x42, 0x01, 0x03}),  // 2.16.840.1.113730.1.3
+    BuiltinASN1Object(NID_netscape_ca_revocation_url, 9, {0x60, 0x86, 0x48, 0x01, 0x86, 0xf8, 0x42, 0x01, 0x04}),  // 2.16.840.1.113730.1.4
+    BuiltinASN1Object(NID_netscape_renewal_url, 9, {0x60, 0x86, 0x48, 0x01, 0x86, 0xf8, 0x42, 0x01, 0x07}),  // 2.16.840.1.113730.1.7
+    BuiltinASN1Object(NID_netscape_ca_policy_url, 9, {0x60, 0x86, 0x48, 0x01, 0x86, 0xf8, 0x42, 0x01, 0x08}),  // 2.16.840.1.113730.1.8
+    BuiltinASN1Object(NID_netscape_ssl_server_name, 9, {0x60, 0x86, 0x48, 0x01, 0x86, 0xf8, 0x42, 0x01, 0x0c}),  // 2.16.840.1.113730.1.12
+    BuiltinASN1Object(NID_netscape_comment, 9, {0x60, 0x86, 0x48, 0x01, 0x86, 0xf8, 0x42, 0x01, 0x0d}),  // 2.16.840.1.113730.1.13
+    BuiltinASN1Object(NID_netscape_cert_sequence, 9, {0x60, 0x86, 0x48, 0x01, 0x86, 0xf8, 0x42, 0x02, 0x05}),  // 2.16.840.1.113730.2.5
+    BuiltinASN1Object(NID_desx_cbc, 0, {}),
+    BuiltinASN1Object(NID_id_ce, 2, {0x55, 0x1d}),  // 2.5.29
+    BuiltinASN1Object(NID_subject_key_identifier, 3, {0x55, 0x1d, 0x0e}),  // 2.5.29.14
+    BuiltinASN1Object(NID_key_usage, 3, {0x55, 0x1d, 0x0f}),  // 2.5.29.15
+    BuiltinASN1Object(NID_private_key_usage_period, 3, {0x55, 0x1d, 0x10}),  // 2.5.29.16
+    BuiltinASN1Object(NID_subject_alt_name, 3, {0x55, 0x1d, 0x11}),  // 2.5.29.17
+    BuiltinASN1Object(NID_issuer_alt_name, 3, {0x55, 0x1d, 0x12}),  // 2.5.29.18
+    BuiltinASN1Object(NID_basic_constraints, 3, {0x55, 0x1d, 0x13}),  // 2.5.29.19
+    BuiltinASN1Object(NID_crl_number, 3, {0x55, 0x1d, 0x14}),  // 2.5.29.20
+    BuiltinASN1Object(NID_certificate_policies, 3, {0x55, 0x1d, 0x20}),  // 2.5.29.32
+    BuiltinASN1Object(NID_authority_key_identifier, 3, {0x55, 0x1d, 0x23}),  // 2.5.29.35
+    BuiltinASN1Object(NID_bf_cbc, 9, {0x2b, 0x06, 0x01, 0x04, 0x01, 0x97, 0x55, 0x01, 0x02}),  // 1.3.6.1.4.1.3029.1.2
+    BuiltinASN1Object(NID_bf_ecb, 0, {}),
+    BuiltinASN1Object(NID_bf_cfb64, 0, {}),
+    BuiltinASN1Object(NID_bf_ofb64, 0, {}),
+    BuiltinASN1Object(NID_mdc2, 4, {0x55, 0x08, 0x03, 0x65}),  // 2.5.8.3.101
+    BuiltinASN1Object(NID_mdc2WithRSA, 4, {0x55, 0x08, 0x03, 0x64}),  // 2.5.8.3.100
+    BuiltinASN1Object(NID_rc4_40, 0, {}),
+    BuiltinASN1Object(NID_rc2_40_cbc, 0, {}),
+    BuiltinASN1Object(NID_givenName, 3, {0x55, 0x04, 0x2a}),  // 2.5.4.42
+    BuiltinASN1Object(NID_surname, 3, {0x55, 0x04, 0x04}),  // 2.5.4.4
+    BuiltinASN1Object(NID_initials, 3, {0x55, 0x04, 0x2b}),  // 2.5.4.43
+    BuiltinASN1Object(NID_undef, 0, {}),
+    BuiltinASN1Object(NID_crl_distribution_points, 3, {0x55, 0x1d, 0x1f}),  // 2.5.29.31
+    BuiltinASN1Object(NID_md5WithRSA, 5, {0x2b, 0x0e, 0x03, 0x02, 0x03}),  // 1.3.14.3.2.3
+    BuiltinASN1Object(NID_serialNumber, 3, {0x55, 0x04, 0x05}),  // 2.5.4.5
+    BuiltinASN1Object(NID_title, 3, {0x55, 0x04, 0x0c}),  // 2.5.4.12
+    BuiltinASN1Object(NID_description, 3, {0x55, 0x04, 0x0d}),  // 2.5.4.13
+    BuiltinASN1Object(NID_cast5_cbc, 9, {0x2a, 0x86, 0x48, 0x86, 0xf6, 0x7d, 0x07, 0x42, 0x0a}),  // 1.2.840.113533.7.66.10
+    BuiltinASN1Object(NID_cast5_ecb, 0, {}),
+    BuiltinASN1Object(NID_cast5_cfb64, 0, {}),
+    BuiltinASN1Object(NID_cast5_ofb64, 0, {}),
+    BuiltinASN1Object(NID_pbeWithMD5AndCast5_CBC, 9, {0x2a, 0x86, 0x48, 0x86, 0xf6, 0x7d, 0x07, 0x42, 0x0c}),  // 1.2.840.113533.7.66.12
+    BuiltinASN1Object(NID_dsaWithSHA1, 7, {0x2a, 0x86, 0x48, 0xce, 0x38, 0x04, 0x03}),  // 1.2.840.10040.4.3
+    BuiltinASN1Object(NID_md5_sha1, 0, {}),
+    BuiltinASN1Object(NID_sha1WithRSA, 5, {0x2b, 0x0e, 0x03, 0x02, 0x1d}),  // 1.3.14.3.2.29
+    BuiltinASN1Object(NID_dsa, 7, {0x2a, 0x86, 0x48, 0xce, 0x38, 0x04, 0x01}),  // 1.2.840.10040.4.1
+    BuiltinASN1Object(NID_ripemd160, 5, {0x2b, 0x24, 0x03, 0x02, 0x01}),  // 1.3.36.3.2.1
+    BuiltinASN1Object(NID_undef, 0, {}),
+    BuiltinASN1Object(NID_ripemd160WithRSA, 6, {0x2b, 0x24, 0x03, 0x03, 0x01, 0x02}),  // 1.3.36.3.3.1.2
+    BuiltinASN1Object(NID_rc5_cbc, 8, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x03, 0x08}),  // 1.2.840.113549.3.8
+    BuiltinASN1Object(NID_rc5_ecb, 0, {}),
+    BuiltinASN1Object(NID_rc5_cfb64, 0, {}),
+    BuiltinASN1Object(NID_rc5_ofb64, 0, {}),
+    BuiltinASN1Object(NID_undef, 0, {}),
+    BuiltinASN1Object(NID_zlib_compression, 11, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09, 0x10, 0x03, 0x08}),  // 1.2.840.113549.1.9.16.3.8
+    BuiltinASN1Object(NID_ext_key_usage, 3, {0x55, 0x1d, 0x25}),  // 2.5.29.37
+    BuiltinASN1Object(NID_id_pkix, 6, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07}),  // 1.3.6.1.5.5.7
+    BuiltinASN1Object(NID_id_kp, 7, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x03}),  // 1.3.6.1.5.5.7.3
+    BuiltinASN1Object(NID_server_auth, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x03, 0x01}),  // 1.3.6.1.5.5.7.3.1
+    BuiltinASN1Object(NID_client_auth, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x03, 0x02}),  // 1.3.6.1.5.5.7.3.2
+    BuiltinASN1Object(NID_code_sign, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x03, 0x03}),  // 1.3.6.1.5.5.7.3.3
+    BuiltinASN1Object(NID_email_protect, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x03, 0x04}),  // 1.3.6.1.5.5.7.3.4
+    BuiltinASN1Object(NID_time_stamp, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x03, 0x08}),  // 1.3.6.1.5.5.7.3.8
+    BuiltinASN1Object(NID_ms_code_ind, 10, {0x2b, 0x06, 0x01, 0x04, 0x01, 0x82, 0x37, 0x02, 0x01, 0x15}),  // 1.3.6.1.4.1.311.2.1.21
+    BuiltinASN1Object(NID_ms_code_com, 10, {0x2b, 0x06, 0x01, 0x04, 0x01, 0x82, 0x37, 0x02, 0x01, 0x16}),  // 1.3.6.1.4.1.311.2.1.22
+    BuiltinASN1Object(NID_ms_ctl_sign, 10, {0x2b, 0x06, 0x01, 0x04, 0x01, 0x82, 0x37, 0x0a, 0x03, 0x01}),  // 1.3.6.1.4.1.311.10.3.1
+    BuiltinASN1Object(NID_ms_sgc, 10, {0x2b, 0x06, 0x01, 0x04, 0x01, 0x82, 0x37, 0x0a, 0x03, 0x03}),  // 1.3.6.1.4.1.311.10.3.3
+    BuiltinASN1Object(NID_ms_efs, 10, {0x2b, 0x06, 0x01, 0x04, 0x01, 0x82, 0x37, 0x0a, 0x03, 0x04}),  // 1.3.6.1.4.1.311.10.3.4
+    BuiltinASN1Object(NID_ns_sgc, 9, {0x60, 0x86, 0x48, 0x01, 0x86, 0xf8, 0x42, 0x04, 0x01}),  // 2.16.840.1.113730.4.1
+    BuiltinASN1Object(NID_delta_crl, 3, {0x55, 0x1d, 0x1b}),  // 2.5.29.27
+    BuiltinASN1Object(NID_crl_reason, 3, {0x55, 0x1d, 0x15}),  // 2.5.29.21
+    BuiltinASN1Object(NID_invalidity_date, 3, {0x55, 0x1d, 0x18}),  // 2.5.29.24
+    BuiltinASN1Object(NID_sxnet, 5, {0x2b, 0x65, 0x01, 0x04, 0x01}),  // 1.3.101.1.4.1
+    BuiltinASN1Object(NID_pbe_WithSHA1And128BitRC4, 10, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x0c, 0x01, 0x01}),  // 1.2.840.113549.1.12.1.1
+    BuiltinASN1Object(NID_pbe_WithSHA1And40BitRC4, 10, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x0c, 0x01, 0x02}),  // 1.2.840.113549.1.12.1.2
+    BuiltinASN1Object(NID_pbe_WithSHA1And3_Key_TripleDES_CBC, 10, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x0c, 0x01, 0x03}),  // 1.2.840.113549.1.12.1.3
+    BuiltinASN1Object(NID_pbe_WithSHA1And2_Key_TripleDES_CBC, 10, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x0c, 0x01, 0x04}),  // 1.2.840.113549.1.12.1.4
+    BuiltinASN1Object(NID_pbe_WithSHA1And128BitRC2_CBC, 10, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x0c, 0x01, 0x05}),  // 1.2.840.113549.1.12.1.5
+    BuiltinASN1Object(NID_pbe_WithSHA1And40BitRC2_CBC, 10, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x0c, 0x01, 0x06}),  // 1.2.840.113549.1.12.1.6
+    BuiltinASN1Object(NID_keyBag, 11, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x0c, 0x0a, 0x01, 0x01}),  // 1.2.840.113549.1.12.10.1.1
+    BuiltinASN1Object(NID_pkcs8ShroudedKeyBag, 11, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x0c, 0x0a, 0x01, 0x02}),  // 1.2.840.113549.1.12.10.1.2
+    BuiltinASN1Object(NID_certBag, 11, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x0c, 0x0a, 0x01, 0x03}),  // 1.2.840.113549.1.12.10.1.3
+    BuiltinASN1Object(NID_crlBag, 11, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x0c, 0x0a, 0x01, 0x04}),  // 1.2.840.113549.1.12.10.1.4
+    BuiltinASN1Object(NID_secretBag, 11, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x0c, 0x0a, 0x01, 0x05}),  // 1.2.840.113549.1.12.10.1.5
+    BuiltinASN1Object(NID_safeContentsBag, 11, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x0c, 0x0a, 0x01, 0x06}),  // 1.2.840.113549.1.12.10.1.6
+    BuiltinASN1Object(NID_friendlyName, 9, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09, 0x14}),  // 1.2.840.113549.1.9.20
+    BuiltinASN1Object(NID_localKeyID, 9, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09, 0x15}),  // 1.2.840.113549.1.9.21
+    BuiltinASN1Object(NID_x509Certificate, 10, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09, 0x16, 0x01}),  // 1.2.840.113549.1.9.22.1
+    BuiltinASN1Object(NID_sdsiCertificate, 10, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09, 0x16, 0x02}),  // 1.2.840.113549.1.9.22.2
+    BuiltinASN1Object(NID_x509Crl, 10, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09, 0x17, 0x01}),  // 1.2.840.113549.1.9.23.1
+    BuiltinASN1Object(NID_pbes2, 9, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x05, 0x0d}),  // 1.2.840.113549.1.5.13
+    BuiltinASN1Object(NID_pbmac1, 9, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x05, 0x0e}),  // 1.2.840.113549.1.5.14
+    BuiltinASN1Object(NID_hmacWithSHA1, 8, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x02, 0x07}),  // 1.2.840.113549.2.7
+    BuiltinASN1Object(NID_id_qt_cps, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x02, 0x01}),  // 1.3.6.1.5.5.7.2.1
+    BuiltinASN1Object(NID_id_qt_unotice, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x02, 0x02}),  // 1.3.6.1.5.5.7.2.2
+    BuiltinASN1Object(NID_rc2_64_cbc, 0, {}),
+    BuiltinASN1Object(NID_SMIMECapabilities, 9, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09, 0x0f}),  // 1.2.840.113549.1.9.15
+    BuiltinASN1Object(NID_pbeWithMD2AndRC2_CBC, 9, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x05, 0x04}),  // 1.2.840.113549.1.5.4
+    BuiltinASN1Object(NID_pbeWithMD5AndRC2_CBC, 9, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x05, 0x06}),  // 1.2.840.113549.1.5.6
+    BuiltinASN1Object(NID_pbeWithSHA1AndDES_CBC, 9, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x05, 0x0a}),  // 1.2.840.113549.1.5.10
+    BuiltinASN1Object(NID_ms_ext_req, 10, {0x2b, 0x06, 0x01, 0x04, 0x01, 0x82, 0x37, 0x02, 0x01, 0x0e}),  // 1.3.6.1.4.1.311.2.1.14
+    BuiltinASN1Object(NID_ext_req, 9, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09, 0x0e}),  // 1.2.840.113549.1.9.14
+    BuiltinASN1Object(NID_name, 3, {0x55, 0x04, 0x29}),  // 2.5.4.41
+    BuiltinASN1Object(NID_dnQualifier, 3, {0x55, 0x04, 0x2e}),  // 2.5.4.46
+    BuiltinASN1Object(NID_id_pe, 7, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x01}),  // 1.3.6.1.5.5.7.1
+    BuiltinASN1Object(NID_id_ad, 7, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x30}),  // 1.3.6.1.5.5.7.48
+    BuiltinASN1Object(NID_info_access, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x01, 0x01}),  // 1.3.6.1.5.5.7.1.1
+    BuiltinASN1Object(NID_ad_OCSP, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x30, 0x01}),  // 1.3.6.1.5.5.7.48.1
+    BuiltinASN1Object(NID_ad_ca_issuers, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x30, 0x02}),  // 1.3.6.1.5.5.7.48.2
+    BuiltinASN1Object(NID_OCSP_sign, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x03, 0x09}),  // 1.3.6.1.5.5.7.3.9
+    BuiltinASN1Object(NID_iso, 0, {}),
+    BuiltinASN1Object(NID_member_body, 1, {0x2a}),  // 1.2
+    BuiltinASN1Object(NID_ISO_US, 3, {0x2a, 0x86, 0x48}),  // 1.2.840
+    BuiltinASN1Object(NID_X9_57, 5, {0x2a, 0x86, 0x48, 0xce, 0x38}),  // 1.2.840.10040
+    BuiltinASN1Object(NID_X9cm, 6, {0x2a, 0x86, 0x48, 0xce, 0x38, 0x04}),  // 1.2.840.10040.4
+    BuiltinASN1Object(NID_pkcs1, 8, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x01}),  // 1.2.840.113549.1.1
+    BuiltinASN1Object(NID_pkcs5, 8, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x05}),  // 1.2.840.113549.1.5
+    BuiltinASN1Object(NID_SMIME, 9, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09, 0x10}),  // 1.2.840.113549.1.9.16
+    BuiltinASN1Object(NID_id_smime_mod, 10, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09, 0x10, 0x00}),  // 1.2.840.113549.1.9.16.0
+    BuiltinASN1Object(NID_id_smime_ct, 10, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09, 0x10, 0x01}),  // 1.2.840.113549.1.9.16.1
+    BuiltinASN1Object(NID_id_smime_aa, 10, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09, 0x10, 0x02}),  // 1.2.840.113549.1.9.16.2
+    BuiltinASN1Object(NID_id_smime_alg, 10, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09, 0x10, 0x03}),  // 1.2.840.113549.1.9.16.3
+    BuiltinASN1Object(NID_id_smime_cd, 10, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09, 0x10, 0x04}),  // 1.2.840.113549.1.9.16.4
+    BuiltinASN1Object(NID_id_smime_spq, 10, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09, 0x10, 0x05}),  // 1.2.840.113549.1.9.16.5
+    BuiltinASN1Object(NID_id_smime_cti, 10, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09, 0x10, 0x06}),  // 1.2.840.113549.1.9.16.6
+    BuiltinASN1Object(NID_id_smime_mod_cms, 11, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09, 0x10, 0x00, 0x01}),  // 1.2.840.113549.1.9.16.0.1
+    BuiltinASN1Object(NID_id_smime_mod_ess, 11, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09, 0x10, 0x00, 0x02}),  // 1.2.840.113549.1.9.16.0.2
+    BuiltinASN1Object(NID_id_smime_mod_oid, 11, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09, 0x10, 0x00, 0x03}),  // 1.2.840.113549.1.9.16.0.3
+    BuiltinASN1Object(NID_id_smime_mod_msg_v3, 11, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09, 0x10, 0x00, 0x04}),  // 1.2.840.113549.1.9.16.0.4
+    BuiltinASN1Object(NID_id_smime_mod_ets_eSignature_88, 11, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09, 0x10, 0x00, 0x05}),  // 1.2.840.113549.1.9.16.0.5
+    BuiltinASN1Object(NID_id_smime_mod_ets_eSignature_97, 11, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09, 0x10, 0x00, 0x06}),  // 1.2.840.113549.1.9.16.0.6
+    BuiltinASN1Object(NID_id_smime_mod_ets_eSigPolicy_88, 11, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09, 0x10, 0x00, 0x07}),  // 1.2.840.113549.1.9.16.0.7
+    BuiltinASN1Object(NID_id_smime_mod_ets_eSigPolicy_97, 11, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09, 0x10, 0x00, 0x08}),  // 1.2.840.113549.1.9.16.0.8
+    BuiltinASN1Object(NID_id_smime_ct_receipt, 11, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09, 0x10, 0x01, 0x01}),  // 1.2.840.113549.1.9.16.1.1
+    BuiltinASN1Object(NID_id_smime_ct_authData, 11, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09, 0x10, 0x01, 0x02}),  // 1.2.840.113549.1.9.16.1.2
+    BuiltinASN1Object(NID_id_smime_ct_publishCert, 11, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09, 0x10, 0x01, 0x03}),  // 1.2.840.113549.1.9.16.1.3
+    BuiltinASN1Object(NID_id_smime_ct_TSTInfo, 11, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09, 0x10, 0x01, 0x04}),  // 1.2.840.113549.1.9.16.1.4
+    BuiltinASN1Object(NID_id_smime_ct_TDTInfo, 11, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09, 0x10, 0x01, 0x05}),  // 1.2.840.113549.1.9.16.1.5
+    BuiltinASN1Object(NID_id_smime_ct_contentInfo, 11, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09, 0x10, 0x01, 0x06}),  // 1.2.840.113549.1.9.16.1.6
+    BuiltinASN1Object(NID_id_smime_ct_DVCSRequestData, 11, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09, 0x10, 0x01, 0x07}),  // 1.2.840.113549.1.9.16.1.7
+    BuiltinASN1Object(NID_id_smime_ct_DVCSResponseData, 11, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09, 0x10, 0x01, 0x08}),  // 1.2.840.113549.1.9.16.1.8
+    BuiltinASN1Object(NID_id_smime_aa_receiptRequest, 11, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09, 0x10, 0x02, 0x01}),  // 1.2.840.113549.1.9.16.2.1
+    BuiltinASN1Object(NID_id_smime_aa_securityLabel, 11, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09, 0x10, 0x02, 0x02}),  // 1.2.840.113549.1.9.16.2.2
+    BuiltinASN1Object(NID_id_smime_aa_mlExpandHistory, 11, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09, 0x10, 0x02, 0x03}),  // 1.2.840.113549.1.9.16.2.3
+    BuiltinASN1Object(NID_id_smime_aa_contentHint, 11, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09, 0x10, 0x02, 0x04}),  // 1.2.840.113549.1.9.16.2.4
+    BuiltinASN1Object(NID_id_smime_aa_msgSigDigest, 11, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09, 0x10, 0x02, 0x05}),  // 1.2.840.113549.1.9.16.2.5
+    BuiltinASN1Object(NID_id_smime_aa_encapContentType, 11, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09, 0x10, 0x02, 0x06}),  // 1.2.840.113549.1.9.16.2.6
+    BuiltinASN1Object(NID_id_smime_aa_contentIdentifier, 11, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09, 0x10, 0x02, 0x07}),  // 1.2.840.113549.1.9.16.2.7
+    BuiltinASN1Object(NID_id_smime_aa_macValue, 11, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09, 0x10, 0x02, 0x08}),  // 1.2.840.113549.1.9.16.2.8
+    BuiltinASN1Object(NID_id_smime_aa_equivalentLabels, 11, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09, 0x10, 0x02, 0x09}),  // 1.2.840.113549.1.9.16.2.9
+    BuiltinASN1Object(NID_id_smime_aa_contentReference, 11, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09, 0x10, 0x02, 0x0a}),  // 1.2.840.113549.1.9.16.2.10
+    BuiltinASN1Object(NID_id_smime_aa_encrypKeyPref, 11, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09, 0x10, 0x02, 0x0b}),  // 1.2.840.113549.1.9.16.2.11
+    BuiltinASN1Object(NID_id_smime_aa_signingCertificate, 11, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09, 0x10, 0x02, 0x0c}),  // 1.2.840.113549.1.9.16.2.12
+    BuiltinASN1Object(NID_id_smime_aa_smimeEncryptCerts, 11, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09, 0x10, 0x02, 0x0d}),  // 1.2.840.113549.1.9.16.2.13
+    BuiltinASN1Object(NID_id_smime_aa_timeStampToken, 11, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09, 0x10, 0x02, 0x0e}),  // 1.2.840.113549.1.9.16.2.14
+    BuiltinASN1Object(NID_id_smime_aa_ets_sigPolicyId, 11, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09, 0x10, 0x02, 0x0f}),  // 1.2.840.113549.1.9.16.2.15
+    BuiltinASN1Object(NID_id_smime_aa_ets_commitmentType, 11, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09, 0x10, 0x02, 0x10}),  // 1.2.840.113549.1.9.16.2.16
+    BuiltinASN1Object(NID_id_smime_aa_ets_signerLocation, 11, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09, 0x10, 0x02, 0x11}),  // 1.2.840.113549.1.9.16.2.17
+    BuiltinASN1Object(NID_id_smime_aa_ets_signerAttr, 11, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09, 0x10, 0x02, 0x12}),  // 1.2.840.113549.1.9.16.2.18
+    BuiltinASN1Object(NID_id_smime_aa_ets_otherSigCert, 11, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09, 0x10, 0x02, 0x13}),  // 1.2.840.113549.1.9.16.2.19
+    BuiltinASN1Object(NID_id_smime_aa_ets_contentTimestamp, 11, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09, 0x10, 0x02, 0x14}),  // 1.2.840.113549.1.9.16.2.20
+    BuiltinASN1Object(NID_id_smime_aa_ets_CertificateRefs, 11, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09, 0x10, 0x02, 0x15}),  // 1.2.840.113549.1.9.16.2.21
+    BuiltinASN1Object(NID_id_smime_aa_ets_RevocationRefs, 11, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09, 0x10, 0x02, 0x16}),  // 1.2.840.113549.1.9.16.2.22
+    BuiltinASN1Object(NID_id_smime_aa_ets_certValues, 11, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09, 0x10, 0x02, 0x17}),  // 1.2.840.113549.1.9.16.2.23
+    BuiltinASN1Object(NID_id_smime_aa_ets_revocationValues, 11, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09, 0x10, 0x02, 0x18}),  // 1.2.840.113549.1.9.16.2.24
+    BuiltinASN1Object(NID_id_smime_aa_ets_escTimeStamp, 11, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09, 0x10, 0x02, 0x19}),  // 1.2.840.113549.1.9.16.2.25
+    BuiltinASN1Object(NID_id_smime_aa_ets_certCRLTimestamp, 11, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09, 0x10, 0x02, 0x1a}),  // 1.2.840.113549.1.9.16.2.26
+    BuiltinASN1Object(NID_id_smime_aa_ets_archiveTimeStamp, 11, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09, 0x10, 0x02, 0x1b}),  // 1.2.840.113549.1.9.16.2.27
+    BuiltinASN1Object(NID_id_smime_aa_signatureType, 11, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09, 0x10, 0x02, 0x1c}),  // 1.2.840.113549.1.9.16.2.28
+    BuiltinASN1Object(NID_id_smime_aa_dvcs_dvc, 11, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09, 0x10, 0x02, 0x1d}),  // 1.2.840.113549.1.9.16.2.29
+    BuiltinASN1Object(NID_id_smime_alg_ESDHwith3DES, 11, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09, 0x10, 0x03, 0x01}),  // 1.2.840.113549.1.9.16.3.1
+    BuiltinASN1Object(NID_id_smime_alg_ESDHwithRC2, 11, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09, 0x10, 0x03, 0x02}),  // 1.2.840.113549.1.9.16.3.2
+    BuiltinASN1Object(NID_id_smime_alg_3DESwrap, 11, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09, 0x10, 0x03, 0x03}),  // 1.2.840.113549.1.9.16.3.3
+    BuiltinASN1Object(NID_id_smime_alg_RC2wrap, 11, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09, 0x10, 0x03, 0x04}),  // 1.2.840.113549.1.9.16.3.4
+    BuiltinASN1Object(NID_id_smime_alg_ESDH, 11, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09, 0x10, 0x03, 0x05}),  // 1.2.840.113549.1.9.16.3.5
+    BuiltinASN1Object(NID_id_smime_alg_CMS3DESwrap, 11, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09, 0x10, 0x03, 0x06}),  // 1.2.840.113549.1.9.16.3.6
+    BuiltinASN1Object(NID_id_smime_alg_CMSRC2wrap, 11, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09, 0x10, 0x03, 0x07}),  // 1.2.840.113549.1.9.16.3.7
+    BuiltinASN1Object(NID_id_smime_cd_ldap, 11, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09, 0x10, 0x04, 0x01}),  // 1.2.840.113549.1.9.16.4.1
+    BuiltinASN1Object(NID_id_smime_spq_ets_sqt_uri, 11, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09, 0x10, 0x05, 0x01}),  // 1.2.840.113549.1.9.16.5.1
+    BuiltinASN1Object(NID_id_smime_spq_ets_sqt_unotice, 11, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09, 0x10, 0x05, 0x02}),  // 1.2.840.113549.1.9.16.5.2
+    BuiltinASN1Object(NID_id_smime_cti_ets_proofOfOrigin, 11, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09, 0x10, 0x06, 0x01}),  // 1.2.840.113549.1.9.16.6.1
+    BuiltinASN1Object(NID_id_smime_cti_ets_proofOfReceipt, 11, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09, 0x10, 0x06, 0x02}),  // 1.2.840.113549.1.9.16.6.2
+    BuiltinASN1Object(NID_id_smime_cti_ets_proofOfDelivery, 11, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09, 0x10, 0x06, 0x03}),  // 1.2.840.113549.1.9.16.6.3
+    BuiltinASN1Object(NID_id_smime_cti_ets_proofOfSender, 11, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09, 0x10, 0x06, 0x04}),  // 1.2.840.113549.1.9.16.6.4
+    BuiltinASN1Object(NID_id_smime_cti_ets_proofOfApproval, 11, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09, 0x10, 0x06, 0x05}),  // 1.2.840.113549.1.9.16.6.5
+    BuiltinASN1Object(NID_id_smime_cti_ets_proofOfCreation, 11, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09, 0x10, 0x06, 0x06}),  // 1.2.840.113549.1.9.16.6.6
+    BuiltinASN1Object(NID_md4, 8, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x02, 0x04}),  // 1.2.840.113549.2.4
+    BuiltinASN1Object(NID_id_pkix_mod, 7, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x00}),  // 1.3.6.1.5.5.7.0
+    BuiltinASN1Object(NID_id_qt, 7, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x02}),  // 1.3.6.1.5.5.7.2
+    BuiltinASN1Object(NID_id_it, 7, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x04}),  // 1.3.6.1.5.5.7.4
+    BuiltinASN1Object(NID_id_pkip, 7, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x05}),  // 1.3.6.1.5.5.7.5
+    BuiltinASN1Object(NID_id_alg, 7, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x06}),  // 1.3.6.1.5.5.7.6
+    BuiltinASN1Object(NID_id_cmc, 7, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x07}),  // 1.3.6.1.5.5.7.7
+    BuiltinASN1Object(NID_id_on, 7, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x08}),  // 1.3.6.1.5.5.7.8
+    BuiltinASN1Object(NID_id_pda, 7, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x09}),  // 1.3.6.1.5.5.7.9
+    BuiltinASN1Object(NID_id_aca, 7, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x0a}),  // 1.3.6.1.5.5.7.10
+    BuiltinASN1Object(NID_id_qcs, 7, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x0b}),  // 1.3.6.1.5.5.7.11
+    BuiltinASN1Object(NID_id_cct, 7, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x0c}),  // 1.3.6.1.5.5.7.12
+    BuiltinASN1Object(NID_id_pkix1_explicit_88, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x00, 0x01}),  // 1.3.6.1.5.5.7.0.1
+    BuiltinASN1Object(NID_id_pkix1_implicit_88, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x00, 0x02}),  // 1.3.6.1.5.5.7.0.2
+    BuiltinASN1Object(NID_id_pkix1_explicit_93, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x00, 0x03}),  // 1.3.6.1.5.5.7.0.3
+    BuiltinASN1Object(NID_id_pkix1_implicit_93, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x00, 0x04}),  // 1.3.6.1.5.5.7.0.4
+    BuiltinASN1Object(NID_id_mod_crmf, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x00, 0x05}),  // 1.3.6.1.5.5.7.0.5
+    BuiltinASN1Object(NID_id_mod_cmc, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x00, 0x06}),  // 1.3.6.1.5.5.7.0.6
+    BuiltinASN1Object(NID_id_mod_kea_profile_88, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x00, 0x07}),  // 1.3.6.1.5.5.7.0.7
+    BuiltinASN1Object(NID_id_mod_kea_profile_93, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x00, 0x08}),  // 1.3.6.1.5.5.7.0.8
+    BuiltinASN1Object(NID_id_mod_cmp, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x00, 0x09}),  // 1.3.6.1.5.5.7.0.9
+    BuiltinASN1Object(NID_id_mod_qualified_cert_88, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x00, 0x0a}),  // 1.3.6.1.5.5.7.0.10
+    BuiltinASN1Object(NID_id_mod_qualified_cert_93, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x00, 0x0b}),  // 1.3.6.1.5.5.7.0.11
+    BuiltinASN1Object(NID_id_mod_attribute_cert, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x00, 0x0c}),  // 1.3.6.1.5.5.7.0.12
+    BuiltinASN1Object(NID_id_mod_timestamp_protocol, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x00, 0x0d}),  // 1.3.6.1.5.5.7.0.13
+    BuiltinASN1Object(NID_id_mod_ocsp, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x00, 0x0e}),  // 1.3.6.1.5.5.7.0.14
+    BuiltinASN1Object(NID_id_mod_dvcs, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x00, 0x0f}),  // 1.3.6.1.5.5.7.0.15
+    BuiltinASN1Object(NID_id_mod_cmp2000, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x00, 0x10}),  // 1.3.6.1.5.5.7.0.16
+    BuiltinASN1Object(NID_biometricInfo, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x01, 0x02}),  // 1.3.6.1.5.5.7.1.2
+    BuiltinASN1Object(NID_qcStatements, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x01, 0x03}),  // 1.3.6.1.5.5.7.1.3
+    BuiltinASN1Object(NID_ac_auditEntity, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x01, 0x04}),  // 1.3.6.1.5.5.7.1.4
+    BuiltinASN1Object(NID_ac_targeting, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x01, 0x05}),  // 1.3.6.1.5.5.7.1.5
+    BuiltinASN1Object(NID_aaControls, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x01, 0x06}),  // 1.3.6.1.5.5.7.1.6
+    BuiltinASN1Object(NID_sbgp_ipAddrBlock, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x01, 0x07}),  // 1.3.6.1.5.5.7.1.7
+    BuiltinASN1Object(NID_sbgp_autonomousSysNum, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x01, 0x08}),  // 1.3.6.1.5.5.7.1.8
+    BuiltinASN1Object(NID_sbgp_routerIdentifier, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x01, 0x09}),  // 1.3.6.1.5.5.7.1.9
+    BuiltinASN1Object(NID_textNotice, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x02, 0x03}),  // 1.3.6.1.5.5.7.2.3
+    BuiltinASN1Object(NID_ipsecEndSystem, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x03, 0x05}),  // 1.3.6.1.5.5.7.3.5
+    BuiltinASN1Object(NID_ipsecTunnel, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x03, 0x06}),  // 1.3.6.1.5.5.7.3.6
+    BuiltinASN1Object(NID_ipsecUser, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x03, 0x07}),  // 1.3.6.1.5.5.7.3.7
+    BuiltinASN1Object(NID_dvcs, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x03, 0x0a}),  // 1.3.6.1.5.5.7.3.10
+    BuiltinASN1Object(NID_id_it_caProtEncCert, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x04, 0x01}),  // 1.3.6.1.5.5.7.4.1
+    BuiltinASN1Object(NID_id_it_signKeyPairTypes, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x04, 0x02}),  // 1.3.6.1.5.5.7.4.2
+    BuiltinASN1Object(NID_id_it_encKeyPairTypes, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x04, 0x03}),  // 1.3.6.1.5.5.7.4.3
+    BuiltinASN1Object(NID_id_it_preferredSymmAlg, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x04, 0x04}),  // 1.3.6.1.5.5.7.4.4
+    BuiltinASN1Object(NID_id_it_caKeyUpdateInfo, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x04, 0x05}),  // 1.3.6.1.5.5.7.4.5
+    BuiltinASN1Object(NID_id_it_currentCRL, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x04, 0x06}),  // 1.3.6.1.5.5.7.4.6
+    BuiltinASN1Object(NID_id_it_unsupportedOIDs, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x04, 0x07}),  // 1.3.6.1.5.5.7.4.7
+    BuiltinASN1Object(NID_id_it_subscriptionRequest, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x04, 0x08}),  // 1.3.6.1.5.5.7.4.8
+    BuiltinASN1Object(NID_id_it_subscriptionResponse, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x04, 0x09}),  // 1.3.6.1.5.5.7.4.9
+    BuiltinASN1Object(NID_id_it_keyPairParamReq, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x04, 0x0a}),  // 1.3.6.1.5.5.7.4.10
+    BuiltinASN1Object(NID_id_it_keyPairParamRep, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x04, 0x0b}),  // 1.3.6.1.5.5.7.4.11
+    BuiltinASN1Object(NID_id_it_revPassphrase, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x04, 0x0c}),  // 1.3.6.1.5.5.7.4.12
+    BuiltinASN1Object(NID_id_it_implicitConfirm, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x04, 0x0d}),  // 1.3.6.1.5.5.7.4.13
+    BuiltinASN1Object(NID_id_it_confirmWaitTime, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x04, 0x0e}),  // 1.3.6.1.5.5.7.4.14
+    BuiltinASN1Object(NID_id_it_origPKIMessage, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x04, 0x0f}),  // 1.3.6.1.5.5.7.4.15
+    BuiltinASN1Object(NID_id_regCtrl, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x05, 0x01}),  // 1.3.6.1.5.5.7.5.1
+    BuiltinASN1Object(NID_id_regInfo, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x05, 0x02}),  // 1.3.6.1.5.5.7.5.2
+    BuiltinASN1Object(NID_id_regCtrl_regToken, 9, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x05, 0x01, 0x01}),  // 1.3.6.1.5.5.7.5.1.1
+    BuiltinASN1Object(NID_id_regCtrl_authenticator, 9, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x05, 0x01, 0x02}),  // 1.3.6.1.5.5.7.5.1.2
+    BuiltinASN1Object(NID_id_regCtrl_pkiPublicationInfo, 9, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x05, 0x01, 0x03}),  // 1.3.6.1.5.5.7.5.1.3
+    BuiltinASN1Object(NID_id_regCtrl_pkiArchiveOptions, 9, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x05, 0x01, 0x04}),  // 1.3.6.1.5.5.7.5.1.4
+    BuiltinASN1Object(NID_id_regCtrl_oldCertID, 9, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x05, 0x01, 0x05}),  // 1.3.6.1.5.5.7.5.1.5
+    BuiltinASN1Object(NID_id_regCtrl_protocolEncrKey, 9, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x05, 0x01, 0x06}),  // 1.3.6.1.5.5.7.5.1.6
+    BuiltinASN1Object(NID_id_regInfo_utf8Pairs, 9, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x05, 0x02, 0x01}),  // 1.3.6.1.5.5.7.5.2.1
+    BuiltinASN1Object(NID_id_regInfo_certReq, 9, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x05, 0x02, 0x02}),  // 1.3.6.1.5.5.7.5.2.2
+    BuiltinASN1Object(NID_id_alg_des40, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x06, 0x01}),  // 1.3.6.1.5.5.7.6.1
+    BuiltinASN1Object(NID_id_alg_noSignature, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x06, 0x02}),  // 1.3.6.1.5.5.7.6.2
+    BuiltinASN1Object(NID_id_alg_dh_sig_hmac_sha1, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x06, 0x03}),  // 1.3.6.1.5.5.7.6.3
+    BuiltinASN1Object(NID_id_alg_dh_pop, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x06, 0x04}),  // 1.3.6.1.5.5.7.6.4
+    BuiltinASN1Object(NID_id_cmc_statusInfo, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x07, 0x01}),  // 1.3.6.1.5.5.7.7.1
+    BuiltinASN1Object(NID_id_cmc_identification, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x07, 0x02}),  // 1.3.6.1.5.5.7.7.2
+    BuiltinASN1Object(NID_id_cmc_identityProof, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x07, 0x03}),  // 1.3.6.1.5.5.7.7.3
+    BuiltinASN1Object(NID_id_cmc_dataReturn, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x07, 0x04}),  // 1.3.6.1.5.5.7.7.4
+    BuiltinASN1Object(NID_id_cmc_transactionId, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x07, 0x05}),  // 1.3.6.1.5.5.7.7.5
+    BuiltinASN1Object(NID_id_cmc_senderNonce, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x07, 0x06}),  // 1.3.6.1.5.5.7.7.6
+    BuiltinASN1Object(NID_id_cmc_recipientNonce, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x07, 0x07}),  // 1.3.6.1.5.5.7.7.7
+    BuiltinASN1Object(NID_id_cmc_addExtensions, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x07, 0x08}),  // 1.3.6.1.5.5.7.7.8
+    BuiltinASN1Object(NID_id_cmc_encryptedPOP, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x07, 0x09}),  // 1.3.6.1.5.5.7.7.9
+    BuiltinASN1Object(NID_id_cmc_decryptedPOP, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x07, 0x0a}),  // 1.3.6.1.5.5.7.7.10
+    BuiltinASN1Object(NID_id_cmc_lraPOPWitness, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x07, 0x0b}),  // 1.3.6.1.5.5.7.7.11
+    BuiltinASN1Object(NID_id_cmc_getCert, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x07, 0x0f}),  // 1.3.6.1.5.5.7.7.15
+    BuiltinASN1Object(NID_id_cmc_getCRL, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x07, 0x10}),  // 1.3.6.1.5.5.7.7.16
+    BuiltinASN1Object(NID_id_cmc_revokeRequest, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x07, 0x11}),  // 1.3.6.1.5.5.7.7.17
+    BuiltinASN1Object(NID_id_cmc_regInfo, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x07, 0x12}),  // 1.3.6.1.5.5.7.7.18
+    BuiltinASN1Object(NID_id_cmc_responseInfo, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x07, 0x13}),  // 1.3.6.1.5.5.7.7.19
+    BuiltinASN1Object(NID_id_cmc_queryPending, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x07, 0x15}),  // 1.3.6.1.5.5.7.7.21
+    BuiltinASN1Object(NID_id_cmc_popLinkRandom, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x07, 0x16}),  // 1.3.6.1.5.5.7.7.22
+    BuiltinASN1Object(NID_id_cmc_popLinkWitness, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x07, 0x17}),  // 1.3.6.1.5.5.7.7.23
+    BuiltinASN1Object(NID_id_cmc_confirmCertAcceptance, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x07, 0x18}),  // 1.3.6.1.5.5.7.7.24
+    BuiltinASN1Object(NID_id_on_personalData, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x08, 0x01}),  // 1.3.6.1.5.5.7.8.1
+    BuiltinASN1Object(NID_id_pda_dateOfBirth, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x09, 0x01}),  // 1.3.6.1.5.5.7.9.1
+    BuiltinASN1Object(NID_id_pda_placeOfBirth, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x09, 0x02}),  // 1.3.6.1.5.5.7.9.2
+    BuiltinASN1Object(NID_undef, 0, {}),
+    BuiltinASN1Object(NID_id_pda_gender, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x09, 0x03}),  // 1.3.6.1.5.5.7.9.3
+    BuiltinASN1Object(NID_id_pda_countryOfCitizenship, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x09, 0x04}),  // 1.3.6.1.5.5.7.9.4
+    BuiltinASN1Object(NID_id_pda_countryOfResidence, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x09, 0x05}),  // 1.3.6.1.5.5.7.9.5
+    BuiltinASN1Object(NID_id_aca_authenticationInfo, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x0a, 0x01}),  // 1.3.6.1.5.5.7.10.1
+    BuiltinASN1Object(NID_id_aca_accessIdentity, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x0a, 0x02}),  // 1.3.6.1.5.5.7.10.2
+    BuiltinASN1Object(NID_id_aca_chargingIdentity, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x0a, 0x03}),  // 1.3.6.1.5.5.7.10.3
+    BuiltinASN1Object(NID_id_aca_group, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x0a, 0x04}),  // 1.3.6.1.5.5.7.10.4
+    BuiltinASN1Object(NID_id_aca_role, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x0a, 0x05}),  // 1.3.6.1.5.5.7.10.5
+    BuiltinASN1Object(NID_id_qcs_pkixQCSyntax_v1, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x0b, 0x01}),  // 1.3.6.1.5.5.7.11.1
+    BuiltinASN1Object(NID_id_cct_crs, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x0c, 0x01}),  // 1.3.6.1.5.5.7.12.1
+    BuiltinASN1Object(NID_id_cct_PKIData, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x0c, 0x02}),  // 1.3.6.1.5.5.7.12.2
+    BuiltinASN1Object(NID_id_cct_PKIResponse, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x0c, 0x03}),  // 1.3.6.1.5.5.7.12.3
+    BuiltinASN1Object(NID_ad_timeStamping, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x30, 0x03}),  // 1.3.6.1.5.5.7.48.3
+    BuiltinASN1Object(NID_ad_dvcs, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x30, 0x04}),  // 1.3.6.1.5.5.7.48.4
+    BuiltinASN1Object(NID_id_pkix_OCSP_basic, 9, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x30, 0x01, 0x01}),  // 1.3.6.1.5.5.7.48.1.1
+    BuiltinASN1Object(NID_id_pkix_OCSP_Nonce, 9, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x30, 0x01, 0x02}),  // 1.3.6.1.5.5.7.48.1.2
+    BuiltinASN1Object(NID_id_pkix_OCSP_CrlID, 9, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x30, 0x01, 0x03}),  // 1.3.6.1.5.5.7.48.1.3
+    BuiltinASN1Object(NID_id_pkix_OCSP_acceptableResponses, 9, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x30, 0x01, 0x04}),  // 1.3.6.1.5.5.7.48.1.4
+    BuiltinASN1Object(NID_id_pkix_OCSP_noCheck, 9, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x30, 0x01, 0x05}),  // 1.3.6.1.5.5.7.48.1.5
+    BuiltinASN1Object(NID_id_pkix_OCSP_archiveCutoff, 9, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x30, 0x01, 0x06}),  // 1.3.6.1.5.5.7.48.1.6
+    BuiltinASN1Object(NID_id_pkix_OCSP_serviceLocator, 9, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x30, 0x01, 0x07}),  // 1.3.6.1.5.5.7.48.1.7
+    BuiltinASN1Object(NID_id_pkix_OCSP_extendedStatus, 9, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x30, 0x01, 0x08}),  // 1.3.6.1.5.5.7.48.1.8
+    BuiltinASN1Object(NID_id_pkix_OCSP_valid, 9, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x30, 0x01, 0x09}),  // 1.3.6.1.5.5.7.48.1.9
+    BuiltinASN1Object(NID_id_pkix_OCSP_path, 9, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x30, 0x01, 0x0a}),  // 1.3.6.1.5.5.7.48.1.10
+    BuiltinASN1Object(NID_id_pkix_OCSP_trustRoot, 9, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x30, 0x01, 0x0b}),  // 1.3.6.1.5.5.7.48.1.11
+    BuiltinASN1Object(NID_algorithm, 4, {0x2b, 0x0e, 0x03, 0x02}),  // 1.3.14.3.2
+    BuiltinASN1Object(NID_rsaSignature, 5, {0x2b, 0x0e, 0x03, 0x02, 0x0b}),  // 1.3.14.3.2.11
+    BuiltinASN1Object(NID_X500algorithms, 2, {0x55, 0x08}),  // 2.5.8
+    BuiltinASN1Object(NID_org, 1, {0x2b}),  // 1.3
+    BuiltinASN1Object(NID_dod, 2, {0x2b, 0x06}),  // 1.3.6
+    BuiltinASN1Object(NID_iana, 3, {0x2b, 0x06, 0x01}),  // 1.3.6.1
+    BuiltinASN1Object(NID_Directory, 4, {0x2b, 0x06, 0x01, 0x01}),  // 1.3.6.1.1
+    BuiltinASN1Object(NID_Management, 4, {0x2b, 0x06, 0x01, 0x02}),  // 1.3.6.1.2
+    BuiltinASN1Object(NID_Experimental, 4, {0x2b, 0x06, 0x01, 0x03}),  // 1.3.6.1.3
+    BuiltinASN1Object(NID_Private, 4, {0x2b, 0x06, 0x01, 0x04}),  // 1.3.6.1.4
+    BuiltinASN1Object(NID_Security, 4, {0x2b, 0x06, 0x01, 0x05}),  // 1.3.6.1.5
+    BuiltinASN1Object(NID_SNMPv2, 4, {0x2b, 0x06, 0x01, 0x06}),  // 1.3.6.1.6
+    BuiltinASN1Object(NID_Mail, 4, {0x2b, 0x06, 0x01, 0x07}),  // 1.3.6.1.7
+    BuiltinASN1Object(NID_Enterprises, 5, {0x2b, 0x06, 0x01, 0x04, 0x01}),  // 1.3.6.1.4.1
+    BuiltinASN1Object(NID_dcObject, 9, {0x2b, 0x06, 0x01, 0x04, 0x01, 0x8b, 0x3a, 0x82, 0x58}),  // 1.3.6.1.4.1.1466.344
+    BuiltinASN1Object(NID_domainComponent, 10, {0x09, 0x92, 0x26, 0x89, 0x93, 0xf2, 0x2c, 0x64, 0x01, 0x19}),  // 0.9.2342.19200300.100.1.25
+    BuiltinASN1Object(NID_Domain, 10, {0x09, 0x92, 0x26, 0x89, 0x93, 0xf2, 0x2c, 0x64, 0x04, 0x0d}),  // 0.9.2342.19200300.100.4.13
+    BuiltinASN1Object(NID_undef, 0, {}),
+    BuiltinASN1Object(NID_selected_attribute_types, 3, {0x55, 0x01, 0x05}),  // 2.5.1.5
+    BuiltinASN1Object(NID_clearance, 4, {0x55, 0x01, 0x05, 0x37}),  // 2.5.1.5.55
+    BuiltinASN1Object(NID_md4WithRSAEncryption, 9, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x01, 0x03}),  // 1.2.840.113549.1.1.3
+    BuiltinASN1Object(NID_ac_proxying, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x01, 0x0a}),  // 1.3.6.1.5.5.7.1.10
+    BuiltinASN1Object(NID_sinfo_access, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x01, 0x0b}),  // 1.3.6.1.5.5.7.1.11
+    BuiltinASN1Object(NID_id_aca_encAttrs, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x0a, 0x06}),  // 1.3.6.1.5.5.7.10.6
+    BuiltinASN1Object(NID_role, 3, {0x55, 0x04, 0x48}),  // 2.5.4.72
+    BuiltinASN1Object(NID_policy_constraints, 3, {0x55, 0x1d, 0x24}),  // 2.5.29.36
+    BuiltinASN1Object(NID_target_information, 3, {0x55, 0x1d, 0x37}),  // 2.5.29.55
+    BuiltinASN1Object(NID_no_rev_avail, 3, {0x55, 0x1d, 0x38}),  // 2.5.29.56
+    BuiltinASN1Object(NID_undef, 0, {}),
+    BuiltinASN1Object(NID_ansi_X9_62, 5, {0x2a, 0x86, 0x48, 0xce, 0x3d}),  // 1.2.840.10045
+    BuiltinASN1Object(NID_X9_62_prime_field, 7, {0x2a, 0x86, 0x48, 0xce, 0x3d, 0x01, 0x01}),  // 1.2.840.10045.1.1
+    BuiltinASN1Object(NID_X9_62_characteristic_two_field, 7, {0x2a, 0x86, 0x48, 0xce, 0x3d, 0x01, 0x02}),  // 1.2.840.10045.1.2
+    BuiltinASN1Object(NID_X9_62_id_ecPublicKey, 7, {0x2a, 0x86, 0x48, 0xce, 0x3d, 0x02, 0x01}),  // 1.2.840.10045.2.1
+    BuiltinASN1Object(NID_X9_62_prime192v1, 8, {0x2a, 0x86, 0x48, 0xce, 0x3d, 0x03, 0x01, 0x01}),  // 1.2.840.10045.3.1.1
+    BuiltinASN1Object(NID_X9_62_prime192v2, 8, {0x2a, 0x86, 0x48, 0xce, 0x3d, 0x03, 0x01, 0x02}),  // 1.2.840.10045.3.1.2
+    BuiltinASN1Object(NID_X9_62_prime192v3, 8, {0x2a, 0x86, 0x48, 0xce, 0x3d, 0x03, 0x01, 0x03}),  // 1.2.840.10045.3.1.3
+    BuiltinASN1Object(NID_X9_62_prime239v1, 8, {0x2a, 0x86, 0x48, 0xce, 0x3d, 0x03, 0x01, 0x04}),  // 1.2.840.10045.3.1.4
+    BuiltinASN1Object(NID_X9_62_prime239v2, 8, {0x2a, 0x86, 0x48, 0xce, 0x3d, 0x03, 0x01, 0x05}),  // 1.2.840.10045.3.1.5
+    BuiltinASN1Object(NID_X9_62_prime239v3, 8, {0x2a, 0x86, 0x48, 0xce, 0x3d, 0x03, 0x01, 0x06}),  // 1.2.840.10045.3.1.6
+    BuiltinASN1Object(NID_X9_62_prime256v1, 8, {0x2a, 0x86, 0x48, 0xce, 0x3d, 0x03, 0x01, 0x07}),  // 1.2.840.10045.3.1.7
+    BuiltinASN1Object(NID_ecdsa_with_SHA1, 7, {0x2a, 0x86, 0x48, 0xce, 0x3d, 0x04, 0x01}),  // 1.2.840.10045.4.1
+    BuiltinASN1Object(NID_ms_csp_name, 9, {0x2b, 0x06, 0x01, 0x04, 0x01, 0x82, 0x37, 0x11, 0x01}),  // 1.3.6.1.4.1.311.17.1
+    BuiltinASN1Object(NID_aes_128_ecb, 9, {0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x01, 0x01}),  // 2.16.840.1.101.3.4.1.1
+    BuiltinASN1Object(NID_aes_128_cbc, 9, {0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x01, 0x02}),  // 2.16.840.1.101.3.4.1.2
+    BuiltinASN1Object(NID_aes_128_ofb128, 9, {0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x01, 0x03}),  // 2.16.840.1.101.3.4.1.3
+    BuiltinASN1Object(NID_aes_128_cfb128, 9, {0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x01, 0x04}),  // 2.16.840.1.101.3.4.1.4
+    BuiltinASN1Object(NID_aes_192_ecb, 9, {0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x01, 0x15}),  // 2.16.840.1.101.3.4.1.21
+    BuiltinASN1Object(NID_aes_192_cbc, 9, {0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x01, 0x16}),  // 2.16.840.1.101.3.4.1.22
+    BuiltinASN1Object(NID_aes_192_ofb128, 9, {0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x01, 0x17}),  // 2.16.840.1.101.3.4.1.23
+    BuiltinASN1Object(NID_aes_192_cfb128, 9, {0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x01, 0x18}),  // 2.16.840.1.101.3.4.1.24
+    BuiltinASN1Object(NID_aes_256_ecb, 9, {0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x01, 0x29}),  // 2.16.840.1.101.3.4.1.41
+    BuiltinASN1Object(NID_aes_256_cbc, 9, {0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x01, 0x2a}),  // 2.16.840.1.101.3.4.1.42
+    BuiltinASN1Object(NID_aes_256_ofb128, 9, {0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x01, 0x2b}),  // 2.16.840.1.101.3.4.1.43
+    BuiltinASN1Object(NID_aes_256_cfb128, 9, {0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x01, 0x2c}),  // 2.16.840.1.101.3.4.1.44
+    BuiltinASN1Object(NID_hold_instruction_code, 3, {0x55, 0x1d, 0x17}),  // 2.5.29.23
+    BuiltinASN1Object(NID_hold_instruction_none, 7, {0x2a, 0x86, 0x48, 0xce, 0x38, 0x02, 0x01}),  // 1.2.840.10040.2.1
+    BuiltinASN1Object(NID_hold_instruction_call_issuer, 7, {0x2a, 0x86, 0x48, 0xce, 0x38, 0x02, 0x02}),  // 1.2.840.10040.2.2
+    BuiltinASN1Object(NID_hold_instruction_reject, 7, {0x2a, 0x86, 0x48, 0xce, 0x38, 0x02, 0x03}),  // 1.2.840.10040.2.3
+    BuiltinASN1Object(NID_data, 1, {0x09}),  // 0.9
+    BuiltinASN1Object(NID_pss, 3, {0x09, 0x92, 0x26}),  // 0.9.2342
+    BuiltinASN1Object(NID_ucl, 7, {0x09, 0x92, 0x26, 0x89, 0x93, 0xf2, 0x2c}),  // 0.9.2342.19200300
+    BuiltinASN1Object(NID_pilot, 8, {0x09, 0x92, 0x26, 0x89, 0x93, 0xf2, 0x2c, 0x64}),  // 0.9.2342.19200300.100
+    BuiltinASN1Object(NID_pilotAttributeType, 9, {0x09, 0x92, 0x26, 0x89, 0x93, 0xf2, 0x2c, 0x64, 0x01}),  // 0.9.2342.19200300.100.1
+    BuiltinASN1Object(NID_pilotAttributeSyntax, 9, {0x09, 0x92, 0x26, 0x89, 0x93, 0xf2, 0x2c, 0x64, 0x03}),  // 0.9.2342.19200300.100.3
+    BuiltinASN1Object(NID_pilotObjectClass, 9, {0x09, 0x92, 0x26, 0x89, 0x93, 0xf2, 0x2c, 0x64, 0x04}),  // 0.9.2342.19200300.100.4
+    BuiltinASN1Object(NID_pilotGroups, 9, {0x09, 0x92, 0x26, 0x89, 0x93, 0xf2, 0x2c, 0x64, 0x0a}),  // 0.9.2342.19200300.100.10
+    BuiltinASN1Object(NID_iA5StringSyntax, 10, {0x09, 0x92, 0x26, 0x89, 0x93, 0xf2, 0x2c, 0x64, 0x03, 0x04}),  // 0.9.2342.19200300.100.3.4
+    BuiltinASN1Object(NID_caseIgnoreIA5StringSyntax, 10, {0x09, 0x92, 0x26, 0x89, 0x93, 0xf2, 0x2c, 0x64, 0x03, 0x05}),  // 0.9.2342.19200300.100.3.5
+    BuiltinASN1Object(NID_pilotObject, 10, {0x09, 0x92, 0x26, 0x89, 0x93, 0xf2, 0x2c, 0x64, 0x04, 0x03}),  // 0.9.2342.19200300.100.4.3
+    BuiltinASN1Object(NID_pilotPerson, 10, {0x09, 0x92, 0x26, 0x89, 0x93, 0xf2, 0x2c, 0x64, 0x04, 0x04}),  // 0.9.2342.19200300.100.4.4
+    BuiltinASN1Object(NID_account, 10, {0x09, 0x92, 0x26, 0x89, 0x93, 0xf2, 0x2c, 0x64, 0x04, 0x05}),  // 0.9.2342.19200300.100.4.5
+    BuiltinASN1Object(NID_document, 10, {0x09, 0x92, 0x26, 0x89, 0x93, 0xf2, 0x2c, 0x64, 0x04, 0x06}),  // 0.9.2342.19200300.100.4.6
+    BuiltinASN1Object(NID_room, 10, {0x09, 0x92, 0x26, 0x89, 0x93, 0xf2, 0x2c, 0x64, 0x04, 0x07}),  // 0.9.2342.19200300.100.4.7
+    BuiltinASN1Object(NID_documentSeries, 10, {0x09, 0x92, 0x26, 0x89, 0x93, 0xf2, 0x2c, 0x64, 0x04, 0x09}),  // 0.9.2342.19200300.100.4.9
+    BuiltinASN1Object(NID_rFC822localPart, 10, {0x09, 0x92, 0x26, 0x89, 0x93, 0xf2, 0x2c, 0x64, 0x04, 0x0e}),  // 0.9.2342.19200300.100.4.14
+    BuiltinASN1Object(NID_dNSDomain, 10, {0x09, 0x92, 0x26, 0x89, 0x93, 0xf2, 0x2c, 0x64, 0x04, 0x0f}),  // 0.9.2342.19200300.100.4.15
+    BuiltinASN1Object(NID_domainRelatedObject, 10, {0x09, 0x92, 0x26, 0x89, 0x93, 0xf2, 0x2c, 0x64, 0x04, 0x11}),  // 0.9.2342.19200300.100.4.17
+    BuiltinASN1Object(NID_friendlyCountry, 10, {0x09, 0x92, 0x26, 0x89, 0x93, 0xf2, 0x2c, 0x64, 0x04, 0x12}),  // 0.9.2342.19200300.100.4.18
+    BuiltinASN1Object(NID_simpleSecurityObject, 10, {0x09, 0x92, 0x26, 0x89, 0x93, 0xf2, 0x2c, 0x64, 0x04, 0x13}),  // 0.9.2342.19200300.100.4.19
+    BuiltinASN1Object(NID_pilotOrganization, 10, {0x09, 0x92, 0x26, 0x89, 0x93, 0xf2, 0x2c, 0x64, 0x04, 0x14}),  // 0.9.2342.19200300.100.4.20
+    BuiltinASN1Object(NID_pilotDSA, 10, {0x09, 0x92, 0x26, 0x89, 0x93, 0xf2, 0x2c, 0x64, 0x04, 0x15}),  // 0.9.2342.19200300.100.4.21
+    BuiltinASN1Object(NID_qualityLabelledData, 10, {0x09, 0x92, 0x26, 0x89, 0x93, 0xf2, 0x2c, 0x64, 0x04, 0x16}),  // 0.9.2342.19200300.100.4.22
+    BuiltinASN1Object(NID_userId, 10, {0x09, 0x92, 0x26, 0x89, 0x93, 0xf2, 0x2c, 0x64, 0x01, 0x01}),  // 0.9.2342.19200300.100.1.1
+    BuiltinASN1Object(NID_textEncodedORAddress, 10, {0x09, 0x92, 0x26, 0x89, 0x93, 0xf2, 0x2c, 0x64, 0x01, 0x02}),  // 0.9.2342.19200300.100.1.2
+    BuiltinASN1Object(NID_rfc822Mailbox, 10, {0x09, 0x92, 0x26, 0x89, 0x93, 0xf2, 0x2c, 0x64, 0x01, 0x03}),  // 0.9.2342.19200300.100.1.3
+    BuiltinASN1Object(NID_info, 10, {0x09, 0x92, 0x26, 0x89, 0x93, 0xf2, 0x2c, 0x64, 0x01, 0x04}),  // 0.9.2342.19200300.100.1.4
+    BuiltinASN1Object(NID_favouriteDrink, 10, {0x09, 0x92, 0x26, 0x89, 0x93, 0xf2, 0x2c, 0x64, 0x01, 0x05}),  // 0.9.2342.19200300.100.1.5
+    BuiltinASN1Object(NID_roomNumber, 10, {0x09, 0x92, 0x26, 0x89, 0x93, 0xf2, 0x2c, 0x64, 0x01, 0x06}),  // 0.9.2342.19200300.100.1.6
+    BuiltinASN1Object(NID_photo, 10, {0x09, 0x92, 0x26, 0x89, 0x93, 0xf2, 0x2c, 0x64, 0x01, 0x07}),  // 0.9.2342.19200300.100.1.7
+    BuiltinASN1Object(NID_userClass, 10, {0x09, 0x92, 0x26, 0x89, 0x93, 0xf2, 0x2c, 0x64, 0x01, 0x08}),  // 0.9.2342.19200300.100.1.8
+    BuiltinASN1Object(NID_host, 10, {0x09, 0x92, 0x26, 0x89, 0x93, 0xf2, 0x2c, 0x64, 0x01, 0x09}),  // 0.9.2342.19200300.100.1.9
+    BuiltinASN1Object(NID_manager, 10, {0x09, 0x92, 0x26, 0x89, 0x93, 0xf2, 0x2c, 0x64, 0x01, 0x0a}),  // 0.9.2342.19200300.100.1.10
+    BuiltinASN1Object(NID_documentIdentifier, 10, {0x09, 0x92, 0x26, 0x89, 0x93, 0xf2, 0x2c, 0x64, 0x01, 0x0b}),  // 0.9.2342.19200300.100.1.11
+    BuiltinASN1Object(NID_documentTitle, 10, {0x09, 0x92, 0x26, 0x89, 0x93, 0xf2, 0x2c, 0x64, 0x01, 0x0c}),  // 0.9.2342.19200300.100.1.12
+    BuiltinASN1Object(NID_documentVersion, 10, {0x09, 0x92, 0x26, 0x89, 0x93, 0xf2, 0x2c, 0x64, 0x01, 0x0d}),  // 0.9.2342.19200300.100.1.13
+    BuiltinASN1Object(NID_documentAuthor, 10, {0x09, 0x92, 0x26, 0x89, 0x93, 0xf2, 0x2c, 0x64, 0x01, 0x0e}),  // 0.9.2342.19200300.100.1.14
+    BuiltinASN1Object(NID_documentLocation, 10, {0x09, 0x92, 0x26, 0x89, 0x93, 0xf2, 0x2c, 0x64, 0x01, 0x0f}),  // 0.9.2342.19200300.100.1.15
+    BuiltinASN1Object(NID_homeTelephoneNumber, 10, {0x09, 0x92, 0x26, 0x89, 0x93, 0xf2, 0x2c, 0x64, 0x01, 0x14}),  // 0.9.2342.19200300.100.1.20
+    BuiltinASN1Object(NID_secretary, 10, {0x09, 0x92, 0x26, 0x89, 0x93, 0xf2, 0x2c, 0x64, 0x01, 0x15}),  // 0.9.2342.19200300.100.1.21
+    BuiltinASN1Object(NID_otherMailbox, 10, {0x09, 0x92, 0x26, 0x89, 0x93, 0xf2, 0x2c, 0x64, 0x01, 0x16}),  // 0.9.2342.19200300.100.1.22
+    BuiltinASN1Object(NID_lastModifiedTime, 10, {0x09, 0x92, 0x26, 0x89, 0x93, 0xf2, 0x2c, 0x64, 0x01, 0x17}),  // 0.9.2342.19200300.100.1.23
+    BuiltinASN1Object(NID_lastModifiedBy, 10, {0x09, 0x92, 0x26, 0x89, 0x93, 0xf2, 0x2c, 0x64, 0x01, 0x18}),  // 0.9.2342.19200300.100.1.24
+    BuiltinASN1Object(NID_aRecord, 10, {0x09, 0x92, 0x26, 0x89, 0x93, 0xf2, 0x2c, 0x64, 0x01, 0x1a}),  // 0.9.2342.19200300.100.1.26
+    BuiltinASN1Object(NID_pilotAttributeType27, 10, {0x09, 0x92, 0x26, 0x89, 0x93, 0xf2, 0x2c, 0x64, 0x01, 0x1b}),  // 0.9.2342.19200300.100.1.27
+    BuiltinASN1Object(NID_mXRecord, 10, {0x09, 0x92, 0x26, 0x89, 0x93, 0xf2, 0x2c, 0x64, 0x01, 0x1c}),  // 0.9.2342.19200300.100.1.28
+    BuiltinASN1Object(NID_nSRecord, 10, {0x09, 0x92, 0x26, 0x89, 0x93, 0xf2, 0x2c, 0x64, 0x01, 0x1d}),  // 0.9.2342.19200300.100.1.29
+    BuiltinASN1Object(NID_sOARecord, 10, {0x09, 0x92, 0x26, 0x89, 0x93, 0xf2, 0x2c, 0x64, 0x01, 0x1e}),  // 0.9.2342.19200300.100.1.30
+    BuiltinASN1Object(NID_cNAMERecord, 10, {0x09, 0x92, 0x26, 0x89, 0x93, 0xf2, 0x2c, 0x64, 0x01, 0x1f}),  // 0.9.2342.19200300.100.1.31
+    BuiltinASN1Object(NID_associatedDomain, 10, {0x09, 0x92, 0x26, 0x89, 0x93, 0xf2, 0x2c, 0x64, 0x01, 0x25}),  // 0.9.2342.19200300.100.1.37
+    BuiltinASN1Object(NID_associatedName, 10, {0x09, 0x92, 0x26, 0x89, 0x93, 0xf2, 0x2c, 0x64, 0x01, 0x26}),  // 0.9.2342.19200300.100.1.38
+    BuiltinASN1Object(NID_homePostalAddress, 10, {0x09, 0x92, 0x26, 0x89, 0x93, 0xf2, 0x2c, 0x64, 0x01, 0x27}),  // 0.9.2342.19200300.100.1.39
+    BuiltinASN1Object(NID_personalTitle, 10, {0x09, 0x92, 0x26, 0x89, 0x93, 0xf2, 0x2c, 0x64, 0x01, 0x28}),  // 0.9.2342.19200300.100.1.40
+    BuiltinASN1Object(NID_mobileTelephoneNumber, 10, {0x09, 0x92, 0x26, 0x89, 0x93, 0xf2, 0x2c, 0x64, 0x01, 0x29}),  // 0.9.2342.19200300.100.1.41
+    BuiltinASN1Object(NID_pagerTelephoneNumber, 10, {0x09, 0x92, 0x26, 0x89, 0x93, 0xf2, 0x2c, 0x64, 0x01, 0x2a}),  // 0.9.2342.19200300.100.1.42
+    BuiltinASN1Object(NID_friendlyCountryName, 10, {0x09, 0x92, 0x26, 0x89, 0x93, 0xf2, 0x2c, 0x64, 0x01, 0x2b}),  // 0.9.2342.19200300.100.1.43
+    BuiltinASN1Object(NID_organizationalStatus, 10, {0x09, 0x92, 0x26, 0x89, 0x93, 0xf2, 0x2c, 0x64, 0x01, 0x2d}),  // 0.9.2342.19200300.100.1.45
+    BuiltinASN1Object(NID_janetMailbox, 10, {0x09, 0x92, 0x26, 0x89, 0x93, 0xf2, 0x2c, 0x64, 0x01, 0x2e}),  // 0.9.2342.19200300.100.1.46
+    BuiltinASN1Object(NID_mailPreferenceOption, 10, {0x09, 0x92, 0x26, 0x89, 0x93, 0xf2, 0x2c, 0x64, 0x01, 0x2f}),  // 0.9.2342.19200300.100.1.47
+    BuiltinASN1Object(NID_buildingName, 10, {0x09, 0x92, 0x26, 0x89, 0x93, 0xf2, 0x2c, 0x64, 0x01, 0x30}),  // 0.9.2342.19200300.100.1.48
+    BuiltinASN1Object(NID_dSAQuality, 10, {0x09, 0x92, 0x26, 0x89, 0x93, 0xf2, 0x2c, 0x64, 0x01, 0x31}),  // 0.9.2342.19200300.100.1.49
+    BuiltinASN1Object(NID_singleLevelQuality, 10, {0x09, 0x92, 0x26, 0x89, 0x93, 0xf2, 0x2c, 0x64, 0x01, 0x32}),  // 0.9.2342.19200300.100.1.50
+    BuiltinASN1Object(NID_subtreeMinimumQuality, 10, {0x09, 0x92, 0x26, 0x89, 0x93, 0xf2, 0x2c, 0x64, 0x01, 0x33}),  // 0.9.2342.19200300.100.1.51
+    BuiltinASN1Object(NID_subtreeMaximumQuality, 10, {0x09, 0x92, 0x26, 0x89, 0x93, 0xf2, 0x2c, 0x64, 0x01, 0x34}),  // 0.9.2342.19200300.100.1.52
+    BuiltinASN1Object(NID_personalSignature, 10, {0x09, 0x92, 0x26, 0x89, 0x93, 0xf2, 0x2c, 0x64, 0x01, 0x35}),  // 0.9.2342.19200300.100.1.53
+    BuiltinASN1Object(NID_dITRedirect, 10, {0x09, 0x92, 0x26, 0x89, 0x93, 0xf2, 0x2c, 0x64, 0x01, 0x36}),  // 0.9.2342.19200300.100.1.54
+    BuiltinASN1Object(NID_audio, 10, {0x09, 0x92, 0x26, 0x89, 0x93, 0xf2, 0x2c, 0x64, 0x01, 0x37}),  // 0.9.2342.19200300.100.1.55
+    BuiltinASN1Object(NID_documentPublisher, 10, {0x09, 0x92, 0x26, 0x89, 0x93, 0xf2, 0x2c, 0x64, 0x01, 0x38}),  // 0.9.2342.19200300.100.1.56
+    BuiltinASN1Object(NID_x500UniqueIdentifier, 3, {0x55, 0x04, 0x2d}),  // 2.5.4.45
+    BuiltinASN1Object(NID_mime_mhs, 5, {0x2b, 0x06, 0x01, 0x07, 0x01}),  // 1.3.6.1.7.1
+    BuiltinASN1Object(NID_mime_mhs_headings, 6, {0x2b, 0x06, 0x01, 0x07, 0x01, 0x01}),  // 1.3.6.1.7.1.1
+    BuiltinASN1Object(NID_mime_mhs_bodies, 6, {0x2b, 0x06, 0x01, 0x07, 0x01, 0x02}),  // 1.3.6.1.7.1.2
+    BuiltinASN1Object(NID_id_hex_partial_message, 7, {0x2b, 0x06, 0x01, 0x07, 0x01, 0x01, 0x01}),  // 1.3.6.1.7.1.1.1
+    BuiltinASN1Object(NID_id_hex_multipart_message, 7, {0x2b, 0x06, 0x01, 0x07, 0x01, 0x01, 0x02}),  // 1.3.6.1.7.1.1.2
+    BuiltinASN1Object(NID_generationQualifier, 3, {0x55, 0x04, 0x2c}),  // 2.5.4.44
+    BuiltinASN1Object(NID_pseudonym, 3, {0x55, 0x04, 0x41}),  // 2.5.4.65
+    BuiltinASN1Object(NID_undef, 0, {}),
+    BuiltinASN1Object(NID_id_set, 2, {0x67, 0x2a}),  // 2.23.42
+    BuiltinASN1Object(NID_set_ctype, 3, {0x67, 0x2a, 0x00}),  // 2.23.42.0
+    BuiltinASN1Object(NID_set_msgExt, 3, {0x67, 0x2a, 0x01}),  // 2.23.42.1
+    BuiltinASN1Object(NID_set_attr, 3, {0x67, 0x2a, 0x03}),  // 2.23.42.3
+    BuiltinASN1Object(NID_set_policy, 3, {0x67, 0x2a, 0x05}),  // 2.23.42.5
+    BuiltinASN1Object(NID_set_certExt, 3, {0x67, 0x2a, 0x07}),  // 2.23.42.7
+    BuiltinASN1Object(NID_set_brand, 3, {0x67, 0x2a, 0x08}),  // 2.23.42.8
+    BuiltinASN1Object(NID_setct_PANData, 4, {0x67, 0x2a, 0x00, 0x00}),  // 2.23.42.0.0
+    BuiltinASN1Object(NID_setct_PANToken, 4, {0x67, 0x2a, 0x00, 0x01}),  // 2.23.42.0.1
+    BuiltinASN1Object(NID_setct_PANOnly, 4, {0x67, 0x2a, 0x00, 0x02}),  // 2.23.42.0.2
+    BuiltinASN1Object(NID_setct_OIData, 4, {0x67, 0x2a, 0x00, 0x03}),  // 2.23.42.0.3
+    BuiltinASN1Object(NID_setct_PI, 4, {0x67, 0x2a, 0x00, 0x04}),  // 2.23.42.0.4
+    BuiltinASN1Object(NID_setct_PIData, 4, {0x67, 0x2a, 0x00, 0x05}),  // 2.23.42.0.5
+    BuiltinASN1Object(NID_setct_PIDataUnsigned, 4, {0x67, 0x2a, 0x00, 0x06}),  // 2.23.42.0.6
+    BuiltinASN1Object(NID_setct_HODInput, 4, {0x67, 0x2a, 0x00, 0x07}),  // 2.23.42.0.7
+    BuiltinASN1Object(NID_setct_AuthResBaggage, 4, {0x67, 0x2a, 0x00, 0x08}),  // 2.23.42.0.8
+    BuiltinASN1Object(NID_setct_AuthRevReqBaggage, 4, {0x67, 0x2a, 0x00, 0x09}),  // 2.23.42.0.9
+    BuiltinASN1Object(NID_setct_AuthRevResBaggage, 4, {0x67, 0x2a, 0x00, 0x0a}),  // 2.23.42.0.10
+    BuiltinASN1Object(NID_setct_CapTokenSeq, 4, {0x67, 0x2a, 0x00, 0x0b}),  // 2.23.42.0.11
+    BuiltinASN1Object(NID_setct_PInitResData, 4, {0x67, 0x2a, 0x00, 0x0c}),  // 2.23.42.0.12
+    BuiltinASN1Object(NID_setct_PI_TBS, 4, {0x67, 0x2a, 0x00, 0x0d}),  // 2.23.42.0.13
+    BuiltinASN1Object(NID_setct_PResData, 4, {0x67, 0x2a, 0x00, 0x0e}),  // 2.23.42.0.14
+    BuiltinASN1Object(NID_setct_AuthReqTBS, 4, {0x67, 0x2a, 0x00, 0x10}),  // 2.23.42.0.16
+    BuiltinASN1Object(NID_setct_AuthResTBS, 4, {0x67, 0x2a, 0x00, 0x11}),  // 2.23.42.0.17
+    BuiltinASN1Object(NID_setct_AuthResTBSX, 4, {0x67, 0x2a, 0x00, 0x12}),  // 2.23.42.0.18
+    BuiltinASN1Object(NID_setct_AuthTokenTBS, 4, {0x67, 0x2a, 0x00, 0x13}),  // 2.23.42.0.19
+    BuiltinASN1Object(NID_setct_CapTokenData, 4, {0x67, 0x2a, 0x00, 0x14}),  // 2.23.42.0.20
+    BuiltinASN1Object(NID_setct_CapTokenTBS, 4, {0x67, 0x2a, 0x00, 0x15}),  // 2.23.42.0.21
+    BuiltinASN1Object(NID_setct_AcqCardCodeMsg, 4, {0x67, 0x2a, 0x00, 0x16}),  // 2.23.42.0.22
+    BuiltinASN1Object(NID_setct_AuthRevReqTBS, 4, {0x67, 0x2a, 0x00, 0x17}),  // 2.23.42.0.23
+    BuiltinASN1Object(NID_setct_AuthRevResData, 4, {0x67, 0x2a, 0x00, 0x18}),  // 2.23.42.0.24
+    BuiltinASN1Object(NID_setct_AuthRevResTBS, 4, {0x67, 0x2a, 0x00, 0x19}),  // 2.23.42.0.25
+    BuiltinASN1Object(NID_setct_CapReqTBS, 4, {0x67, 0x2a, 0x00, 0x1a}),  // 2.23.42.0.26
+    BuiltinASN1Object(NID_setct_CapReqTBSX, 4, {0x67, 0x2a, 0x00, 0x1b}),  // 2.23.42.0.27
+    BuiltinASN1Object(NID_setct_CapResData, 4, {0x67, 0x2a, 0x00, 0x1c}),  // 2.23.42.0.28
+    BuiltinASN1Object(NID_setct_CapRevReqTBS, 4, {0x67, 0x2a, 0x00, 0x1d}),  // 2.23.42.0.29
+    BuiltinASN1Object(NID_setct_CapRevReqTBSX, 4, {0x67, 0x2a, 0x00, 0x1e}),  // 2.23.42.0.30
+    BuiltinASN1Object(NID_setct_CapRevResData, 4, {0x67, 0x2a, 0x00, 0x1f}),  // 2.23.42.0.31
+    BuiltinASN1Object(NID_setct_CredReqTBS, 4, {0x67, 0x2a, 0x00, 0x20}),  // 2.23.42.0.32
+    BuiltinASN1Object(NID_setct_CredReqTBSX, 4, {0x67, 0x2a, 0x00, 0x21}),  // 2.23.42.0.33
+    BuiltinASN1Object(NID_setct_CredResData, 4, {0x67, 0x2a, 0x00, 0x22}),  // 2.23.42.0.34
+    BuiltinASN1Object(NID_setct_CredRevReqTBS, 4, {0x67, 0x2a, 0x00, 0x23}),  // 2.23.42.0.35
+    BuiltinASN1Object(NID_setct_CredRevReqTBSX, 4, {0x67, 0x2a, 0x00, 0x24}),  // 2.23.42.0.36
+    BuiltinASN1Object(NID_setct_CredRevResData, 4, {0x67, 0x2a, 0x00, 0x25}),  // 2.23.42.0.37
+    BuiltinASN1Object(NID_setct_PCertReqData, 4, {0x67, 0x2a, 0x00, 0x26}),  // 2.23.42.0.38
+    BuiltinASN1Object(NID_setct_PCertResTBS, 4, {0x67, 0x2a, 0x00, 0x27}),  // 2.23.42.0.39
+    BuiltinASN1Object(NID_setct_BatchAdminReqData, 4, {0x67, 0x2a, 0x00, 0x28}),  // 2.23.42.0.40
+    BuiltinASN1Object(NID_setct_BatchAdminResData, 4, {0x67, 0x2a, 0x00, 0x29}),  // 2.23.42.0.41
+    BuiltinASN1Object(NID_setct_CardCInitResTBS, 4, {0x67, 0x2a, 0x00, 0x2a}),  // 2.23.42.0.42
+    BuiltinASN1Object(NID_setct_MeAqCInitResTBS, 4, {0x67, 0x2a, 0x00, 0x2b}),  // 2.23.42.0.43
+    BuiltinASN1Object(NID_setct_RegFormResTBS, 4, {0x67, 0x2a, 0x00, 0x2c}),  // 2.23.42.0.44
+    BuiltinASN1Object(NID_setct_CertReqData, 4, {0x67, 0x2a, 0x00, 0x2d}),  // 2.23.42.0.45
+    BuiltinASN1Object(NID_setct_CertReqTBS, 4, {0x67, 0x2a, 0x00, 0x2e}),  // 2.23.42.0.46
+    BuiltinASN1Object(NID_setct_CertResData, 4, {0x67, 0x2a, 0x00, 0x2f}),  // 2.23.42.0.47
+    BuiltinASN1Object(NID_setct_CertInqReqTBS, 4, {0x67, 0x2a, 0x00, 0x30}),  // 2.23.42.0.48
+    BuiltinASN1Object(NID_setct_ErrorTBS, 4, {0x67, 0x2a, 0x00, 0x31}),  // 2.23.42.0.49
+    BuiltinASN1Object(NID_setct_PIDualSignedTBE, 4, {0x67, 0x2a, 0x00, 0x32}),  // 2.23.42.0.50
+    BuiltinASN1Object(NID_setct_PIUnsignedTBE, 4, {0x67, 0x2a, 0x00, 0x33}),  // 2.23.42.0.51
+    BuiltinASN1Object(NID_setct_AuthReqTBE, 4, {0x67, 0x2a, 0x00, 0x34}),  // 2.23.42.0.52
+    BuiltinASN1Object(NID_setct_AuthResTBE, 4, {0x67, 0x2a, 0x00, 0x35}),  // 2.23.42.0.53
+    BuiltinASN1Object(NID_setct_AuthResTBEX, 4, {0x67, 0x2a, 0x00, 0x36}),  // 2.23.42.0.54
+    BuiltinASN1Object(NID_setct_AuthTokenTBE, 4, {0x67, 0x2a, 0x00, 0x37}),  // 2.23.42.0.55
+    BuiltinASN1Object(NID_setct_CapTokenTBE, 4, {0x67, 0x2a, 0x00, 0x38}),  // 2.23.42.0.56
+    BuiltinASN1Object(NID_setct_CapTokenTBEX, 4, {0x67, 0x2a, 0x00, 0x39}),  // 2.23.42.0.57
+    BuiltinASN1Object(NID_setct_AcqCardCodeMsgTBE, 4, {0x67, 0x2a, 0x00, 0x3a}),  // 2.23.42.0.58
+    BuiltinASN1Object(NID_setct_AuthRevReqTBE, 4, {0x67, 0x2a, 0x00, 0x3b}),  // 2.23.42.0.59
+    BuiltinASN1Object(NID_setct_AuthRevResTBE, 4, {0x67, 0x2a, 0x00, 0x3c}),  // 2.23.42.0.60
+    BuiltinASN1Object(NID_setct_AuthRevResTBEB, 4, {0x67, 0x2a, 0x00, 0x3d}),  // 2.23.42.0.61
+    BuiltinASN1Object(NID_setct_CapReqTBE, 4, {0x67, 0x2a, 0x00, 0x3e}),  // 2.23.42.0.62
+    BuiltinASN1Object(NID_setct_CapReqTBEX, 4, {0x67, 0x2a, 0x00, 0x3f}),  // 2.23.42.0.63
+    BuiltinASN1Object(NID_setct_CapResTBE, 4, {0x67, 0x2a, 0x00, 0x40}),  // 2.23.42.0.64
+    BuiltinASN1Object(NID_setct_CapRevReqTBE, 4, {0x67, 0x2a, 0x00, 0x41}),  // 2.23.42.0.65
+    BuiltinASN1Object(NID_setct_CapRevReqTBEX, 4, {0x67, 0x2a, 0x00, 0x42}),  // 2.23.42.0.66
+    BuiltinASN1Object(NID_setct_CapRevResTBE, 4, {0x67, 0x2a, 0x00, 0x43}),  // 2.23.42.0.67
+    BuiltinASN1Object(NID_setct_CredReqTBE, 4, {0x67, 0x2a, 0x00, 0x44}),  // 2.23.42.0.68
+    BuiltinASN1Object(NID_setct_CredReqTBEX, 4, {0x67, 0x2a, 0x00, 0x45}),  // 2.23.42.0.69
+    BuiltinASN1Object(NID_setct_CredResTBE, 4, {0x67, 0x2a, 0x00, 0x46}),  // 2.23.42.0.70
+    BuiltinASN1Object(NID_setct_CredRevReqTBE, 4, {0x67, 0x2a, 0x00, 0x47}),  // 2.23.42.0.71
+    BuiltinASN1Object(NID_setct_CredRevReqTBEX, 4, {0x67, 0x2a, 0x00, 0x48}),  // 2.23.42.0.72
+    BuiltinASN1Object(NID_setct_CredRevResTBE, 4, {0x67, 0x2a, 0x00, 0x49}),  // 2.23.42.0.73
+    BuiltinASN1Object(NID_setct_BatchAdminReqTBE, 4, {0x67, 0x2a, 0x00, 0x4a}),  // 2.23.42.0.74
+    BuiltinASN1Object(NID_setct_BatchAdminResTBE, 4, {0x67, 0x2a, 0x00, 0x4b}),  // 2.23.42.0.75
+    BuiltinASN1Object(NID_setct_RegFormReqTBE, 4, {0x67, 0x2a, 0x00, 0x4c}),  // 2.23.42.0.76
+    BuiltinASN1Object(NID_setct_CertReqTBE, 4, {0x67, 0x2a, 0x00, 0x4d}),  // 2.23.42.0.77
+    BuiltinASN1Object(NID_setct_CertReqTBEX, 4, {0x67, 0x2a, 0x00, 0x4e}),  // 2.23.42.0.78
+    BuiltinASN1Object(NID_setct_CertResTBE, 4, {0x67, 0x2a, 0x00, 0x4f}),  // 2.23.42.0.79
+    BuiltinASN1Object(NID_setct_CRLNotificationTBS, 4, {0x67, 0x2a, 0x00, 0x50}),  // 2.23.42.0.80
+    BuiltinASN1Object(NID_setct_CRLNotificationResTBS, 4, {0x67, 0x2a, 0x00, 0x51}),  // 2.23.42.0.81
+    BuiltinASN1Object(NID_setct_BCIDistributionTBS, 4, {0x67, 0x2a, 0x00, 0x52}),  // 2.23.42.0.82
+    BuiltinASN1Object(NID_setext_genCrypt, 4, {0x67, 0x2a, 0x01, 0x01}),  // 2.23.42.1.1
+    BuiltinASN1Object(NID_setext_miAuth, 4, {0x67, 0x2a, 0x01, 0x03}),  // 2.23.42.1.3
+    BuiltinASN1Object(NID_setext_pinSecure, 4, {0x67, 0x2a, 0x01, 0x04}),  // 2.23.42.1.4
+    BuiltinASN1Object(NID_setext_pinAny, 4, {0x67, 0x2a, 0x01, 0x05}),  // 2.23.42.1.5
+    BuiltinASN1Object(NID_setext_track2, 4, {0x67, 0x2a, 0x01, 0x07}),  // 2.23.42.1.7
+    BuiltinASN1Object(NID_setext_cv, 4, {0x67, 0x2a, 0x01, 0x08}),  // 2.23.42.1.8
+    BuiltinASN1Object(NID_set_policy_root, 4, {0x67, 0x2a, 0x05, 0x00}),  // 2.23.42.5.0
+    BuiltinASN1Object(NID_setCext_hashedRoot, 4, {0x67, 0x2a, 0x07, 0x00}),  // 2.23.42.7.0
+    BuiltinASN1Object(NID_setCext_certType, 4, {0x67, 0x2a, 0x07, 0x01}),  // 2.23.42.7.1
+    BuiltinASN1Object(NID_setCext_merchData, 4, {0x67, 0x2a, 0x07, 0x02}),  // 2.23.42.7.2
+    BuiltinASN1Object(NID_setCext_cCertRequired, 4, {0x67, 0x2a, 0x07, 0x03}),  // 2.23.42.7.3
+    BuiltinASN1Object(NID_setCext_tunneling, 4, {0x67, 0x2a, 0x07, 0x04}),  // 2.23.42.7.4
+    BuiltinASN1Object(NID_setCext_setExt, 4, {0x67, 0x2a, 0x07, 0x05}),  // 2.23.42.7.5
+    BuiltinASN1Object(NID_setCext_setQualf, 4, {0x67, 0x2a, 0x07, 0x06}),  // 2.23.42.7.6
+    BuiltinASN1Object(NID_setCext_PGWYcapabilities, 4, {0x67, 0x2a, 0x07, 0x07}),  // 2.23.42.7.7
+    BuiltinASN1Object(NID_setCext_TokenIdentifier, 4, {0x67, 0x2a, 0x07, 0x08}),  // 2.23.42.7.8
+    BuiltinASN1Object(NID_setCext_Track2Data, 4, {0x67, 0x2a, 0x07, 0x09}),  // 2.23.42.7.9
+    BuiltinASN1Object(NID_setCext_TokenType, 4, {0x67, 0x2a, 0x07, 0x0a}),  // 2.23.42.7.10
+    BuiltinASN1Object(NID_setCext_IssuerCapabilities, 4, {0x67, 0x2a, 0x07, 0x0b}),  // 2.23.42.7.11
+    BuiltinASN1Object(NID_setAttr_Cert, 4, {0x67, 0x2a, 0x03, 0x00}),  // 2.23.42.3.0
+    BuiltinASN1Object(NID_setAttr_PGWYcap, 4, {0x67, 0x2a, 0x03, 0x01}),  // 2.23.42.3.1
+    BuiltinASN1Object(NID_setAttr_TokenType, 4, {0x67, 0x2a, 0x03, 0x02}),  // 2.23.42.3.2
+    BuiltinASN1Object(NID_setAttr_IssCap, 4, {0x67, 0x2a, 0x03, 0x03}),  // 2.23.42.3.3
+    BuiltinASN1Object(NID_set_rootKeyThumb, 5, {0x67, 0x2a, 0x03, 0x00, 0x00}),  // 2.23.42.3.0.0
+    BuiltinASN1Object(NID_set_addPolicy, 5, {0x67, 0x2a, 0x03, 0x00, 0x01}),  // 2.23.42.3.0.1
+    BuiltinASN1Object(NID_setAttr_Token_EMV, 5, {0x67, 0x2a, 0x03, 0x02, 0x01}),  // 2.23.42.3.2.1
+    BuiltinASN1Object(NID_setAttr_Token_B0Prime, 5, {0x67, 0x2a, 0x03, 0x02, 0x02}),  // 2.23.42.3.2.2
+    BuiltinASN1Object(NID_setAttr_IssCap_CVM, 5, {0x67, 0x2a, 0x03, 0x03, 0x03}),  // 2.23.42.3.3.3
+    BuiltinASN1Object(NID_setAttr_IssCap_T2, 5, {0x67, 0x2a, 0x03, 0x03, 0x04}),  // 2.23.42.3.3.4
+    BuiltinASN1Object(NID_setAttr_IssCap_Sig, 5, {0x67, 0x2a, 0x03, 0x03, 0x05}),  // 2.23.42.3.3.5
+    BuiltinASN1Object(NID_setAttr_GenCryptgrm, 6, {0x67, 0x2a, 0x03, 0x03, 0x03, 0x01}),  // 2.23.42.3.3.3.1
+    BuiltinASN1Object(NID_setAttr_T2Enc, 6, {0x67, 0x2a, 0x03, 0x03, 0x04, 0x01}),  // 2.23.42.3.3.4.1
+    BuiltinASN1Object(NID_setAttr_T2cleartxt, 6, {0x67, 0x2a, 0x03, 0x03, 0x04, 0x02}),  // 2.23.42.3.3.4.2
+    BuiltinASN1Object(NID_setAttr_TokICCsig, 6, {0x67, 0x2a, 0x03, 0x03, 0x05, 0x01}),  // 2.23.42.3.3.5.1
+    BuiltinASN1Object(NID_setAttr_SecDevSig, 6, {0x67, 0x2a, 0x03, 0x03, 0x05, 0x02}),  // 2.23.42.3.3.5.2
+    BuiltinASN1Object(NID_set_brand_IATA_ATA, 4, {0x67, 0x2a, 0x08, 0x01}),  // 2.23.42.8.1
+    BuiltinASN1Object(NID_set_brand_Diners, 4, {0x67, 0x2a, 0x08, 0x1e}),  // 2.23.42.8.30
+    BuiltinASN1Object(NID_set_brand_AmericanExpress, 4, {0x67, 0x2a, 0x08, 0x22}),  // 2.23.42.8.34
+    BuiltinASN1Object(NID_set_brand_JCB, 4, {0x67, 0x2a, 0x08, 0x23}),  // 2.23.42.8.35
+    BuiltinASN1Object(NID_set_brand_Visa, 4, {0x67, 0x2a, 0x08, 0x04}),  // 2.23.42.8.4
+    BuiltinASN1Object(NID_set_brand_MasterCard, 4, {0x67, 0x2a, 0x08, 0x05}),  // 2.23.42.8.5
+    BuiltinASN1Object(NID_set_brand_Novus, 5, {0x67, 0x2a, 0x08, 0xae, 0x7b}),  // 2.23.42.8.6011
+    BuiltinASN1Object(NID_des_cdmf, 8, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x03, 0x0a}),  // 1.2.840.113549.3.10
+    BuiltinASN1Object(NID_rsaOAEPEncryptionSET, 9, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x01, 0x06}),  // 1.2.840.113549.1.1.6
+    BuiltinASN1Object(NID_itu_t, 0, {}),
+    BuiltinASN1Object(NID_joint_iso_itu_t, 0, {}),
+    BuiltinASN1Object(NID_international_organizations, 1, {0x67}),  // 2.23
+    BuiltinASN1Object(NID_ms_smartcard_login, 10, {0x2b, 0x06, 0x01, 0x04, 0x01, 0x82, 0x37, 0x14, 0x02, 0x02}),  // 1.3.6.1.4.1.311.20.2.2
+    BuiltinASN1Object(NID_ms_upn, 10, {0x2b, 0x06, 0x01, 0x04, 0x01, 0x82, 0x37, 0x14, 0x02, 0x03}),  // 1.3.6.1.4.1.311.20.2.3
+    BuiltinASN1Object(NID_aes_128_cfb1, 0, {}),
+    BuiltinASN1Object(NID_aes_192_cfb1, 0, {}),
+    BuiltinASN1Object(NID_aes_256_cfb1, 0, {}),
+    BuiltinASN1Object(NID_aes_128_cfb8, 0, {}),
+    BuiltinASN1Object(NID_aes_192_cfb8, 0, {}),
+    BuiltinASN1Object(NID_aes_256_cfb8, 0, {}),
+    BuiltinASN1Object(NID_des_cfb1, 0, {}),
+    BuiltinASN1Object(NID_des_cfb8, 0, {}),
+    BuiltinASN1Object(NID_des_ede3_cfb1, 0, {}),
+    BuiltinASN1Object(NID_des_ede3_cfb8, 0, {}),
+    BuiltinASN1Object(NID_streetAddress, 3, {0x55, 0x04, 0x09}),  // 2.5.4.9
+    BuiltinASN1Object(NID_postalCode, 3, {0x55, 0x04, 0x11}),  // 2.5.4.17
+    BuiltinASN1Object(NID_id_ppl, 7, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x15}),  // 1.3.6.1.5.5.7.21
+    BuiltinASN1Object(NID_proxyCertInfo, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x01, 0x0e}),  // 1.3.6.1.5.5.7.1.14
+    BuiltinASN1Object(NID_id_ppl_anyLanguage, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x15, 0x00}),  // 1.3.6.1.5.5.7.21.0
+    BuiltinASN1Object(NID_id_ppl_inheritAll, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x15, 0x01}),  // 1.3.6.1.5.5.7.21.1
+    BuiltinASN1Object(NID_name_constraints, 3, {0x55, 0x1d, 0x1e}),  // 2.5.29.30
+    BuiltinASN1Object(NID_Independent, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x15, 0x02}),  // 1.3.6.1.5.5.7.21.2
+    BuiltinASN1Object(NID_sha256WithRSAEncryption, 9, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x01, 0x0b}),  // 1.2.840.113549.1.1.11
+    BuiltinASN1Object(NID_sha384WithRSAEncryption, 9, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x01, 0x0c}),  // 1.2.840.113549.1.1.12
+    BuiltinASN1Object(NID_sha512WithRSAEncryption, 9, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x01, 0x0d}),  // 1.2.840.113549.1.1.13
+    BuiltinASN1Object(NID_sha224WithRSAEncryption, 9, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x01, 0x0e}),  // 1.2.840.113549.1.1.14
+    BuiltinASN1Object(NID_sha256, 9, {0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x02, 0x01}),  // 2.16.840.1.101.3.4.2.1
+    BuiltinASN1Object(NID_sha384, 9, {0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x02, 0x02}),  // 2.16.840.1.101.3.4.2.2
+    BuiltinASN1Object(NID_sha512, 9, {0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x02, 0x03}),  // 2.16.840.1.101.3.4.2.3
+    BuiltinASN1Object(NID_sha224, 9, {0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x02, 0x04}),  // 2.16.840.1.101.3.4.2.4
+    BuiltinASN1Object(NID_identified_organization, 1, {0x2b}),  // 1.3
+    BuiltinASN1Object(NID_certicom_arc, 3, {0x2b, 0x81, 0x04}),  // 1.3.132
+    BuiltinASN1Object(NID_wap, 2, {0x67, 0x2b}),  // 2.23.43
+    BuiltinASN1Object(NID_wap_wsg, 3, {0x67, 0x2b, 0x01}),  // 2.23.43.1
+    BuiltinASN1Object(NID_X9_62_id_characteristic_two_basis, 8, {0x2a, 0x86, 0x48, 0xce, 0x3d, 0x01, 0x02, 0x03}),  // 1.2.840.10045.1.2.3
+    BuiltinASN1Object(NID_X9_62_onBasis, 9, {0x2a, 0x86, 0x48, 0xce, 0x3d, 0x01, 0x02, 0x03, 0x01}),  // 1.2.840.10045.1.2.3.1
+    BuiltinASN1Object(NID_X9_62_tpBasis, 9, {0x2a, 0x86, 0x48, 0xce, 0x3d, 0x01, 0x02, 0x03, 0x02}),  // 1.2.840.10045.1.2.3.2
+    BuiltinASN1Object(NID_X9_62_ppBasis, 9, {0x2a, 0x86, 0x48, 0xce, 0x3d, 0x01, 0x02, 0x03, 0x03}),  // 1.2.840.10045.1.2.3.3
+    BuiltinASN1Object(NID_X9_62_c2pnb163v1, 8, {0x2a, 0x86, 0x48, 0xce, 0x3d, 0x03, 0x00, 0x01}),  // 1.2.840.10045.3.0.1
+    BuiltinASN1Object(NID_X9_62_c2pnb163v2, 8, {0x2a, 0x86, 0x48, 0xce, 0x3d, 0x03, 0x00, 0x02}),  // 1.2.840.10045.3.0.2
+    BuiltinASN1Object(NID_X9_62_c2pnb163v3, 8, {0x2a, 0x86, 0x48, 0xce, 0x3d, 0x03, 0x00, 0x03}),  // 1.2.840.10045.3.0.3
+    BuiltinASN1Object(NID_X9_62_c2pnb176v1, 8, {0x2a, 0x86, 0x48, 0xce, 0x3d, 0x03, 0x00, 0x04}),  // 1.2.840.10045.3.0.4
+    BuiltinASN1Object(NID_X9_62_c2tnb191v1, 8, {0x2a, 0x86, 0x48, 0xce, 0x3d, 0x03, 0x00, 0x05}),  // 1.2.840.10045.3.0.5
+    BuiltinASN1Object(NID_X9_62_c2tnb191v2, 8, {0x2a, 0x86, 0x48, 0xce, 0x3d, 0x03, 0x00, 0x06}),  // 1.2.840.10045.3.0.6
+    BuiltinASN1Object(NID_X9_62_c2tnb191v3, 8, {0x2a, 0x86, 0x48, 0xce, 0x3d, 0x03, 0x00, 0x07}),  // 1.2.840.10045.3.0.7
+    BuiltinASN1Object(NID_X9_62_c2onb191v4, 8, {0x2a, 0x86, 0x48, 0xce, 0x3d, 0x03, 0x00, 0x08}),  // 1.2.840.10045.3.0.8
+    BuiltinASN1Object(NID_X9_62_c2onb191v5, 8, {0x2a, 0x86, 0x48, 0xce, 0x3d, 0x03, 0x00, 0x09}),  // 1.2.840.10045.3.0.9
+    BuiltinASN1Object(NID_X9_62_c2pnb208w1, 8, {0x2a, 0x86, 0x48, 0xce, 0x3d, 0x03, 0x00, 0x0a}),  // 1.2.840.10045.3.0.10
+    BuiltinASN1Object(NID_X9_62_c2tnb239v1, 8, {0x2a, 0x86, 0x48, 0xce, 0x3d, 0x03, 0x00, 0x0b}),  // 1.2.840.10045.3.0.11
+    BuiltinASN1Object(NID_X9_62_c2tnb239v2, 8, {0x2a, 0x86, 0x48, 0xce, 0x3d, 0x03, 0x00, 0x0c}),  // 1.2.840.10045.3.0.12
+    BuiltinASN1Object(NID_X9_62_c2tnb239v3, 8, {0x2a, 0x86, 0x48, 0xce, 0x3d, 0x03, 0x00, 0x0d}),  // 1.2.840.10045.3.0.13
+    BuiltinASN1Object(NID_X9_62_c2onb239v4, 8, {0x2a, 0x86, 0x48, 0xce, 0x3d, 0x03, 0x00, 0x0e}),  // 1.2.840.10045.3.0.14
+    BuiltinASN1Object(NID_X9_62_c2onb239v5, 8, {0x2a, 0x86, 0x48, 0xce, 0x3d, 0x03, 0x00, 0x0f}),  // 1.2.840.10045.3.0.15
+    BuiltinASN1Object(NID_X9_62_c2pnb272w1, 8, {0x2a, 0x86, 0x48, 0xce, 0x3d, 0x03, 0x00, 0x10}),  // 1.2.840.10045.3.0.16
+    BuiltinASN1Object(NID_X9_62_c2pnb304w1, 8, {0x2a, 0x86, 0x48, 0xce, 0x3d, 0x03, 0x00, 0x11}),  // 1.2.840.10045.3.0.17
+    BuiltinASN1Object(NID_X9_62_c2tnb359v1, 8, {0x2a, 0x86, 0x48, 0xce, 0x3d, 0x03, 0x00, 0x12}),  // 1.2.840.10045.3.0.18
+    BuiltinASN1Object(NID_X9_62_c2pnb368w1, 8, {0x2a, 0x86, 0x48, 0xce, 0x3d, 0x03, 0x00, 0x13}),  // 1.2.840.10045.3.0.19
+    BuiltinASN1Object(NID_X9_62_c2tnb431r1, 8, {0x2a, 0x86, 0x48, 0xce, 0x3d, 0x03, 0x00, 0x14}),  // 1.2.840.10045.3.0.20
+    BuiltinASN1Object(NID_secp112r1, 5, {0x2b, 0x81, 0x04, 0x00, 0x06}),  // 1.3.132.0.6
+    BuiltinASN1Object(NID_secp112r2, 5, {0x2b, 0x81, 0x04, 0x00, 0x07}),  // 1.3.132.0.7
+    BuiltinASN1Object(NID_secp128r1, 5, {0x2b, 0x81, 0x04, 0x00, 0x1c}),  // 1.3.132.0.28
+    BuiltinASN1Object(NID_secp128r2, 5, {0x2b, 0x81, 0x04, 0x00, 0x1d}),  // 1.3.132.0.29
+    BuiltinASN1Object(NID_secp160k1, 5, {0x2b, 0x81, 0x04, 0x00, 0x09}),  // 1.3.132.0.9
+    BuiltinASN1Object(NID_secp160r1, 5, {0x2b, 0x81, 0x04, 0x00, 0x08}),  // 1.3.132.0.8
+    BuiltinASN1Object(NID_secp160r2, 5, {0x2b, 0x81, 0x04, 0x00, 0x1e}),  // 1.3.132.0.30
+    BuiltinASN1Object(NID_secp192k1, 5, {0x2b, 0x81, 0x04, 0x00, 0x1f}),  // 1.3.132.0.31
+    BuiltinASN1Object(NID_secp224k1, 5, {0x2b, 0x81, 0x04, 0x00, 0x20}),  // 1.3.132.0.32
+    BuiltinASN1Object(NID_secp224r1, 5, {0x2b, 0x81, 0x04, 0x00, 0x21}),  // 1.3.132.0.33
+    BuiltinASN1Object(NID_secp256k1, 5, {0x2b, 0x81, 0x04, 0x00, 0x0a}),  // 1.3.132.0.10
+    BuiltinASN1Object(NID_secp384r1, 5, {0x2b, 0x81, 0x04, 0x00, 0x22}),  // 1.3.132.0.34
+    BuiltinASN1Object(NID_secp521r1, 5, {0x2b, 0x81, 0x04, 0x00, 0x23}),  // 1.3.132.0.35
+    BuiltinASN1Object(NID_sect113r1, 5, {0x2b, 0x81, 0x04, 0x00, 0x04}),  // 1.3.132.0.4
+    BuiltinASN1Object(NID_sect113r2, 5, {0x2b, 0x81, 0x04, 0x00, 0x05}),  // 1.3.132.0.5
+    BuiltinASN1Object(NID_sect131r1, 5, {0x2b, 0x81, 0x04, 0x00, 0x16}),  // 1.3.132.0.22
+    BuiltinASN1Object(NID_sect131r2, 5, {0x2b, 0x81, 0x04, 0x00, 0x17}),  // 1.3.132.0.23
+    BuiltinASN1Object(NID_sect163k1, 5, {0x2b, 0x81, 0x04, 0x00, 0x01}),  // 1.3.132.0.1
+    BuiltinASN1Object(NID_sect163r1, 5, {0x2b, 0x81, 0x04, 0x00, 0x02}),  // 1.3.132.0.2
+    BuiltinASN1Object(NID_sect163r2, 5, {0x2b, 0x81, 0x04, 0x00, 0x0f}),  // 1.3.132.0.15
+    BuiltinASN1Object(NID_sect193r1, 5, {0x2b, 0x81, 0x04, 0x00, 0x18}),  // 1.3.132.0.24
+    BuiltinASN1Object(NID_sect193r2, 5, {0x2b, 0x81, 0x04, 0x00, 0x19}),  // 1.3.132.0.25
+    BuiltinASN1Object(NID_sect233k1, 5, {0x2b, 0x81, 0x04, 0x00, 0x1a}),  // 1.3.132.0.26
+    BuiltinASN1Object(NID_sect233r1, 5, {0x2b, 0x81, 0x04, 0x00, 0x1b}),  // 1.3.132.0.27
+    BuiltinASN1Object(NID_sect239k1, 5, {0x2b, 0x81, 0x04, 0x00, 0x03}),  // 1.3.132.0.3
+    BuiltinASN1Object(NID_sect283k1, 5, {0x2b, 0x81, 0x04, 0x00, 0x10}),  // 1.3.132.0.16
+    BuiltinASN1Object(NID_sect283r1, 5, {0x2b, 0x81, 0x04, 0x00, 0x11}),  // 1.3.132.0.17
+    BuiltinASN1Object(NID_sect409k1, 5, {0x2b, 0x81, 0x04, 0x00, 0x24}),  // 1.3.132.0.36
+    BuiltinASN1Object(NID_sect409r1, 5, {0x2b, 0x81, 0x04, 0x00, 0x25}),  // 1.3.132.0.37
+    BuiltinASN1Object(NID_sect571k1, 5, {0x2b, 0x81, 0x04, 0x00, 0x26}),  // 1.3.132.0.38
+    BuiltinASN1Object(NID_sect571r1, 5, {0x2b, 0x81, 0x04, 0x00, 0x27}),  // 1.3.132.0.39
+    BuiltinASN1Object(NID_wap_wsg_idm_ecid_wtls1, 5, {0x67, 0x2b, 0x01, 0x04, 0x01}),  // 2.23.43.1.4.1
+    BuiltinASN1Object(NID_wap_wsg_idm_ecid_wtls3, 5, {0x67, 0x2b, 0x01, 0x04, 0x03}),  // 2.23.43.1.4.3
+    BuiltinASN1Object(NID_wap_wsg_idm_ecid_wtls4, 5, {0x67, 0x2b, 0x01, 0x04, 0x04}),  // 2.23.43.1.4.4
+    BuiltinASN1Object(NID_wap_wsg_idm_ecid_wtls5, 5, {0x67, 0x2b, 0x01, 0x04, 0x05}),  // 2.23.43.1.4.5
+    BuiltinASN1Object(NID_wap_wsg_idm_ecid_wtls6, 5, {0x67, 0x2b, 0x01, 0x04, 0x06}),  // 2.23.43.1.4.6
+    BuiltinASN1Object(NID_wap_wsg_idm_ecid_wtls7, 5, {0x67, 0x2b, 0x01, 0x04, 0x07}),  // 2.23.43.1.4.7
+    BuiltinASN1Object(NID_wap_wsg_idm_ecid_wtls8, 5, {0x67, 0x2b, 0x01, 0x04, 0x08}),  // 2.23.43.1.4.8
+    BuiltinASN1Object(NID_wap_wsg_idm_ecid_wtls9, 5, {0x67, 0x2b, 0x01, 0x04, 0x09}),  // 2.23.43.1.4.9
+    BuiltinASN1Object(NID_wap_wsg_idm_ecid_wtls10, 5, {0x67, 0x2b, 0x01, 0x04, 0x0a}),  // 2.23.43.1.4.10
+    BuiltinASN1Object(NID_wap_wsg_idm_ecid_wtls11, 5, {0x67, 0x2b, 0x01, 0x04, 0x0b}),  // 2.23.43.1.4.11
+    BuiltinASN1Object(NID_wap_wsg_idm_ecid_wtls12, 5, {0x67, 0x2b, 0x01, 0x04, 0x0c}),  // 2.23.43.1.4.12
+    BuiltinASN1Object(NID_any_policy, 4, {0x55, 0x1d, 0x20, 0x00}),  // 2.5.29.32.0
+    BuiltinASN1Object(NID_policy_mappings, 3, {0x55, 0x1d, 0x21}),  // 2.5.29.33
+    BuiltinASN1Object(NID_inhibit_any_policy, 3, {0x55, 0x1d, 0x36}),  // 2.5.29.54
+    BuiltinASN1Object(NID_ipsec3, 0, {}),
+    BuiltinASN1Object(NID_ipsec4, 0, {}),
+    BuiltinASN1Object(NID_camellia_128_cbc, 11, {0x2a, 0x83, 0x08, 0x8c, 0x9a, 0x4b, 0x3d, 0x01, 0x01, 0x01, 0x02}),  // 1.2.392.200011.61.1.1.1.2
+    BuiltinASN1Object(NID_camellia_192_cbc, 11, {0x2a, 0x83, 0x08, 0x8c, 0x9a, 0x4b, 0x3d, 0x01, 0x01, 0x01, 0x03}),  // 1.2.392.200011.61.1.1.1.3
+    BuiltinASN1Object(NID_camellia_256_cbc, 11, {0x2a, 0x83, 0x08, 0x8c, 0x9a, 0x4b, 0x3d, 0x01, 0x01, 0x01, 0x04}),  // 1.2.392.200011.61.1.1.1.4
+    BuiltinASN1Object(NID_camellia_128_ecb, 8, {0x03, 0xa2, 0x31, 0x05, 0x03, 0x01, 0x09, 0x01}),  // 0.3.4401.5.3.1.9.1
+    BuiltinASN1Object(NID_camellia_192_ecb, 8, {0x03, 0xa2, 0x31, 0x05, 0x03, 0x01, 0x09, 0x15}),  // 0.3.4401.5.3.1.9.21
+    BuiltinASN1Object(NID_camellia_256_ecb, 8, {0x03, 0xa2, 0x31, 0x05, 0x03, 0x01, 0x09, 0x29}),  // 0.3.4401.5.3.1.9.41
+    BuiltinASN1Object(NID_camellia_128_cfb128, 8, {0x03, 0xa2, 0x31, 0x05, 0x03, 0x01, 0x09, 0x04}),  // 0.3.4401.5.3.1.9.4
+    BuiltinASN1Object(NID_camellia_192_cfb128, 8, {0x03, 0xa2, 0x31, 0x05, 0x03, 0x01, 0x09, 0x18}),  // 0.3.4401.5.3.1.9.24
+    BuiltinASN1Object(NID_camellia_256_cfb128, 8, {0x03, 0xa2, 0x31, 0x05, 0x03, 0x01, 0x09, 0x2c}),  // 0.3.4401.5.3.1.9.44
+    BuiltinASN1Object(NID_camellia_128_cfb1, 0, {}),
+    BuiltinASN1Object(NID_camellia_192_cfb1, 0, {}),
+    BuiltinASN1Object(NID_camellia_256_cfb1, 0, {}),
+    BuiltinASN1Object(NID_camellia_128_cfb8, 0, {}),
+    BuiltinASN1Object(NID_camellia_192_cfb8, 0, {}),
+    BuiltinASN1Object(NID_camellia_256_cfb8, 0, {}),
+    BuiltinASN1Object(NID_camellia_128_ofb128, 8, {0x03, 0xa2, 0x31, 0x05, 0x03, 0x01, 0x09, 0x03}),  // 0.3.4401.5.3.1.9.3
+    BuiltinASN1Object(NID_camellia_192_ofb128, 8, {0x03, 0xa2, 0x31, 0x05, 0x03, 0x01, 0x09, 0x17}),  // 0.3.4401.5.3.1.9.23
+    BuiltinASN1Object(NID_camellia_256_ofb128, 8, {0x03, 0xa2, 0x31, 0x05, 0x03, 0x01, 0x09, 0x2b}),  // 0.3.4401.5.3.1.9.43
+    BuiltinASN1Object(NID_subject_directory_attributes, 3, {0x55, 0x1d, 0x09}),  // 2.5.29.9
+    BuiltinASN1Object(NID_issuing_distribution_point, 3, {0x55, 0x1d, 0x1c}),  // 2.5.29.28
+    BuiltinASN1Object(NID_certificate_issuer, 3, {0x55, 0x1d, 0x1d}),  // 2.5.29.29
+    BuiltinASN1Object(NID_undef, 0, {}),
+    BuiltinASN1Object(NID_kisa, 6, {0x2a, 0x83, 0x1a, 0x8c, 0x9a, 0x44}),  // 1.2.410.200004
+    BuiltinASN1Object(NID_undef, 0, {}),
+    BuiltinASN1Object(NID_undef, 0, {}),
+    BuiltinASN1Object(NID_seed_ecb, 8, {0x2a, 0x83, 0x1a, 0x8c, 0x9a, 0x44, 0x01, 0x03}),  // 1.2.410.200004.1.3
+    BuiltinASN1Object(NID_seed_cbc, 8, {0x2a, 0x83, 0x1a, 0x8c, 0x9a, 0x44, 0x01, 0x04}),  // 1.2.410.200004.1.4
+    BuiltinASN1Object(NID_seed_ofb128, 8, {0x2a, 0x83, 0x1a, 0x8c, 0x9a, 0x44, 0x01, 0x06}),  // 1.2.410.200004.1.6
+    BuiltinASN1Object(NID_seed_cfb128, 8, {0x2a, 0x83, 0x1a, 0x8c, 0x9a, 0x44, 0x01, 0x05}),  // 1.2.410.200004.1.5
+    BuiltinASN1Object(NID_hmac_md5, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x08, 0x01, 0x01}),  // 1.3.6.1.5.5.8.1.1
+    BuiltinASN1Object(NID_hmac_sha1, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x08, 0x01, 0x02}),  // 1.3.6.1.5.5.8.1.2
+    BuiltinASN1Object(NID_id_PasswordBasedMAC, 9, {0x2a, 0x86, 0x48, 0x86, 0xf6, 0x7d, 0x07, 0x42, 0x0d}),  // 1.2.840.113533.7.66.13
+    BuiltinASN1Object(NID_id_DHBasedMac, 9, {0x2a, 0x86, 0x48, 0x86, 0xf6, 0x7d, 0x07, 0x42, 0x1e}),  // 1.2.840.113533.7.66.30
+    BuiltinASN1Object(NID_id_it_suppLangTags, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x04, 0x10}),  // 1.3.6.1.5.5.7.4.16
+    BuiltinASN1Object(NID_caRepository, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x30, 0x05}),  // 1.3.6.1.5.5.7.48.5
+    BuiltinASN1Object(NID_id_smime_ct_compressedData, 11, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09, 0x10, 0x01, 0x09}),  // 1.2.840.113549.1.9.16.1.9
+    BuiltinASN1Object(NID_id_ct_asciiTextWithCRLF, 11, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09, 0x10, 0x01, 0x1b}),  // 1.2.840.113549.1.9.16.1.27
+    BuiltinASN1Object(NID_id_aes128_wrap, 9, {0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x01, 0x05}),  // 2.16.840.1.101.3.4.1.5
+    BuiltinASN1Object(NID_id_aes192_wrap, 9, {0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x01, 0x19}),  // 2.16.840.1.101.3.4.1.25
+    BuiltinASN1Object(NID_id_aes256_wrap, 9, {0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x01, 0x2d}),  // 2.16.840.1.101.3.4.1.45
+    BuiltinASN1Object(NID_ecdsa_with_Recommended, 7, {0x2a, 0x86, 0x48, 0xce, 0x3d, 0x04, 0x02}),  // 1.2.840.10045.4.2
+    BuiltinASN1Object(NID_ecdsa_with_Specified, 7, {0x2a, 0x86, 0x48, 0xce, 0x3d, 0x04, 0x03}),  // 1.2.840.10045.4.3
+    BuiltinASN1Object(NID_ecdsa_with_SHA224, 8, {0x2a, 0x86, 0x48, 0xce, 0x3d, 0x04, 0x03, 0x01}),  // 1.2.840.10045.4.3.1
+    BuiltinASN1Object(NID_ecdsa_with_SHA256, 8, {0x2a, 0x86, 0x48, 0xce, 0x3d, 0x04, 0x03, 0x02}),  // 1.2.840.10045.4.3.2
+    BuiltinASN1Object(NID_ecdsa_with_SHA384, 8, {0x2a, 0x86, 0x48, 0xce, 0x3d, 0x04, 0x03, 0x03}),  // 1.2.840.10045.4.3.3
+    BuiltinASN1Object(NID_ecdsa_with_SHA512, 8, {0x2a, 0x86, 0x48, 0xce, 0x3d, 0x04, 0x03, 0x04}),  // 1.2.840.10045.4.3.4
+    BuiltinASN1Object(NID_hmacWithMD5, 8, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x02, 0x06}),  // 1.2.840.113549.2.6
+    BuiltinASN1Object(NID_hmacWithSHA224, 8, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x02, 0x08}),  // 1.2.840.113549.2.8
+    BuiltinASN1Object(NID_hmacWithSHA256, 8, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x02, 0x09}),  // 1.2.840.113549.2.9
+    BuiltinASN1Object(NID_hmacWithSHA384, 8, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x02, 0x0a}),  // 1.2.840.113549.2.10
+    BuiltinASN1Object(NID_hmacWithSHA512, 8, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x02, 0x0b}),  // 1.2.840.113549.2.11
+    BuiltinASN1Object(NID_dsa_with_SHA224, 9, {0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x03, 0x01}),  // 2.16.840.1.101.3.4.3.1
+    BuiltinASN1Object(NID_dsa_with_SHA256, 9, {0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x03, 0x02}),  // 2.16.840.1.101.3.4.3.2
+    BuiltinASN1Object(NID_whirlpool, 6, {0x28, 0xcf, 0x06, 0x03, 0x00, 0x37}),  // 1.0.10118.3.0.55
+    BuiltinASN1Object(NID_cryptopro, 5, {0x2a, 0x85, 0x03, 0x02, 0x02}),  // 1.2.643.2.2
+    BuiltinASN1Object(NID_cryptocom, 5, {0x2a, 0x85, 0x03, 0x02, 0x09}),  // 1.2.643.2.9
+    BuiltinASN1Object(NID_id_GostR3411_94_with_GostR3410_2001, 6, {0x2a, 0x85, 0x03, 0x02, 0x02, 0x03}),  // 1.2.643.2.2.3
+    BuiltinASN1Object(NID_id_GostR3411_94_with_GostR3410_94, 6, {0x2a, 0x85, 0x03, 0x02, 0x02, 0x04}),  // 1.2.643.2.2.4
+    BuiltinASN1Object(NID_id_GostR3411_94, 6, {0x2a, 0x85, 0x03, 0x02, 0x02, 0x09}),  // 1.2.643.2.2.9
+    BuiltinASN1Object(NID_id_HMACGostR3411_94, 6, {0x2a, 0x85, 0x03, 0x02, 0x02, 0x0a}),  // 1.2.643.2.2.10
+    BuiltinASN1Object(NID_id_GostR3410_2001, 6, {0x2a, 0x85, 0x03, 0x02, 0x02, 0x13}),  // 1.2.643.2.2.19
+    BuiltinASN1Object(NID_id_GostR3410_94, 6, {0x2a, 0x85, 0x03, 0x02, 0x02, 0x14}),  // 1.2.643.2.2.20
+    BuiltinASN1Object(NID_id_Gost28147_89, 6, {0x2a, 0x85, 0x03, 0x02, 0x02, 0x15}),  // 1.2.643.2.2.21
+    BuiltinASN1Object(NID_gost89_cnt, 0, {}),
+    BuiltinASN1Object(NID_id_Gost28147_89_MAC, 6, {0x2a, 0x85, 0x03, 0x02, 0x02, 0x16}),  // 1.2.643.2.2.22
+    BuiltinASN1Object(NID_id_GostR3411_94_prf, 6, {0x2a, 0x85, 0x03, 0x02, 0x02, 0x17}),  // 1.2.643.2.2.23
+    BuiltinASN1Object(NID_id_GostR3410_2001DH, 6, {0x2a, 0x85, 0x03, 0x02, 0x02, 0x62}),  // 1.2.643.2.2.98
+    BuiltinASN1Object(NID_id_GostR3410_94DH, 6, {0x2a, 0x85, 0x03, 0x02, 0x02, 0x63}),  // 1.2.643.2.2.99
+    BuiltinASN1Object(NID_id_Gost28147_89_CryptoPro_KeyMeshing, 7, {0x2a, 0x85, 0x03, 0x02, 0x02, 0x0e, 0x01}),  // 1.2.643.2.2.14.1
+    BuiltinASN1Object(NID_id_Gost28147_89_None_KeyMeshing, 7, {0x2a, 0x85, 0x03, 0x02, 0x02, 0x0e, 0x00}),  // 1.2.643.2.2.14.0
+    BuiltinASN1Object(NID_id_GostR3411_94_TestParamSet, 7, {0x2a, 0x85, 0x03, 0x02, 0x02, 0x1e, 0x00}),  // 1.2.643.2.2.30.0
+    BuiltinASN1Object(NID_id_GostR3411_94_CryptoProParamSet, 7, {0x2a, 0x85, 0x03, 0x02, 0x02, 0x1e, 0x01}),  // 1.2.643.2.2.30.1
+    BuiltinASN1Object(NID_id_Gost28147_89_TestParamSet, 7, {0x2a, 0x85, 0x03, 0x02, 0x02, 0x1f, 0x00}),  // 1.2.643.2.2.31.0
+    BuiltinASN1Object(NID_id_Gost28147_89_CryptoPro_A_ParamSet, 7, {0x2a, 0x85, 0x03, 0x02, 0x02, 0x1f, 0x01}),  // 1.2.643.2.2.31.1
+    BuiltinASN1Object(NID_id_Gost28147_89_CryptoPro_B_ParamSet, 7, {0x2a, 0x85, 0x03, 0x02, 0x02, 0x1f, 0x02}),  // 1.2.643.2.2.31.2
+    BuiltinASN1Object(NID_id_Gost28147_89_CryptoPro_C_ParamSet, 7, {0x2a, 0x85, 0x03, 0x02, 0x02, 0x1f, 0x03}),  // 1.2.643.2.2.31.3
+    BuiltinASN1Object(NID_id_Gost28147_89_CryptoPro_D_ParamSet, 7, {0x2a, 0x85, 0x03, 0x02, 0x02, 0x1f, 0x04}),  // 1.2.643.2.2.31.4
+    BuiltinASN1Object(NID_id_Gost28147_89_CryptoPro_Oscar_1_1_ParamSet, 7, {0x2a, 0x85, 0x03, 0x02, 0x02, 0x1f, 0x05}),  // 1.2.643.2.2.31.5
+    BuiltinASN1Object(NID_id_Gost28147_89_CryptoPro_Oscar_1_0_ParamSet, 7, {0x2a, 0x85, 0x03, 0x02, 0x02, 0x1f, 0x06}),  // 1.2.643.2.2.31.6
+    BuiltinASN1Object(NID_id_Gost28147_89_CryptoPro_RIC_1_ParamSet, 7, {0x2a, 0x85, 0x03, 0x02, 0x02, 0x1f, 0x07}),  // 1.2.643.2.2.31.7
+    BuiltinASN1Object(NID_id_GostR3410_94_TestParamSet, 7, {0x2a, 0x85, 0x03, 0x02, 0x02, 0x20, 0x00}),  // 1.2.643.2.2.32.0
+    BuiltinASN1Object(NID_id_GostR3410_94_CryptoPro_A_ParamSet, 7, {0x2a, 0x85, 0x03, 0x02, 0x02, 0x20, 0x02}),  // 1.2.643.2.2.32.2
+    BuiltinASN1Object(NID_id_GostR3410_94_CryptoPro_B_ParamSet, 7, {0x2a, 0x85, 0x03, 0x02, 0x02, 0x20, 0x03}),  // 1.2.643.2.2.32.3
+    BuiltinASN1Object(NID_id_GostR3410_94_CryptoPro_C_ParamSet, 7, {0x2a, 0x85, 0x03, 0x02, 0x02, 0x20, 0x04}),  // 1.2.643.2.2.32.4
+    BuiltinASN1Object(NID_id_GostR3410_94_CryptoPro_D_ParamSet, 7, {0x2a, 0x85, 0x03, 0x02, 0x02, 0x20, 0x05}),  // 1.2.643.2.2.32.5
+    BuiltinASN1Object(NID_id_GostR3410_94_CryptoPro_XchA_ParamSet, 7, {0x2a, 0x85, 0x03, 0x02, 0x02, 0x21, 0x01}),  // 1.2.643.2.2.33.1
+    BuiltinASN1Object(NID_id_GostR3410_94_CryptoPro_XchB_ParamSet, 7, {0x2a, 0x85, 0x03, 0x02, 0x02, 0x21, 0x02}),  // 1.2.643.2.2.33.2
+    BuiltinASN1Object(NID_id_GostR3410_94_CryptoPro_XchC_ParamSet, 7, {0x2a, 0x85, 0x03, 0x02, 0x02, 0x21, 0x03}),  // 1.2.643.2.2.33.3
+    BuiltinASN1Object(NID_id_GostR3410_2001_TestParamSet, 7, {0x2a, 0x85, 0x03, 0x02, 0x02, 0x23, 0x00}),  // 1.2.643.2.2.35.0
+    BuiltinASN1Object(NID_id_GostR3410_2001_CryptoPro_A_ParamSet, 7, {0x2a, 0x85, 0x03, 0x02, 0x02, 0x23, 0x01}),  // 1.2.643.2.2.35.1
+    BuiltinASN1Object(NID_id_GostR3410_2001_CryptoPro_B_ParamSet, 7, {0x2a, 0x85, 0x03, 0x02, 0x02, 0x23, 0x02}),  // 1.2.643.2.2.35.2
+    BuiltinASN1Object(NID_id_GostR3410_2001_CryptoPro_C_ParamSet, 7, {0x2a, 0x85, 0x03, 0x02, 0x02, 0x23, 0x03}),  // 1.2.643.2.2.35.3
+    BuiltinASN1Object(NID_id_GostR3410_2001_CryptoPro_XchA_ParamSet, 7, {0x2a, 0x85, 0x03, 0x02, 0x02, 0x24, 0x00}),  // 1.2.643.2.2.36.0
+    BuiltinASN1Object(NID_id_GostR3410_2001_CryptoPro_XchB_ParamSet, 7, {0x2a, 0x85, 0x03, 0x02, 0x02, 0x24, 0x01}),  // 1.2.643.2.2.36.1
+    BuiltinASN1Object(NID_id_GostR3410_94_a, 7, {0x2a, 0x85, 0x03, 0x02, 0x02, 0x14, 0x01}),  // 1.2.643.2.2.20.1
+    BuiltinASN1Object(NID_id_GostR3410_94_aBis, 7, {0x2a, 0x85, 0x03, 0x02, 0x02, 0x14, 0x02}),  // 1.2.643.2.2.20.2
+    BuiltinASN1Object(NID_id_GostR3410_94_b, 7, {0x2a, 0x85, 0x03, 0x02, 0x02, 0x14, 0x03}),  // 1.2.643.2.2.20.3
+    BuiltinASN1Object(NID_id_GostR3410_94_bBis, 7, {0x2a, 0x85, 0x03, 0x02, 0x02, 0x14, 0x04}),  // 1.2.643.2.2.20.4
+    BuiltinASN1Object(NID_id_Gost28147_89_cc, 8, {0x2a, 0x85, 0x03, 0x02, 0x09, 0x01, 0x06, 0x01}),  // 1.2.643.2.9.1.6.1
+    BuiltinASN1Object(NID_id_GostR3410_94_cc, 8, {0x2a, 0x85, 0x03, 0x02, 0x09, 0x01, 0x05, 0x03}),  // 1.2.643.2.9.1.5.3
+    BuiltinASN1Object(NID_id_GostR3410_2001_cc, 8, {0x2a, 0x85, 0x03, 0x02, 0x09, 0x01, 0x05, 0x04}),  // 1.2.643.2.9.1.5.4
+    BuiltinASN1Object(NID_id_GostR3411_94_with_GostR3410_94_cc, 8, {0x2a, 0x85, 0x03, 0x02, 0x09, 0x01, 0x03, 0x03}),  // 1.2.643.2.9.1.3.3
+    BuiltinASN1Object(NID_id_GostR3411_94_with_GostR3410_2001_cc, 8, {0x2a, 0x85, 0x03, 0x02, 0x09, 0x01, 0x03, 0x04}),  // 1.2.643.2.9.1.3.4
+    BuiltinASN1Object(NID_id_GostR3410_2001_ParamSet_cc, 8, {0x2a, 0x85, 0x03, 0x02, 0x09, 0x01, 0x08, 0x01}),  // 1.2.643.2.9.1.8.1
+    BuiltinASN1Object(NID_hmac, 0, {}),
+    BuiltinASN1Object(NID_LocalKeySet, 9, {0x2b, 0x06, 0x01, 0x04, 0x01, 0x82, 0x37, 0x11, 0x02}),  // 1.3.6.1.4.1.311.17.2
+    BuiltinASN1Object(NID_freshest_crl, 3, {0x55, 0x1d, 0x2e}),  // 2.5.29.46
+    BuiltinASN1Object(NID_id_on_permanentIdentifier, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x08, 0x03}),  // 1.3.6.1.5.5.7.8.3
+    BuiltinASN1Object(NID_searchGuide, 3, {0x55, 0x04, 0x0e}),  // 2.5.4.14
+    BuiltinASN1Object(NID_businessCategory, 3, {0x55, 0x04, 0x0f}),  // 2.5.4.15
+    BuiltinASN1Object(NID_postalAddress, 3, {0x55, 0x04, 0x10}),  // 2.5.4.16
+    BuiltinASN1Object(NID_postOfficeBox, 3, {0x55, 0x04, 0x12}),  // 2.5.4.18
+    BuiltinASN1Object(NID_physicalDeliveryOfficeName, 3, {0x55, 0x04, 0x13}),  // 2.5.4.19
+    BuiltinASN1Object(NID_telephoneNumber, 3, {0x55, 0x04, 0x14}),  // 2.5.4.20
+    BuiltinASN1Object(NID_telexNumber, 3, {0x55, 0x04, 0x15}),  // 2.5.4.21
+    BuiltinASN1Object(NID_teletexTerminalIdentifier, 3, {0x55, 0x04, 0x16}),  // 2.5.4.22
+    BuiltinASN1Object(NID_facsimileTelephoneNumber, 3, {0x55, 0x04, 0x17}),  // 2.5.4.23
+    BuiltinASN1Object(NID_x121Address, 3, {0x55, 0x04, 0x18}),  // 2.5.4.24
+    BuiltinASN1Object(NID_internationaliSDNNumber, 3, {0x55, 0x04, 0x19}),  // 2.5.4.25
+    BuiltinASN1Object(NID_registeredAddress, 3, {0x55, 0x04, 0x1a}),  // 2.5.4.26
+    BuiltinASN1Object(NID_destinationIndicator, 3, {0x55, 0x04, 0x1b}),  // 2.5.4.27
+    BuiltinASN1Object(NID_preferredDeliveryMethod, 3, {0x55, 0x04, 0x1c}),  // 2.5.4.28
+    BuiltinASN1Object(NID_presentationAddress, 3, {0x55, 0x04, 0x1d}),  // 2.5.4.29
+    BuiltinASN1Object(NID_supportedApplicationContext, 3, {0x55, 0x04, 0x1e}),  // 2.5.4.30
+    BuiltinASN1Object(NID_member, 3, {0x55, 0x04, 0x1f}),  // 2.5.4.31
+    BuiltinASN1Object(NID_owner, 3, {0x55, 0x04, 0x20}),  // 2.5.4.32
+    BuiltinASN1Object(NID_roleOccupant, 3, {0x55, 0x04, 0x21}),  // 2.5.4.33
+    BuiltinASN1Object(NID_seeAlso, 3, {0x55, 0x04, 0x22}),  // 2.5.4.34
+    BuiltinASN1Object(NID_userPassword, 3, {0x55, 0x04, 0x23}),  // 2.5.4.35
+    BuiltinASN1Object(NID_userCertificate, 3, {0x55, 0x04, 0x24}),  // 2.5.4.36
+    BuiltinASN1Object(NID_cACertificate, 3, {0x55, 0x04, 0x25}),  // 2.5.4.37
+    BuiltinASN1Object(NID_authorityRevocationList, 3, {0x55, 0x04, 0x26}),  // 2.5.4.38
+    BuiltinASN1Object(NID_certificateRevocationList, 3, {0x55, 0x04, 0x27}),  // 2.5.4.39
+    BuiltinASN1Object(NID_crossCertificatePair, 3, {0x55, 0x04, 0x28}),  // 2.5.4.40
+    BuiltinASN1Object(NID_enhancedSearchGuide, 3, {0x55, 0x04, 0x2f}),  // 2.5.4.47
+    BuiltinASN1Object(NID_protocolInformation, 3, {0x55, 0x04, 0x30}),  // 2.5.4.48
+    BuiltinASN1Object(NID_distinguishedName, 3, {0x55, 0x04, 0x31}),  // 2.5.4.49
+    BuiltinASN1Object(NID_uniqueMember, 3, {0x55, 0x04, 0x32}),  // 2.5.4.50
+    BuiltinASN1Object(NID_houseIdentifier, 3, {0x55, 0x04, 0x33}),  // 2.5.4.51
+    BuiltinASN1Object(NID_supportedAlgorithms, 3, {0x55, 0x04, 0x34}),  // 2.5.4.52
+    BuiltinASN1Object(NID_deltaRevocationList, 3, {0x55, 0x04, 0x35}),  // 2.5.4.53
+    BuiltinASN1Object(NID_dmdName, 3, {0x55, 0x04, 0x36}),  // 2.5.4.54
+    BuiltinASN1Object(NID_id_alg_PWRI_KEK, 11, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09, 0x10, 0x03, 0x09}),  // 1.2.840.113549.1.9.16.3.9
+    BuiltinASN1Object(NID_cmac, 0, {}),
+    BuiltinASN1Object(NID_aes_128_gcm, 9, {0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x01, 0x06}),  // 2.16.840.1.101.3.4.1.6
+    BuiltinASN1Object(NID_aes_128_ccm, 9, {0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x01, 0x07}),  // 2.16.840.1.101.3.4.1.7
+    BuiltinASN1Object(NID_id_aes128_wrap_pad, 9, {0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x01, 0x08}),  // 2.16.840.1.101.3.4.1.8
+    BuiltinASN1Object(NID_aes_192_gcm, 9, {0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x01, 0x1a}),  // 2.16.840.1.101.3.4.1.26
+    BuiltinASN1Object(NID_aes_192_ccm, 9, {0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x01, 0x1b}),  // 2.16.840.1.101.3.4.1.27
+    BuiltinASN1Object(NID_id_aes192_wrap_pad, 9, {0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x01, 0x1c}),  // 2.16.840.1.101.3.4.1.28
+    BuiltinASN1Object(NID_aes_256_gcm, 9, {0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x01, 0x2e}),  // 2.16.840.1.101.3.4.1.46
+    BuiltinASN1Object(NID_aes_256_ccm, 9, {0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x01, 0x2f}),  // 2.16.840.1.101.3.4.1.47
+    BuiltinASN1Object(NID_id_aes256_wrap_pad, 9, {0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x01, 0x30}),  // 2.16.840.1.101.3.4.1.48
+    BuiltinASN1Object(NID_aes_128_ctr, 0, {}),
+    BuiltinASN1Object(NID_aes_192_ctr, 0, {}),
+    BuiltinASN1Object(NID_aes_256_ctr, 0, {}),
+    BuiltinASN1Object(NID_id_camellia128_wrap, 11, {0x2a, 0x83, 0x08, 0x8c, 0x9a, 0x4b, 0x3d, 0x01, 0x01, 0x03, 0x02}),  // 1.2.392.200011.61.1.1.3.2
+    BuiltinASN1Object(NID_id_camellia192_wrap, 11, {0x2a, 0x83, 0x08, 0x8c, 0x9a, 0x4b, 0x3d, 0x01, 0x01, 0x03, 0x03}),  // 1.2.392.200011.61.1.1.3.3
+    BuiltinASN1Object(NID_id_camellia256_wrap, 11, {0x2a, 0x83, 0x08, 0x8c, 0x9a, 0x4b, 0x3d, 0x01, 0x01, 0x03, 0x04}),  // 1.2.392.200011.61.1.1.3.4
+    BuiltinASN1Object(NID_anyExtendedKeyUsage, 4, {0x55, 0x1d, 0x25, 0x00}),  // 2.5.29.37.0
+    BuiltinASN1Object(NID_mgf1, 9, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x01, 0x08}),  // 1.2.840.113549.1.1.8
+    BuiltinASN1Object(NID_rsassaPss, 9, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x01, 0x0a}),  // 1.2.840.113549.1.1.10
+    BuiltinASN1Object(NID_aes_128_xts, 0, {}),
+    BuiltinASN1Object(NID_aes_256_xts, 0, {}),
+    BuiltinASN1Object(NID_rc4_hmac_md5, 0, {}),
+    BuiltinASN1Object(NID_aes_128_cbc_hmac_sha1, 0, {}),
+    BuiltinASN1Object(NID_aes_192_cbc_hmac_sha1, 0, {}),
+    BuiltinASN1Object(NID_aes_256_cbc_hmac_sha1, 0, {}),
+    BuiltinASN1Object(NID_rsaesOaep, 9, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x01, 0x07}),  // 1.2.840.113549.1.1.7
+    BuiltinASN1Object(NID_dhpublicnumber, 7, {0x2a, 0x86, 0x48, 0xce, 0x3e, 0x02, 0x01}),  // 1.2.840.10046.2.1
+    BuiltinASN1Object(NID_brainpoolP160r1, 9, {0x2b, 0x24, 0x03, 0x03, 0x02, 0x08, 0x01, 0x01, 0x01}),  // 1.3.36.3.3.2.8.1.1.1
+    BuiltinASN1Object(NID_brainpoolP160t1, 9, {0x2b, 0x24, 0x03, 0x03, 0x02, 0x08, 0x01, 0x01, 0x02}),  // 1.3.36.3.3.2.8.1.1.2
+    BuiltinASN1Object(NID_brainpoolP192r1, 9, {0x2b, 0x24, 0x03, 0x03, 0x02, 0x08, 0x01, 0x01, 0x03}),  // 1.3.36.3.3.2.8.1.1.3
+    BuiltinASN1Object(NID_brainpoolP192t1, 9, {0x2b, 0x24, 0x03, 0x03, 0x02, 0x08, 0x01, 0x01, 0x04}),  // 1.3.36.3.3.2.8.1.1.4
+    BuiltinASN1Object(NID_brainpoolP224r1, 9, {0x2b, 0x24, 0x03, 0x03, 0x02, 0x08, 0x01, 0x01, 0x05}),  // 1.3.36.3.3.2.8.1.1.5
+    BuiltinASN1Object(NID_brainpoolP224t1, 9, {0x2b, 0x24, 0x03, 0x03, 0x02, 0x08, 0x01, 0x01, 0x06}),  // 1.3.36.3.3.2.8.1.1.6
+    BuiltinASN1Object(NID_brainpoolP256r1, 9, {0x2b, 0x24, 0x03, 0x03, 0x02, 0x08, 0x01, 0x01, 0x07}),  // 1.3.36.3.3.2.8.1.1.7
+    BuiltinASN1Object(NID_brainpoolP256t1, 9, {0x2b, 0x24, 0x03, 0x03, 0x02, 0x08, 0x01, 0x01, 0x08}),  // 1.3.36.3.3.2.8.1.1.8
+    BuiltinASN1Object(NID_brainpoolP320r1, 9, {0x2b, 0x24, 0x03, 0x03, 0x02, 0x08, 0x01, 0x01, 0x09}),  // 1.3.36.3.3.2.8.1.1.9
+    BuiltinASN1Object(NID_brainpoolP320t1, 9, {0x2b, 0x24, 0x03, 0x03, 0x02, 0x08, 0x01, 0x01, 0x0a}),  // 1.3.36.3.3.2.8.1.1.10
+    BuiltinASN1Object(NID_brainpoolP384r1, 9, {0x2b, 0x24, 0x03, 0x03, 0x02, 0x08, 0x01, 0x01, 0x0b}),  // 1.3.36.3.3.2.8.1.1.11
+    BuiltinASN1Object(NID_brainpoolP384t1, 9, {0x2b, 0x24, 0x03, 0x03, 0x02, 0x08, 0x01, 0x01, 0x0c}),  // 1.3.36.3.3.2.8.1.1.12
+    BuiltinASN1Object(NID_brainpoolP512r1, 9, {0x2b, 0x24, 0x03, 0x03, 0x02, 0x08, 0x01, 0x01, 0x0d}),  // 1.3.36.3.3.2.8.1.1.13
+    BuiltinASN1Object(NID_brainpoolP512t1, 9, {0x2b, 0x24, 0x03, 0x03, 0x02, 0x08, 0x01, 0x01, 0x0e}),  // 1.3.36.3.3.2.8.1.1.14
+    BuiltinASN1Object(NID_pSpecified, 9, {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x01, 0x09}),  // 1.2.840.113549.1.1.9
+    BuiltinASN1Object(NID_dhSinglePass_stdDH_sha1kdf_scheme, 9, {0x2b, 0x81, 0x05, 0x10, 0x86, 0x48, 0x3f, 0x00, 0x02}),  // 1.3.133.16.840.63.0.2
+    BuiltinASN1Object(NID_dhSinglePass_stdDH_sha224kdf_scheme, 6, {0x2b, 0x81, 0x04, 0x01, 0x0b, 0x00}),  // 1.3.132.1.11.0
+    BuiltinASN1Object(NID_dhSinglePass_stdDH_sha256kdf_scheme, 6, {0x2b, 0x81, 0x04, 0x01, 0x0b, 0x01}),  // 1.3.132.1.11.1
+    BuiltinASN1Object(NID_dhSinglePass_stdDH_sha384kdf_scheme, 6, {0x2b, 0x81, 0x04, 0x01, 0x0b, 0x02}),  // 1.3.132.1.11.2
+    BuiltinASN1Object(NID_dhSinglePass_stdDH_sha512kdf_scheme, 6, {0x2b, 0x81, 0x04, 0x01, 0x0b, 0x03}),  // 1.3.132.1.11.3
+    BuiltinASN1Object(NID_dhSinglePass_cofactorDH_sha1kdf_scheme, 9, {0x2b, 0x81, 0x05, 0x10, 0x86, 0x48, 0x3f, 0x00, 0x03}),  // 1.3.133.16.840.63.0.3
+    BuiltinASN1Object(NID_dhSinglePass_cofactorDH_sha224kdf_scheme, 6, {0x2b, 0x81, 0x04, 0x01, 0x0e, 0x00}),  // 1.3.132.1.14.0
+    BuiltinASN1Object(NID_dhSinglePass_cofactorDH_sha256kdf_scheme, 6, {0x2b, 0x81, 0x04, 0x01, 0x0e, 0x01}),  // 1.3.132.1.14.1
+    BuiltinASN1Object(NID_dhSinglePass_cofactorDH_sha384kdf_scheme, 6, {0x2b, 0x81, 0x04, 0x01, 0x0e, 0x02}),  // 1.3.132.1.14.2
+    BuiltinASN1Object(NID_dhSinglePass_cofactorDH_sha512kdf_scheme, 6, {0x2b, 0x81, 0x04, 0x01, 0x0e, 0x03}),  // 1.3.132.1.14.3
+    BuiltinASN1Object(NID_dh_std_kdf, 0, {}),
+    BuiltinASN1Object(NID_dh_cofactor_kdf, 0, {}),
+    BuiltinASN1Object(NID_X25519, 3, {0x2b, 0x65, 0x6e}),  // 1.3.101.110
+    BuiltinASN1Object(NID_ED25519, 3, {0x2b, 0x65, 0x70}),  // 1.3.101.112
+    BuiltinASN1Object(NID_chacha20_poly1305, 0, {}),
+    BuiltinASN1Object(NID_kx_rsa, 0, {}),
+    BuiltinASN1Object(NID_kx_ecdhe, 0, {}),
+    BuiltinASN1Object(NID_kx_psk, 0, {}),
+    BuiltinASN1Object(NID_auth_rsa, 0, {}),
+    BuiltinASN1Object(NID_auth_ecdsa, 0, {}),
+    BuiltinASN1Object(NID_auth_psk, 0, {}),
+    BuiltinASN1Object(NID_kx_any, 0, {}),
+    BuiltinASN1Object(NID_auth_any, 0, {}),
+    BuiltinASN1Object(NID_undef, 0, {}),
+    BuiltinASN1Object(NID_ED448, 3, {0x2b, 0x65, 0x71}),  // 1.3.101.113
+    BuiltinASN1Object(NID_X448, 3, {0x2b, 0x65, 0x6f}),  // 1.3.101.111
+    BuiltinASN1Object(NID_sha512_256, 9, {0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x02, 0x06}),  // 2.16.840.1.101.3.4.2.6
+    BuiltinASN1Object(NID_hkdf, 0, {}),
+    BuiltinASN1Object(NID_X25519Kyber768Draft00, 0, {}),
+    BuiltinASN1Object(NID_X25519MLKEM768, 0, {}),
+    BuiltinASN1Object(NID_ML_KEM_1024, 9, {0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x04, 0x03}),  // 2.16.840.1.101.3.4.4.3
+    BuiltinASN1Object(NID_ML_DSA_44, 9, {0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x03, 0x11}),  // 2.16.840.1.101.3.4.3.17
+    BuiltinASN1Object(NID_ML_DSA_65, 9, {0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x03, 0x12}),  // 2.16.840.1.101.3.4.3.18
+    BuiltinASN1Object(NID_ML_DSA_87, 9, {0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x03, 0x13}),  // 2.16.840.1.101.3.4.3.19
+    BuiltinASN1Object(NID_ML_KEM_768, 9, {0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x04, 0x02}),  // 2.16.840.1.101.3.4.4.2
+    BuiltinASN1Object(NID_undef, 0, {}),
+    BuiltinASN1Object(NID_X_Wing, 0, {}),
+    BuiltinASN1Object(NID_SLH_DSA_SHA2_128s, 9, {0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x03, 0x14}),  // 2.16.840.1.101.3.4.3.20
+    BuiltinASN1Object(NID_SLH_DSA_SHAKE_256f, 9, {0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x03, 0x1f}),  // 2.16.840.1.101.3.4.3.31
+    BuiltinASN1Object(NID_SLH_DSA_SHA2_128s_WITH_SHA256, 9, {0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x03, 0x23}),  // 2.16.840.1.101.3.4.3.35
+    BuiltinASN1Object(NID_alg_mtcProof, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x06, 0x43}),  // 1.3.6.1.5.5.7.6.67
+    BuiltinASN1Object(NID_rdna_trustAnchorID, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x19, 0x03}),  // 1.3.6.1.5.5.7.25.3
+    BuiltinASN1Object(NID_pe_mtcCertificationAuthority_SHA256, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x01, 0x26}),  // 1.3.6.1.5.5.7.1.38
+    BuiltinASN1Object(NID_alg_unsigned, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x06, 0x24}),  // 1.3.6.1.5.5.7.6.36
+    BuiltinASN1Object(NID_rdna_unsigned, 8, {0x2b, 0x06, 0x01, 0x05, 0x05, 0x07, 0x19, 0x01}),  // 1.3.6.1.5.5.7.25.1
+};
+static_assert(std::size(kObjects) == NUM_NID - 1);
+// clang-format on
 
 static const uint16_t kNIDsInShortNameOrder[] = {
     364 /* AD_DVCS */,

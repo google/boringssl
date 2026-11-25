@@ -17,9 +17,11 @@
 #include <openssl/asn1.h>
 #include <openssl/bytestring.h>
 #include <openssl/crypto.h>
+#include <openssl/err.h>
 #include <openssl/obj.h>
 
 #include "../internal.h"
+#include "../test/test_util.h"
 
 
 BSSL_NAMESPACE_BEGIN
@@ -202,6 +204,84 @@ TEST(ObjTest, TestObj2Txt) {
                                /*sn=*/nullptr, /*ln=*/nullptr));
   ASSERT_TRUE(obj);
   ASSERT_EQ(-1, OBJ_obj2txt(nullptr, 0, obj.get(), 0));
+}
+
+TEST(ObjTest, CreateAndBuiltinObjects) {
+  // Built-in NID_undef object.
+  const ASN1_OBJECT *undef = OBJ_get_undef();
+  ASSERT_TRUE(undef);
+  EXPECT_EQ(NID_undef, OBJ_obj2nid(undef));
+  EXPECT_STREQ("UNDEF", OBJ_nid2sn(NID_undef));
+  EXPECT_STREQ("undefined", OBJ_nid2ln(NID_undef));
+  EXPECT_EQ(nullptr, OBJ_get0_data(undef));
+  EXPECT_EQ(0u, OBJ_length(undef));
+  EXPECT_EQ(undef, OBJ_dup(undef));
+  ASN1_OBJECT_free(const_cast<ASN1_OBJECT *>(undef));
+
+  // Built-in object with DER data.
+  const ASN1_OBJECT *sha256 = OBJ_nid2obj(NID_sha256);
+  ASSERT_TRUE(sha256);
+  EXPECT_EQ(NID_sha256, OBJ_obj2nid(sha256));
+  EXPECT_STREQ("SHA256", OBJ_nid2sn(NID_sha256));
+  EXPECT_STREQ("sha256", OBJ_nid2ln(NID_sha256));
+  static const uint8_t kSHA256DER[] = {0x60, 0x86, 0x48, 0x01, 0x65,
+                                       0x03, 0x04, 0x02, 0x01};
+  EXPECT_EQ(Bytes(OBJ_get0_data(sha256), OBJ_length(sha256)),
+            Bytes(kSHA256DER));
+  EXPECT_EQ(sha256, OBJ_dup(sha256));
+  ASN1_OBJECT_free(const_cast<ASN1_OBJECT *>(sha256));
+
+  // Built-in NID-only object without DER data.
+  const ASN1_OBJECT *nid_only = OBJ_nid2obj(NID_des_ede3_ecb);
+  ASSERT_TRUE(nid_only);
+  EXPECT_EQ(NID_des_ede3_ecb, OBJ_obj2nid(nid_only));
+  EXPECT_EQ(nullptr, OBJ_get0_data(nid_only));
+  EXPECT_EQ(0u, OBJ_length(nid_only));
+  EXPECT_EQ(nid_only, OBJ_dup(nid_only));
+
+  // Deleted-NID holes, negative NIDs, and out-of-range NIDs return nullptr and
+  // push OBJ_R_UNKNOWN_NID.
+  for (int unknown_nid : {102, -1, 999999}) {
+    SCOPED_TRACE(unknown_nid);
+    EXPECT_EQ(nullptr, OBJ_nid2obj(unknown_nid));
+    EXPECT_TRUE(ErrorEquals(ERR_get_error(), ERR_LIB_OBJ, OBJ_R_UNKNOWN_NID));
+    EXPECT_EQ(nullptr, OBJ_nid2sn(unknown_nid));
+    EXPECT_TRUE(ErrorEquals(ERR_get_error(), ERR_LIB_OBJ, OBJ_R_UNKNOWN_NID));
+    EXPECT_EQ(nullptr, OBJ_nid2ln(unknown_nid));
+    EXPECT_TRUE(ErrorEquals(ERR_get_error(), ERR_LIB_OBJ, OBJ_R_UNKNOWN_NID));
+  }
+
+  // Dynamic object added via OBJ_create.
+  static const uint8_t kCreatedDER[] = {0x2a, 0x86, 0x48, 0x86, 0xf7,
+                                        0x12, 0x04, 0x01, 0x84, 0xb7,
+                                        0x09, 0x8f, 0x50};
+  int nid = OBJ_create("1.2.840.113554.4.1.72585.2000", "test-sn-2000",
+                       "test-ln-2000");
+  ASSERT_NE(NID_undef, nid);
+  ASN1_OBJECT *created = OBJ_nid2obj(nid);
+  ASSERT_TRUE(created);
+  EXPECT_STREQ("test-sn-2000", OBJ_nid2sn(nid));
+  EXPECT_STREQ("test-ln-2000", OBJ_nid2ln(nid));
+  EXPECT_EQ(nid, OBJ_sn2nid("test-sn-2000"));
+  EXPECT_EQ(nid, OBJ_ln2nid("test-ln-2000"));
+  EXPECT_EQ(nid, OBJ_obj2nid(created));
+  EXPECT_EQ(Bytes(OBJ_get0_data(created), OBJ_length(created)),
+            Bytes(kCreatedDER));
+  EXPECT_EQ(created, OBJ_dup(created));
+  ASN1_OBJECT_free(created);
+  EXPECT_EQ(created, OBJ_nid2obj(nid));
+  EXPECT_EQ(nid, OBJ_obj2nid(created));
+
+  // Dynamic ASN1_OBJECT_create object supports OBJ_dup and ASN1_OBJECT_free.
+  UniquePtr<ASN1_OBJECT> dyn(ASN1_OBJECT_create(
+      NID_undef, kCreatedDER, sizeof(kCreatedDER), "dyn-sn", "dyn-ln"));
+  ASSERT_TRUE(dyn);
+  EXPECT_EQ(nid, OBJ_obj2nid(dyn.get()));
+  UniquePtr<ASN1_OBJECT> dyn_dup(OBJ_dup(dyn.get()));
+  ASSERT_TRUE(dyn_dup);
+  EXPECT_NE(dyn.get(), dyn_dup.get());
+  EXPECT_EQ(Bytes(OBJ_get0_data(dyn_dup.get()), OBJ_length(dyn_dup.get())),
+            Bytes(kCreatedDER));
 }
 
 }  // namespace

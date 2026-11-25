@@ -17,6 +17,8 @@
 
 #include <time.h>
 
+#include <array>
+
 #include <openssl/asn1.h>
 #include <openssl/asn1t.h>
 #include <openssl/span.h>
@@ -57,6 +59,7 @@ OPENSSL_EXPORT int OPENSSL_gmtime_diff(int *out_days, int *out_secs,
 #define ASN1_OBJECT_FLAG_DYNAMIC 0x01          // internal use
 #define ASN1_OBJECT_FLAG_DYNAMIC_STRINGS 0x04  // internal use
 #define ASN1_OBJECT_FLAG_DYNAMIC_DATA 0x08     // internal use
+#define ASN1_OBJECT_FLAG_BUILTIN 0x10          // internal use
 
 BSSL_NAMESPACE_END
 
@@ -66,15 +69,76 @@ BSSL_NAMESPACE_END
 // by non-const `ASN1_OBJECT` pointers. Code which receives an `ASN1_OBJECT`
 // pointer externally must assume it is immutable, even if the pointer is not
 // const.
-struct asn1_object_st {
-  const char *sn, *ln;
-  int nid;
-  int length;
-  const unsigned char *data;  // data remains const after init
-  int flags;                  // Should we free this one
-};
+//
+// Each `ASN1_OBJECT` is either a `bssl::BuiltinASN1Object` (when
+// `ASN1_OBJECT_FLAG_BUILTIN` is set in `flags`) or a `bssl::DynamicASN1Object`
+// otherwise.
+DECLARE_OPAQUE_STRUCT(asn1_object_st, ASN1ObjectBase)
 
 BSSL_NAMESPACE_BEGIN
+
+class ASN1ObjectBase : public asn1_object_st {
+ public:
+  uint8_t flags = 0;
+  // builtin_length and builtin_nid are used when `ASN1_OBJECT_FLAG_BUILTIN` is
+  // set in `flags`, and unused otherwise.
+  uint8_t builtin_length = 0;
+  uint16_t builtin_nid = 0;
+
+ protected:
+  constexpr ASN1ObjectBase() = default;
+  constexpr ASN1ObjectBase(uint8_t flags_in, uint8_t builtin_length_in,
+                           uint16_t builtin_nid_in)
+      : flags(flags_in),
+        builtin_length(builtin_length_in),
+        builtin_nid(builtin_nid_in) {}
+  ~ASN1ObjectBase() = default;
+};
+static_assert(sizeof(ASN1ObjectBase) == 4);
+
+// BuiltinASN1Object is the compact, pointer-free representation used for
+// built-in `ASN1_OBJECT`s in `crypto/obj/obj_dat.h`.
+//
+// Storing built-in DER OID bytes inline avoids dynamic relocations in
+// `.data.rel.ro` while letting `ASN1_OBJECT` accessors support them without
+// referencing the global table. This keeps the global table out of binaries
+// that use accessors but don't actually make global table lookups.
+//
+// Short and long names live in separate NID-indexed tables, so OID-only
+// binaries can drop them, even if they use the OID parts of the table.
+struct BuiltinASN1Object : public ASN1ObjectBase {
+  static constexpr size_t kMaxDataLen = 12;
+
+  constexpr BuiltinASN1Object(uint16_t nid, uint8_t length,
+                              std::array<uint8_t, kMaxDataLen> data_in)
+      : ASN1ObjectBase(ASN1_OBJECT_FLAG_BUILTIN, length, nid), data(data_in) {}
+
+  std::array<uint8_t, kMaxDataLen> data;
+};
+static_assert(sizeof(BuiltinASN1Object) == 16);
+
+// DynamicASN1Object is the heap- or stack-allocated `ASN1_OBJECT`
+// representation used when `ASN1_OBJECT_FLAG_BUILTIN` is not set.
+struct DynamicASN1Object : public ASN1ObjectBase {
+  DynamicASN1Object() = default;
+  ~DynamicASN1Object() = default;
+
+  int nid = 0;
+  int length = 0;
+  const char *sn = nullptr;
+  const char *ln = nullptr;
+  const unsigned char *data = nullptr;  // data remains const after init
+};
+
+// asn1_object_nid returns the NID stored in `obj`, which must be non-null, or
+// `NID_undef` if none is saved (without consulting the OID table).
+inline int asn1_object_nid(const ASN1_OBJECT *obj) {
+  const ASN1ObjectBase *base = FromOpaque(obj);
+  if (base->flags & ASN1_OBJECT_FLAG_BUILTIN) {
+    return base->builtin_nid;
+  }
+  return static_cast<const DynamicASN1Object *>(base)->nid;
+}
 
 ASN1_OBJECT *ASN1_OBJECT_new();
 

@@ -121,7 +121,7 @@ const EVP_MD *EVP_get_digestbynid(int nid) {
 }
 
 const EVP_MD *EVP_get_digestbyobj(const ASN1_OBJECT *obj) {
-  int nid = obj->nid;
+  int nid = asn1_object_nid(obj);
   if (nid == NID_undef) {
     // Handle objects with no saved NID. Note we don't use `OBJ_obj2nid` here to
     // avoid pulling in the OID table.

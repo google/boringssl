@@ -531,48 +531,100 @@ func writeData(path string, objs *objects) error {
 	fmt.Fprintf(&b, "BSSL_NAMESPACE_BEGIN\n")
 	fmt.Fprintf(&b, "#define NUM_NID %d\n", len(objs.byNID))
 
-	// Emit each object's DER encoding, concatenated, and save the offsets.
-	fmt.Fprintf(&b, "\nstatic const uint8_t kObjectData[] = {\n")
-	offsets := make([]int, len(objs.byNID))
-	var nextOffset int
-	for nid, obj := range objs.byNID {
-		if len(obj.name) == 0 || len(obj.encoded) == 0 {
-			offsets[nid] = -1
+	// Intern short and long names into a single NUL-terminated string table.
+	fmt.Fprintf(&b, "\n// clang-format off\n")
+	fmt.Fprintf(&b, "static const char kObjectStrings[] =\n")
+	internedStrings := make(map[string]int)
+	nextStringOffset := 0
+	internString := func(s string) error {
+		if _, ok := internedStrings[s]; ok {
+			return nil
+		}
+		for i := 0; i < len(s); i++ {
+			if s[i] < 0x20 || s[i] == '\\' || s[i] == '"' {
+				return fmt.Errorf("unsupported character in %q", s)
+			}
+		}
+		// Reject "*/" because `s` is also interpolated into `/* sn: ... */` /
+		// `/* ln: ... */` comments in `kObjectNames` below.
+		if strings.Contains(s, "*/") {
+			return fmt.Errorf("unsupported comment delimiter in %q", s)
+		}
+		// Reserve 0xffff as kInvalidNameOffset for NID holes.
+		if nextStringOffset >= 0xffff {
+			return fmt.Errorf("kObjectStrings overflow: %d", nextStringOffset)
+		}
+		internedStrings[s] = nextStringOffset
+		nextStringOffset += len(s) + 1
+		fmt.Fprintf(&b, "    \"%s\\0\"\n", s)
+		return nil
+	}
+
+	for _, obj := range objs.byNID {
+		if len(obj.name) == 0 {
 			continue
 		}
-
-		offsets[nid] = nextOffset
-		nextOffset += len(obj.encoded)
-		fmt.Fprintf(&b, "/* NID_%s */\n", obj.name)
-		for _, val := range obj.encoded {
-			fmt.Fprintf(&b, "0x%02x, ", val)
+		if err := internString(obj.shortName); err != nil {
+			return err
 		}
-		fmt.Fprintf(&b, "\n")
+		if err := internString(obj.longName); err != nil {
+			return err
+		}
+	}
+	fmt.Fprintf(&b, ";\n")
+
+	// Emit NID-indexed short/long name offsets separately from kObjects so
+	// OID-only binaries can drop name tables and name-only lookups can drop
+	// kObjects.
+	fmt.Fprintf(&b, "\nstatic constexpr uint16_t kInvalidNameOffset = 0xffff;\n")
+	fmt.Fprintf(&b, "\nstruct BuiltinObjectNames {\n")
+	fmt.Fprintf(&b, "  uint16_t sn_offset;\n")
+	fmt.Fprintf(&b, "  uint16_t ln_offset;\n")
+	fmt.Fprintf(&b, "};\n")
+	fmt.Fprintf(&b, "\nstatic constexpr BuiltinObjectNames kObjectNames[NUM_NID] = {\n")
+	for _, obj := range objs.byNID {
+		if len(obj.name) == 0 {
+			fmt.Fprintf(&b, "    {kInvalidNameOffset, kInvalidNameOffset},\n")
+			continue
+		}
+		fmt.Fprintf(&b, "    {%d /* sn: %q */, %d /* ln: %q */},\n",
+			internedStrings[obj.shortName], obj.shortName,
+			internedStrings[obj.longName], obj.longName)
 	}
 	fmt.Fprintf(&b, "};\n")
 
-	// Emit an ASN1_OBJECT for each object.
-	fmt.Fprintf(&b, "\nstatic const ASN1_OBJECT kObjects[NUM_NID] = {\n")
+	// Emit a BuiltinASN1Object for each built-in NID (1 .. NUM_NID - 1).
+	// NID_undef is defined in OBJ_get_undef so it avoids pulling in kObjects.
+	fmt.Fprintf(&b, "\nstatic constexpr BuiltinASN1Object kObjects[] = {\n")
 	for nid, obj := range objs.byNID {
-		// Skip the entry for NID_undef. It is stored separately, so that
-		// OBJ_get_undef avoids pulling in the table.
 		if nid == 0 {
 			continue
 		}
 
 		if len(obj.name) == 0 {
-			fmt.Fprintf(&b, "{NULL, NULL, NID_undef, 0, NULL, 0},\n")
+			fmt.Fprintf(&b, "    BuiltinASN1Object(NID_undef, 0, {}),\n")
 			continue
 		}
 
-		fmt.Fprintf(&b, "{\"%s\", \"%s\", NID_%s, ", obj.shortName, obj.longName, obj.name)
-		if offset := offsets[nid]; offset >= 0 {
-			fmt.Fprintf(&b, "%d, &kObjectData[%d], 0},\n", len(obj.encoded), offset)
-		} else {
-			fmt.Fprintf(&b, "0, NULL, 0},\n")
+		if len(obj.encoded) > 12 {
+			return fmt.Errorf("OID encoding for %s too long: %d (max 12; widen BuiltinASN1Object::kMaxDataLen)", obj.name, len(obj.encoded))
 		}
+
+		if len(obj.encoded) == 0 {
+			fmt.Fprintf(&b, "    BuiltinASN1Object(NID_%s, 0, {}),\n", obj.name)
+			continue
+		}
+
+		var hexBytes []string
+		for _, val := range obj.encoded {
+			hexBytes = append(hexBytes, fmt.Sprintf("0x%02x", val))
+		}
+		fmt.Fprintf(&b, "    BuiltinASN1Object(NID_%s, %d, {%s}),  // %s\n",
+			obj.name, len(obj.encoded), strings.Join(hexBytes, ", "), obj.oid.String())
 	}
 	fmt.Fprintf(&b, "};\n")
+	fmt.Fprintf(&b, "static_assert(std::size(kObjects) == NUM_NID - 1);\n")
+	fmt.Fprintf(&b, "// clang-format on\n")
 
 	// Emit a list of NIDs sorted by short name.
 	var nids []int

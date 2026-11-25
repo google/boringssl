@@ -30,6 +30,32 @@
 
 using namespace bssl;
 
+const uint8_t *OBJ_get0_data(const ASN1_OBJECT *obj) {
+  if (obj == nullptr) {
+    return nullptr;
+  }
+  const ASN1ObjectBase *base = FromOpaque(obj);
+  if (base->flags & ASN1_OBJECT_FLAG_BUILTIN) {
+    if (base->builtin_length == 0) {
+      return nullptr;
+    }
+    return static_cast<const BuiltinASN1Object *>(base)->data.data();
+  }
+  return static_cast<const DynamicASN1Object *>(base)->data;
+}
+
+size_t OBJ_length(const ASN1_OBJECT *obj) {
+  if (obj == nullptr) {
+    return 0;
+  }
+  const ASN1ObjectBase *base = FromOpaque(obj);
+  if (base->flags & ASN1_OBJECT_FLAG_BUILTIN) {
+    return base->builtin_length;
+  }
+  return static_cast<size_t>(
+      static_cast<const DynamicASN1Object *>(base)->length);
+}
+
 int bssl::asn1_marshal_object(CBB *out, const ASN1_OBJECT *in,
                               CBS_ASN1_TAG tag) {
   if (in == nullptr) {
@@ -37,19 +63,19 @@ int bssl::asn1_marshal_object(CBB *out, const ASN1_OBJECT *in,
     return 0;
   }
 
-  if (in->length <= 0) {
+  size_t len = OBJ_length(in);
+  if (len == 0) {
     OPENSSL_PUT_ERROR(ASN1, ASN1_R_ILLEGAL_OBJECT);
     return 0;
   }
 
   tag = tag == 0 ? CBS_ASN1_OBJECT : tag;
-  return CBB_add_asn1_element(out, tag, in->data, in->length);
+  return CBB_add_asn1_element(out, tag, OBJ_get0_data(in), len);
 }
 
 int i2d_ASN1_OBJECT(const ASN1_OBJECT *in, unsigned char **outp) {
   return I2DFromCBB(
-      /*initial_capacity=*/static_cast<size_t>(in->length) + 2, outp,
-      [&](CBB *cbb) -> bool {
+      /*initial_capacity=*/OBJ_length(in) + 2, outp, [&](CBB *cbb) -> bool {
         return asn1_marshal_object(cbb, in, /*tag=*/0);
       });
 }
@@ -68,7 +94,7 @@ static int write_str(BIO *bp, const char *str) {
 }
 
 int i2a_ASN1_OBJECT(BIO *bp, const ASN1_OBJECT *a) {
-  if (a == nullptr || a->data == nullptr) {
+  if (a == nullptr || OBJ_get0_data(a) == nullptr) {
     return write_str(bp, "NULL");
   }
 
@@ -140,35 +166,31 @@ ASN1_OBJECT *bssl::asn1_parse_object(CBS *cbs, CBS_ASN1_TAG tag) {
 }
 
 ASN1_OBJECT *bssl::ASN1_OBJECT_new() {
-  ASN1_OBJECT *ret = New<ASN1_OBJECT>();
+  DynamicASN1Object *ret = New<DynamicASN1Object>();
   if (ret == nullptr) {
     return nullptr;
   }
-  ret->length = 0;
-  ret->data = nullptr;
-  ret->nid = 0;
-  ret->sn = nullptr;
-  ret->ln = nullptr;
   ret->flags = ASN1_OBJECT_FLAG_DYNAMIC;
   return ret;
 }
 
 void ASN1_OBJECT_free(ASN1_OBJECT *a) {
-  if (a == nullptr) {
+  if (a == nullptr || (FromOpaque(a)->flags & ASN1_OBJECT_FLAG_BUILTIN)) {
     return;
   }
-  if (a->flags & ASN1_OBJECT_FLAG_DYNAMIC_STRINGS) {
-    OPENSSL_free(const_cast<char *>(a->sn));
-    OPENSSL_free(const_cast<char *>(a->ln));
-    a->sn = a->ln = nullptr;
+  auto *dyn = static_cast<DynamicASN1Object *>(FromOpaque(a));
+  if (dyn->flags & ASN1_OBJECT_FLAG_DYNAMIC_STRINGS) {
+    OPENSSL_free(const_cast<char *>(dyn->sn));
+    OPENSSL_free(const_cast<char *>(dyn->ln));
+    dyn->sn = dyn->ln = nullptr;
   }
-  if (a->flags & ASN1_OBJECT_FLAG_DYNAMIC_DATA) {
-    OPENSSL_free(const_cast<uint8_t *>(a->data));
-    a->data = nullptr;
-    a->length = 0;
+  if (dyn->flags & ASN1_OBJECT_FLAG_DYNAMIC_DATA) {
+    OPENSSL_free(const_cast<uint8_t *>(dyn->data));
+    dyn->data = nullptr;
+    dyn->length = 0;
   }
-  if (a->flags & ASN1_OBJECT_FLAG_DYNAMIC) {
-    Delete(a);
+  if (dyn->flags & ASN1_OBJECT_FLAG_DYNAMIC) {
+    Delete(dyn);
   }
 }
 
@@ -179,7 +201,7 @@ ASN1_OBJECT *ASN1_OBJECT_create(int nid, const unsigned char *data, size_t len,
     return nullptr;
   }
 
-  ASN1_OBJECT o;
+  DynamicASN1Object o;
   o.sn = sn;
   o.ln = ln;
   o.data = data;

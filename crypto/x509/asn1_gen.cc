@@ -370,11 +370,12 @@ int generate_v3(CBB *cbb, const char *str, const X509V3_CTX *cnf,
         return 0;
       }
       ASN1_OBJECT *obj = OBJ_txt2obj(value, /*dont_search_names=*/0);
-      if (obj == nullptr || obj->length == 0) {
+      if (obj == nullptr || OBJ_length(obj) == 0) {
         OPENSSL_PUT_ERROR(ASN1, ASN1_R_ILLEGAL_OBJECT);
         return 0;
       }
-      int ok = CBB_add_bytes(&child, obj->data, obj->length) && CBB_flush(cbb);
+      int ok = CBB_add_bytes(&child, OBJ_get0_data(obj), OBJ_length(obj)) &&
+               CBB_flush(cbb);
       ASN1_OBJECT_free(obj);
       return ok;
     }
