@@ -59,6 +59,7 @@ pub mod pkcs8;
 pub mod rsa;
 pub mod slhdsa;
 pub mod tls12_prf;
+pub mod tls_cbc;
 pub mod x25519;
 
 mod scoped;
