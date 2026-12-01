@@ -26,7 +26,6 @@
 #include <openssl/obj.h>
 #include <openssl/x509.h>
 
-#include "../asn1/internal.h"
 #include "../internal.h"
 #include "internal.h"
 
@@ -195,26 +194,21 @@ int set_reasons(ASN1_BIT_STRING **preas, const char *value) {
   return 1;
 }
 
-int print_reasons(BIO *out, const char *rname, ASN1_BIT_STRING *rflags,
-                  int indent) {
+bool print_reasons(BIO *out, const char *rname, const ASN1_BIT_STRING *rflags,
+                   int indent) {
   bool first = true;
-  BIO_printf(out, "%*s%s:\n%*s", indent, "", rname, indent + 2, "");
+  if (BIO_printf(out, "%*s%s:\n%*s", indent, "", rname, indent + 2, "") <= 0) {
+    return false;
+  }
   for (const BIT_STRING_BITNAME &reason : reason_flags) {
     if (ASN1_BIT_STRING_get_bit(rflags, reason.bitnum)) {
-      if (first) {
-        first = false;
-      } else {
-        BIO_puts(out, ", ");
+      if (BIO_printf(out, "%s%s", first ? "" : ", ", reason.lname) <= 0) {
+        return false;
       }
-      BIO_puts(out, reason.lname);
+      first = false;
     }
   }
-  if (first) {
-    BIO_puts(out, "<EMPTY>\n");
-  } else {
-    BIO_puts(out, "\n");
-  }
-  return 1;
+  return BIO_puts(out, first ? "<EMPTY>\n" : "\n") > 0;
 }
 
 UniquePtr<DIST_POINT> crldp_from_section(const X509V3_CTX *ctx,
@@ -340,80 +334,88 @@ err:
   return nullptr;
 }
 
-int print_gens(BIO *out, STACK_OF(GENERAL_NAME) *gens, int indent) {
-  size_t i;
-  for (i = 0; i < sk_GENERAL_NAME_num(gens); i++) {
-    BIO_printf(out, "%*s", indent + 2, "");
-    GENERAL_NAME_print(out, sk_GENERAL_NAME_value(gens, i));
-    BIO_puts(out, "\n");
+bool print_gens(BIO *out, const STACK_OF(GENERAL_NAME) *gens, int indent) {
+  for (const GENERAL_NAME *gen : gens) {
+    if (BIO_printf(out, "%*s", indent + 2, "") < 0 ||
+        !GENERAL_NAME_print(out, gen) || BIO_puts(out, "\n") <= 0) {
+      return false;
+    }
   }
-  return 1;
+  return true;
 }
 
-int print_distpoint(BIO *out, DIST_POINT_NAME *dpn, int indent) {
+bool print_distpoint(BIO *out, const DIST_POINT_NAME *dpn, int indent) {
   if (dpn->type == 0) {
-    BIO_printf(out, "%*sFull Name:\n", indent, "");
-    print_gens(out, dpn->name.fullname, indent);
-  } else {
-    X509Name ntmp;
-    ntmp.entries.reset(sk_X509_NAME_ENTRY_deep_copy(
-        dpn->name.relativename, X509_NAME_ENTRY_dup, X509_NAME_ENTRY_free));
-    if (ntmp.entries == nullptr) {
-      return 0;
-    }
-    BIO_printf(out, "%*sRelative Name:\n%*s", indent, "", indent + 2, "");
-    X509_NAME_print_ex(out, &ntmp, 0, XN_FLAG_ONELINE);
-    BIO_puts(out, "\n");
+    return BIO_printf(out, "%*sFull Name:\n", indent, "") > 0 &&
+           print_gens(out, dpn->name.fullname, indent);
   }
-  return 1;
+  X509Name ntmp;
+  ntmp.entries.reset(sk_X509_NAME_ENTRY_deep_copy(
+      dpn->name.relativename, X509_NAME_ENTRY_dup, X509_NAME_ENTRY_free));
+  if (ntmp.entries == nullptr) {
+    return false;
+  }
+  if (BIO_printf(out, "%*sRelative Name:\n%*s", indent, "", indent + 2, "") <=
+          0 ||
+      X509_NAME_print_ex(out, &ntmp, 0, XN_FLAG_ONELINE) < 0) {
+    return false;
+  }
+  return BIO_puts(out, "\n") > 0;
 }
 
 int i2r_idp(const X509V3_EXT_METHOD *method, void *pidp, BIO *out, int indent) {
-  ISSUING_DIST_POINT *idp = reinterpret_cast<ISSUING_DIST_POINT *>(pidp);
-  if (idp->distpoint) {
-    print_distpoint(out, idp->distpoint, indent);
+  const ISSUING_DIST_POINT *idp =
+      reinterpret_cast<const ISSUING_DIST_POINT *>(pidp);
+  if (!idp->distpoint && idp->onlyuser <= 0 && idp->onlyCA <= 0 &&
+      idp->indirectCRL <= 0 && !idp->onlysomereasons && idp->onlyattr <= 0) {
+    return BIO_printf(out, "%*s<EMPTY>\n", indent, "") > 0;
   }
-  if (idp->onlyuser > 0) {
-    BIO_printf(out, "%*sOnly User Certificates\n", indent, "");
+  if (idp->distpoint && !print_distpoint(out, idp->distpoint, indent)) {
+    return 0;
   }
-  if (idp->onlyCA > 0) {
-    BIO_printf(out, "%*sOnly CA Certificates\n", indent, "");
+  if (idp->onlyuser > 0 &&
+      BIO_printf(out, "%*sOnly User Certificates\n", indent, "") <= 0) {
+    return 0;
   }
-  if (idp->indirectCRL > 0) {
-    BIO_printf(out, "%*sIndirect CRL\n", indent, "");
+  if (idp->onlyCA > 0 &&
+      BIO_printf(out, "%*sOnly CA Certificates\n", indent, "") <= 0) {
+    return 0;
   }
-  if (idp->onlysomereasons) {
-    print_reasons(out, "Only Some Reasons", idp->onlysomereasons, indent);
+  if (idp->indirectCRL > 0 &&
+      BIO_printf(out, "%*sIndirect CRL\n", indent, "") <= 0) {
+    return 0;
   }
-  if (idp->onlyattr > 0) {
-    BIO_printf(out, "%*sOnly Attribute Certificates\n", indent, "");
+  if (idp->onlysomereasons &&
+      !print_reasons(out, "Only Some Reasons", idp->onlysomereasons, indent)) {
+    return 0;
   }
-  if (!idp->distpoint && (idp->onlyuser <= 0) && (idp->onlyCA <= 0) &&
-      (idp->indirectCRL <= 0) && !idp->onlysomereasons &&
-      (idp->onlyattr <= 0)) {
-    BIO_printf(out, "%*s<EMPTY>\n", indent, "");
+  if (idp->onlyattr > 0 &&
+      BIO_printf(out, "%*sOnly Attribute Certificates\n", indent, "") <= 0) {
+    return 0;
   }
-
   return 1;
 }
 
 int i2r_crldp(const X509V3_EXT_METHOD *method, void *pcrldp, BIO *out,
               int indent) {
-  STACK_OF(DIST_POINT) *crld = reinterpret_cast<STACK_OF(DIST_POINT) *>(pcrldp);
-  DIST_POINT *point;
-  size_t i;
-  for (i = 0; i < sk_DIST_POINT_num(crld); i++) {
-    BIO_puts(out, "\n");
-    point = sk_DIST_POINT_value(crld, i);
-    if (point->distpoint) {
-      print_distpoint(out, point->distpoint, indent);
+  const STACK_OF(DIST_POINT) *crld =
+      reinterpret_cast<const STACK_OF(DIST_POINT) *>(pcrldp);
+  for (const DIST_POINT *point : crld) {
+    if (BIO_puts(out, "\n") <= 0) {
+      return 0;
     }
-    if (point->reasons) {
-      print_reasons(out, "Reasons", point->reasons, indent);
+    if (point->distpoint && !print_distpoint(out, point->distpoint, indent)) {
+      return 0;
+    }
+    if (point->reasons &&
+        !print_reasons(out, "Reasons", point->reasons, indent)) {
+      return 0;
     }
     if (point->CRLissuer) {
-      BIO_printf(out, "%*sCRL Issuer:\n", indent, "");
-      print_gens(out, point->CRLissuer, indent);
+      if (BIO_printf(out, "%*sCRL Issuer:\n", indent, "") <= 0 ||
+          !print_gens(out, point->CRLissuer, indent)) {
+        return 0;
+      }
     }
   }
   return 1;
