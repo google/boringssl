@@ -17,6 +17,7 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include <gtest/gtest.h>
@@ -116,6 +117,22 @@ TEST_F(TrustStoreInMemoryTest, DistrustBySPKIOverridesTrust) {
   CertificateTrust trust = in_memory.GetTrust(newroot_.get());
   EXPECT_EQ(CertificateTrust::ForDistrusted().ToDebugString(),
             trust.ToDebugString());
+}
+
+TEST_F(TrustStoreInMemoryTest, AddCertificateMovesTrust) {
+  TrustStoreInMemory in_memory;
+  CertificateTrust trust = CertificateTrust::ForTrustAnchor();
+  trust.trusted_subtrees = TrustedSubtreeSet::Create({});
+  ASSERT_TRUE(trust.trusted_subtrees);
+  std::weak_ptr<const TrustedSubtreeSet> weak_subtrees = trust.trusted_subtrees;
+  EXPECT_EQ(weak_subtrees.use_count(), 1);
+
+  in_memory.AddCertificate(newroot_, std::move(trust));
+  EXPECT_EQ(weak_subtrees.use_count(), 1);
+
+  CertificateTrust stored = in_memory.GetTrust(newroot_.get());
+  EXPECT_EQ(stored.trusted_subtrees.get(), weak_subtrees.lock().get());
+  EXPECT_EQ(weak_subtrees.use_count(), 2);
 }
 
 TEST_F(TrustStoreInMemoryTest, IsEmptyClear) {

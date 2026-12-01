@@ -18,6 +18,7 @@
 #include <array>
 #include <memory>
 #include <optional>
+#include <utility>
 
 #include <openssl/base.h>
 #include <openssl/pool.h>
@@ -320,12 +321,13 @@ class OPENSSL_EXPORT TrustAnchor {
   TrustAnchor() = default;
 
   // Creates a TrustAnchor with no associated MTCAnchor.
-  explicit TrustAnchor(CertificateTrust trust) : TrustAnchor(trust, nullptr) {}
+  explicit TrustAnchor(CertificateTrust trust)
+      : TrustAnchor(std::move(trust), nullptr) {}
 
   // Creates a TrustAnchor with an associated MTCAnchor.
   TrustAnchor(CertificateTrust trust,
               std::shared_ptr<const MTCAnchor> mtc_anchor)
-      : trust_(trust), mtc_anchor_(std::move(mtc_anchor)) {}
+      : trust_(std::move(trust)), mtc_anchor_(std::move(mtc_anchor)) {}
 
   // TODO(nharper): Temporarily add ParsedCertificate member and accessor.
 

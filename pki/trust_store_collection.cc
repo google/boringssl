@@ -14,6 +14,8 @@
 
 #include "trust_store_collection.h"
 
+#include <utility>
+
 #include <openssl/base.h>
 
 BSSL_NAMESPACE_BEGIN
@@ -41,7 +43,7 @@ CertificateTrust TrustStoreCollection::GetTrust(const ParsedCertificate *cert) {
     // * If multiple stores consider it trusted, use the trust result from the
     //   last one
     if (!cur_trust.HasUnspecifiedTrust()) {
-      result = cur_trust;
+      result = std::move(cur_trust);
       if (result.IsDistrusted()) {
         break;
       }

@@ -17,6 +17,8 @@
 #include <openssl/span.h>
 
 #include <optional>
+#include <string_view>
+#include <utility>
 
 BSSL_NAMESPACE_BEGIN
 
@@ -109,14 +111,13 @@ bool TrustStoreInMemory::ContainsMTCAnchor(const MTCAnchor *anchor) const {
 }
 
 void TrustStoreInMemory::AddCertificate(
-    std::shared_ptr<const ParsedCertificate> cert,
-    const CertificateTrust &trust) {
-  Entry entry;
-  entry.cert = std::move(cert);
-  entry.trust = trust;
+    std::shared_ptr<const ParsedCertificate> cert, CertificateTrust trust) {
+  std::string_view normalized_subject =
+      BytesAsStringView(cert->normalized_subject());
 
   // TODO(mattm): should this check for duplicate certificates?
-  entries_.emplace(BytesAsStringView(entry.cert->normalized_subject()), entry);
+  entries_.emplace(normalized_subject,
+                   Entry{std::move(cert), std::move(trust)});
 }
 
 const TrustStoreInMemory::Entry *TrustStoreInMemory::GetEntry(

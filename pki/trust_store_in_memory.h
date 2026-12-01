@@ -42,7 +42,7 @@ class OPENSSL_EXPORT TrustStoreInMemory : public TrustStore {
   // Adds a certificate with the specified trust settings. Both trusted and
   // distrusted certificates require a full DER match.
   void AddCertificate(std::shared_ptr<const ParsedCertificate> cert,
-                      const CertificateTrust &trust);
+                      CertificateTrust trust);
 
   // Adds a certificate as a trust anchor (only the SPKI and subject will be
   // used during verification).

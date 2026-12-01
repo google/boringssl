@@ -19,6 +19,7 @@
 #include <memory>
 #include <set>
 #include <unordered_set>
+#include <utility>
 
 #include <openssl/base.h>
 #include <openssl/pki/verify_error.h>
@@ -297,9 +298,13 @@ void CertIssuersIter::GetNextIssuer(IssuerEntry *out) {
     SortRemainingIssuers();
 
     // Still have issuers that haven't been returned yet, return the highest
-    // priority one (head of remaining list). A reference to the returned issuer
-    // is retained, since `present_issuers_` points to data owned by it.
-    *out = issuers_[cur_issuer_++];
+    // priority one (head of remaining list). A reference to the returned
+    // issuer's cert is retained, since `present_issuers_` points to data owned
+    // by it, while `trust` can be moved out because this entry won't ever be
+    // returned again from GetNextIssuer.
+    IssuerEntry &issuer = issuers_[cur_issuer_++];
+    *out = {issuer.cert, std::move(issuer.trust),
+            issuer.trust_and_key_id_match_ordering};
     return;
   }
 
@@ -687,7 +692,7 @@ bool CertPathIter::GetNextPath(ParsedCertificateList *out_certs,
           delegate->DebugLog("CertPathIter returning path:\n" +
                              PathDebugString(*out_certs));
         }
-        *out_last_cert_trust = next_issuer_.trust;
+        *out_last_cert_trust = std::move(next_issuer_.trust);
         next_issuer_ = IssuerEntry();
         return true;
       }
