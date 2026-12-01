@@ -22,8 +22,6 @@
 #include <openssl/mem.h>
 #include <openssl/rsa.h>
 
-#include "../internal.h"
-
 
 using namespace bssl;
 
@@ -254,9 +252,8 @@ static const EVP_PKEY_PRINT_METHOD *find_method(int type) {
 
 static int print_unsupported(BIO *out, const EVP_PKEY *pkey, int indent,
                              const char *kstr) {
-  BIO_indent(out, indent, 128);
-  BIO_printf(out, "%s algorithm unsupported\n", kstr);
-  return 1;
+  return BIO_indent(out, indent, 128) &&
+         BIO_printf(out, "%s algorithm unsupported\n", kstr) > 0;
 }
 
 int EVP_PKEY_print_public(BIO *out, const EVP_PKEY *pkey, int indent,
