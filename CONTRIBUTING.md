@@ -116,6 +116,11 @@ If the change impacts external behavior and might impact existing callers, the
 commit message should include an `Update-Note:` line. See
 [this document](./BREAKING-CHANGES.md) for details.
 
+If the commit addresses something reported by someone external and it is clear
+who to credit, use the commit message to thank them. This is not an indication
+of severity (it may not even be security-related) and sometimes we may forget.
+This is just an easy, best-effort way to thank folks.
+
 # Copyright headers
 New files contributed directly to BoringSSL should use the following copyright
 header, where `YEAR` is the year the file was added:
