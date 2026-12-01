@@ -586,57 +586,64 @@ int nc_match(const GENERAL_NAME *gen, const NAME_CONSTRAINTS *nc,
   return X509_V_OK;
 }
 
-int print_nc_ipadd(BIO *bp, const ASN1_OCTET_STRING *ip) {
-  int i, len;
-  unsigned char *p;
-  p = ip->data;
-  len = ip->length;
-  BIO_puts(bp, "IP:");
-  if (len == 8) {
-    BIO_printf(bp, "%d.%d.%d.%d/%d.%d.%d.%d", p[0], p[1], p[2], p[3], p[4],
-               p[5], p[6], p[7]);
-  } else if (len == 32) {
-    for (i = 0; i < 16; i++) {
-      uint16_t v = ((uint16_t)p[0] << 8) | p[1];
-      BIO_printf(bp, "%X", v);
-      p += 2;
-      if (i == 7) {
-        BIO_puts(bp, "/");
-      } else if (i != 15) {
-        BIO_puts(bp, ":");
-      }
-    }
-  } else {
-    BIO_printf(bp, "IP Address:<invalid>");
+bool print_nc_ipadd(BIO *bp, const ASN1_OCTET_STRING *ip) {
+  const uint8_t *p = ip->data;
+  int len = ip->length;
+  if (BIO_puts(bp, "IP:") <= 0) {
+    return false;
   }
-  return 1;
+  if (len == 8) {
+    return BIO_printf(bp, "%d.%d.%d.%d/%d.%d.%d.%d", p[0], p[1], p[2], p[3],
+                      p[4], p[5], p[6], p[7]) > 0;
+  }
+  if (len == 32) {
+    for (int i = 0; i < 16; i++) {
+      uint16_t v = ((uint16_t)p[0] << 8) | p[1];
+      const char *sep = ":";
+      if (i == 7) {
+        sep = "/";
+      } else if (i == 15) {
+        sep = "";
+      }
+      if (BIO_printf(bp, "%X%s", v, sep) <= 0) {
+        return false;
+      }
+      p += 2;
+    }
+    return true;
+  }
+  return BIO_printf(bp, "IP Address:<invalid>") > 0;
 }
 
-int do_i2r_name_constraints(const X509V3_EXT_METHOD *method,
-                            const STACK_OF(GENERAL_SUBTREE) *trees, BIO *bp,
-                            int ind, const char *name) {
-  if (sk_GENERAL_SUBTREE_num(trees) > 0) {
-    BIO_printf(bp, "%*s%s:\n", ind, "", name);
+bool do_i2r_name_constraints(const STACK_OF(GENERAL_SUBTREE) *trees, BIO *bp,
+                             int ind, const char *name) {
+  if (sk_GENERAL_SUBTREE_num(trees) > 0 &&
+      BIO_printf(bp, "%*s%s:\n", ind, "", name) <= 0) {
+    return false;
   }
   for (const GENERAL_SUBTREE *tree : trees) {
-    BIO_printf(bp, "%*s", ind + 2, "");
-    if (tree->base->type == GEN_IPADD) {
-      print_nc_ipadd(bp, tree->base->d.ip);
-    } else {
-      GENERAL_NAME_print(bp, tree->base);
+    if (BIO_printf(bp, "%*s", ind + 2, "") < 0) {
+      return false;
     }
-    BIO_puts(bp, "\n");
+    bool success;
+    if (tree->base->type == GEN_IPADD) {
+      success = print_nc_ipadd(bp, tree->base->d.ip);
+    } else {
+      success = GENERAL_NAME_print(bp, tree->base) != 0;
+    }
+    if (!success || BIO_puts(bp, "\n") <= 0) {
+      return false;
+    }
   }
-  return 1;
+  return true;
 }
 
 int i2r_NAME_CONSTRAINTS(const X509V3_EXT_METHOD *method, void *a, BIO *bp,
                          int ind) {
   NAME_CONSTRAINTS *ncons = reinterpret_cast<NAME_CONSTRAINTS *>(a);
-  do_i2r_name_constraints(method, ncons->permittedSubtrees, bp, ind,
-                          "Permitted");
-  do_i2r_name_constraints(method, ncons->excludedSubtrees, bp, ind, "Excluded");
-  return 1;
+  return do_i2r_name_constraints(ncons->permittedSubtrees, bp, ind,
+                                 "Permitted") &&
+         do_i2r_name_constraints(ncons->excludedSubtrees, bp, ind, "Excluded");
 }
 
 void *v2i_NAME_CONSTRAINTS(const X509V3_EXT_METHOD *method,
