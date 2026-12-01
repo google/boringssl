@@ -29,14 +29,9 @@ namespace {
 
 int i2r_ocsp_acutoff(const X509V3_EXT_METHOD *method, void *cutoff, BIO *bp,
                      int ind) {
-  if (BIO_printf(bp, "%*s", ind, "") <= 0) {
-    return 0;
-  }
-  if (!ASN1_GENERALIZEDTIME_print(
-          bp, reinterpret_cast<ASN1_GENERALIZEDTIME *>(cutoff))) {
-    return 0;
-  }
-  return 1;
+  return BIO_printf(bp, "%*s", ind, "") >= 0 &&
+         ASN1_GENERALIZEDTIME_print(
+             bp, reinterpret_cast<ASN1_GENERALIZEDTIME *>(cutoff));
 }
 
 // Nocheck is just a single NULL. Don't print anything and always set it

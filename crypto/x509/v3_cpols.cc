@@ -310,63 +310,67 @@ void *r2i_certpol(const X509V3_EXT_METHOD *method, const X509V3_CTX *ctx,
   return pols.release();
 }
 
-void print_notice(BIO *out, const USERNOTICE *notice, int indent) {
+bool print_notice(BIO *out, const USERNOTICE *notice, int indent) {
   if (notice->noticeref) {
-    NOTICEREF *ref;
-    ref = notice->noticeref;
-    BIO_printf(out, "%*sOrganization: %.*s\n", indent, "",
-               ref->organization->length, ref->organization->data);
-    BIO_printf(out, "%*sNumber%s: ", indent, "",
-               sk_ASN1_INTEGER_num(ref->noticenos) > 1 ? "s" : "");
-    for (size_t i = 0; i < sk_ASN1_INTEGER_num(ref->noticenos); i++) {
-      ASN1_INTEGER *num;
-      char *tmp;
-      num = sk_ASN1_INTEGER_value(ref->noticenos, i);
-      if (i) {
-        BIO_puts(out, ", ");
-      }
-      if (num == nullptr) {
-        BIO_puts(out, "(null)");
-      } else {
-        tmp = i2s_ASN1_INTEGER(nullptr, num);
-        if (tmp == nullptr) {
-          return;
-        }
-        BIO_puts(out, tmp);
-        OPENSSL_free(tmp);
-      }
+    NOTICEREF *ref = notice->noticeref;
+    if (BIO_printf(out, "%*sOrganization: %.*s\n%*sNumber%s: ", indent, "",
+                   ref->organization->length, ref->organization->data, indent,
+                   "",
+                   sk_ASN1_INTEGER_num(ref->noticenos) > 1 ? "s" : "") <= 0) {
+      return false;
     }
-    BIO_puts(out, "\n");
+    bool first = true;
+    for (const ASN1_INTEGER *num : ref->noticenos) {
+      UniquePtr<char> tmp;
+      const char *str = "(null)";
+      if (num != nullptr) {
+        tmp.reset(i2s_ASN1_INTEGER(nullptr, num));
+        if (tmp == nullptr) {
+          return false;
+        }
+        str = tmp.get();
+      }
+      if (BIO_printf(out, "%s%s", first ? "" : ", ", str) <= 0) {
+        return false;
+      }
+      first = false;
+    }
+    if (BIO_puts(out, "\n") <= 0) {
+      return false;
+    }
   }
-  if (notice->exptext) {
-    BIO_printf(out, "%*sExplicit Text: %.*s\n", indent, "",
-               notice->exptext->length, notice->exptext->data);
-  }
+  return !notice->exptext ||
+         BIO_printf(out, "%*sExplicit Text: %.*s\n", indent, "",
+                    notice->exptext->length, notice->exptext->data) > 0;
 }
 
-void print_qualifiers(BIO *out, const STACK_OF(POLICYQUALINFO) *quals,
+bool print_qualifiers(BIO *out, const STACK_OF(POLICYQUALINFO) *quals,
                       int indent) {
-  for (size_t i = 0; i < sk_POLICYQUALINFO_num(quals); i++) {
-    const POLICYQUALINFO *qualinfo = sk_POLICYQUALINFO_value(quals, i);
+  for (const POLICYQUALINFO *qualinfo : quals) {
+    bool ok;
     switch (OBJ_obj2nid(qualinfo->pqualid)) {
       case NID_id_qt_cps:
-        BIO_printf(out, "%*sCPS: %.*s\n", indent, "",
-                   qualinfo->d.cpsuri->length, qualinfo->d.cpsuri->data);
+        ok = BIO_printf(out, "%*sCPS: %.*s\n", indent, "",
+                        qualinfo->d.cpsuri->length,
+                        qualinfo->d.cpsuri->data) > 0;
         break;
 
       case NID_id_qt_unotice:
-        BIO_printf(out, "%*sUser Notice:\n", indent, "");
-        print_notice(out, qualinfo->d.usernotice, indent + 2);
+        ok = BIO_printf(out, "%*sUser Notice:\n", indent, "") > 0 &&
+             print_notice(out, qualinfo->d.usernotice, indent + 2);
         break;
 
       default:
-        BIO_printf(out, "%*sUnknown Qualifier: ", indent + 2, "");
-
-        i2a_ASN1_OBJECT(out, qualinfo->pqualid);
-        BIO_puts(out, "\n");
+        ok = BIO_printf(out, "%*sUnknown Qualifier: ", indent + 2, "") > 0 &&
+             i2a_ASN1_OBJECT(out, qualinfo->pqualid) > 0 &&
+             BIO_puts(out, "\n") > 0;
         break;
     }
+    if (!ok) {
+      return false;
+    }
   }
+  return true;
 }
 
 int i2r_certpol(const X509V3_EXT_METHOD *method, void *ext, BIO *out,
@@ -374,13 +378,13 @@ int i2r_certpol(const X509V3_EXT_METHOD *method, void *ext, BIO *out,
   const STACK_OF(POLICYINFO) *pol =
       reinterpret_cast<const STACK_OF(POLICYINFO) *>(ext);
   // First print out the policy OIDs
-  for (size_t i = 0; i < sk_POLICYINFO_num(pol); i++) {
-    const POLICYINFO *pinfo = sk_POLICYINFO_value(pol, i);
-    BIO_printf(out, "%*sPolicy: ", indent, "");
-    i2a_ASN1_OBJECT(out, pinfo->policyid);
-    BIO_puts(out, "\n");
-    if (pinfo->qualifiers) {
-      print_qualifiers(out, pinfo->qualifiers, indent + 2);
+  for (const POLICYINFO *pinfo : pol) {
+    if (BIO_printf(out, "%*sPolicy: ", indent, "") <= 0 ||
+        i2a_ASN1_OBJECT(out, pinfo->policyid) <= 0 ||
+        BIO_puts(out, "\n") <= 0 ||
+        (pinfo->qualifiers &&
+         !print_qualifiers(out, pinfo->qualifiers, indent + 2))) {
+      return 0;
     }
   }
   return 1;

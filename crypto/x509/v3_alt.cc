@@ -500,61 +500,54 @@ STACK_OF(CONF_VALUE) *i2v_GENERAL_NAME(const X509V3_EXT_METHOD *method,
 int GENERAL_NAME_print(BIO *out, const GENERAL_NAME *gen) {
   switch (gen->type) {
     case GEN_OTHERNAME:
-      BIO_printf(out, "othername:<unsupported>");
-      break;
+      return BIO_printf(out, "othername:<unsupported>") > 0;
 
     case GEN_X400:
-      BIO_printf(out, "X400Name:<unsupported>");
-      break;
+      return BIO_printf(out, "X400Name:<unsupported>") > 0;
 
     case GEN_EDIPARTY:
       // Maybe fix this: it is supported now
-      BIO_printf(out, "EdiPartyName:<unsupported>");
-      break;
+      return BIO_printf(out, "EdiPartyName:<unsupported>") > 0;
 
     case GEN_EMAIL:
-      BIO_printf(out, "email:");
-      ASN1_STRING_print(out, gen->d.ia5);
-      break;
+      return BIO_printf(out, "email:") > 0 &&
+             ASN1_STRING_print(out, gen->d.ia5);
 
     case GEN_DNS:
-      BIO_printf(out, "DNS:");
-      ASN1_STRING_print(out, gen->d.ia5);
-      break;
+      return BIO_printf(out, "DNS:") > 0 && ASN1_STRING_print(out, gen->d.ia5);
 
     case GEN_URI:
-      BIO_printf(out, "URI:");
-      ASN1_STRING_print(out, gen->d.ia5);
-      break;
+      return BIO_printf(out, "URI:") > 0 && ASN1_STRING_print(out, gen->d.ia5);
 
     case GEN_DIRNAME:
-      BIO_printf(out, "DirName: ");
-      X509_NAME_print_ex(out, gen->d.dirn, 0, XN_FLAG_ONELINE);
-      break;
+      return BIO_printf(out, "DirName: ") > 0 &&
+             X509_NAME_print_ex(out, gen->d.dirn, 0, XN_FLAG_ONELINE) >= 0;
 
     case GEN_IPADD: {
       const unsigned char *p = gen->d.ip->data;
       if (gen->d.ip->length == 4) {
-        BIO_printf(out, "IP Address:%d.%d.%d.%d", p[0], p[1], p[2], p[3]);
+        return BIO_printf(out, "IP Address:%d.%d.%d.%d", p[0], p[1], p[2],
+                          p[3]) > 0;
       } else if (gen->d.ip->length == 16) {
-        BIO_printf(out, "IP Address");
+        if (BIO_printf(out, "IP Address") <= 0) {
+          return 0;
+        }
         for (int i = 0; i < 8; i++) {
           uint16_t v = ((uint16_t)p[0] << 8) | p[1];
-          BIO_printf(out, ":%X", v);
+          if (BIO_printf(out, ":%X", v) <= 0) {
+            return 0;
+          }
           p += 2;
         }
-        BIO_puts(out, "\n");
+        return BIO_puts(out, "\n") > 0;
       } else {
-        BIO_printf(out, "IP Address:<invalid>");
-        break;
+        return BIO_printf(out, "IP Address:<invalid>") > 0;
       }
-      break;
     }
 
     case GEN_RID:
-      BIO_printf(out, "Registered ID");
-      i2a_ASN1_OBJECT(out, gen->d.rid);
-      break;
+      return BIO_printf(out, "Registered ID") > 0 &&
+             i2a_ASN1_OBJECT(out, gen->d.rid) > 0;
   }
   return 1;
 }
