@@ -2418,15 +2418,13 @@ func (c *Config) verifySignatureAlgorithms() []signatureAlgorithm {
 }
 
 const (
-	certPropTrustAnchorID          uint16 = 0
-	certPropTrustAnchorGroups      uint16 = 1
-	certPropTrustAnchorNegotiation uint16 = 2
+	certPropTrustAnchorID     uint16 = 0
+	certPropTrustAnchorGroups uint16 = 1
 )
 
 type CertificatePropertyList struct {
-	TrustAnchorID          []byte
-	TrustAnchorGroups      [][]byte
-	TrustAnchorNegotiation bool
+	TrustAnchorID     []byte
+	TrustAnchorGroups [][]byte
 }
 
 func (c *CertificatePropertyList) Empty() bool {
@@ -2451,10 +2449,6 @@ func (c *CertificatePropertyList) Marshal() []byte {
 					}
 				})
 			})
-		}
-		if c.TrustAnchorNegotiation {
-			props.AddUint16(certPropTrustAnchorNegotiation)
-			props.AddUint16(0) // Zero-length property
 		}
 	})
 	return bb.BytesOrPanic()

@@ -880,15 +880,6 @@ int SSL_CREDENTIAL_set1_certificate_properties(
         }
         break;
       }
-      case 2: {  // trust_anchor_negotiation
-        // See draft-ietf-tls-trust-anchor-ids-06, Section 7.3.
-        if (CBS_len(&data) != 0) {
-          OPENSSL_PUT_ERROR(SSL, SSL_R_INVALID_CERTIFICATE_PROPERTY_LIST);
-          return 0;
-        }
-        SSL_CREDENTIAL_set_must_match_issuer(cred_impl, 1);
-        break;
-      }
       default:
         break;
     }

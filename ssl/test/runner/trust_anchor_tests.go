@@ -386,7 +386,7 @@ func addTrustAnchorTests() {
 	// on an issuer match.
 	testCases = append(testCases, testCase{
 		testType: serverTest,
-		name:     "TrustAnchors-NoTrustAnchorNegotiationProperty",
+		name:     "TrustAnchors-NoMustMatchIssuer",
 		config: Config{
 			MinVersion:          VersionTLS13,
 			RequestTrustAnchors: [][]byte{id2},
@@ -397,33 +397,10 @@ func addTrustAnchorTests() {
 			}),
 			ecdsaP256Certificate.WithTrustAnchorID(id2),
 		},
-		// The first credential is chosen because it is not gated on a trust anchors.
+		// The first credential is chosen because it is not gated on trust anchors.
 		flags: []string{"-expect-selected-credential", "0"},
 		expectations: connectionExpectations{
 			peerCertificate: &rsaCertificate,
-		},
-	})
-
-	// The trust_anchor_negotiation property, however, does gate it.
-	testCases = append(testCases, testCase{
-		testType: serverTest,
-		name:     "TrustAnchors-TrustAnchorNegotiationProperty",
-		config: Config{
-			MinVersion:          VersionTLS13,
-			RequestTrustAnchors: [][]byte{id2},
-		},
-		shimCredentials: []*Credential{
-			rsaCertificate.WithProperties(CertificatePropertyList{
-				TrustAnchorID:          id1,
-				TrustAnchorNegotiation: true,
-			}),
-			ecdsaP256Certificate.WithTrustAnchorID(id2),
-		},
-		// The second credential is chosen because the first is gated on trust
-		// anchors and does not match.
-		flags: []string{"-expect-selected-credential", "1"},
-		expectations: connectionExpectations{
-			peerCertificate: &ecdsaP256Certificate,
 		},
 	})
 
