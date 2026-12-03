@@ -2760,6 +2760,10 @@ int SSL_get_shutdown(const SSL *ssl) {
 
 SSL_CTX *SSL_get_SSL_CTX(const SSL *ssl) { return FromOpaque(ssl)->ctx.get(); }
 
+SSL_CTX *SSL_get0_session_cache_context(const SSL *ssl) {
+  return FromOpaque(ssl)->session_ctx.get();
+}
+
 SSL_CTX *SSL_set_SSL_CTX(SSL *ssl, const SSL_CTX *ctx) {
   auto *ssl_impl = FromOpaque(ssl);
   if (!ssl_impl->config) {

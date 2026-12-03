@@ -1485,6 +1485,22 @@ TEST(SSLTest, DefaultVersion) {
   ExpectDefaultVersion(DTLS1_2_VERSION, DTLS1_2_VERSION, &DTLSv1_2_method);
 }
 
+TEST(SSLTest, SessionCacheContext) {
+  bssl::UniquePtr<SSL_CTX> initial_ctx(SSL_CTX_new(TLS_method()));
+  ASSERT_TRUE(initial_ctx);
+  bssl::UniquePtr<SSL_CTX> current_ctx(SSL_CTX_new(TLS_method()));
+  ASSERT_TRUE(current_ctx);
+  bssl::UniquePtr<SSL> ssl(SSL_new(initial_ctx.get()));
+  ASSERT_TRUE(ssl);
+
+  EXPECT_EQ(initial_ctx.get(), SSL_get_SSL_CTX(ssl.get()));
+  EXPECT_EQ(initial_ctx.get(), SSL_get0_session_cache_context(ssl.get()));
+
+  ASSERT_EQ(current_ctx.get(), SSL_set_SSL_CTX(ssl.get(), current_ctx.get()));
+  EXPECT_EQ(current_ctx.get(), SSL_get_SSL_CTX(ssl.get()));
+  EXPECT_EQ(initial_ctx.get(), SSL_get0_session_cache_context(ssl.get()));
+}
+
 TEST(SSLTest, CipherProperties) {
   static const struct {
     uint16_t protocol_id;
