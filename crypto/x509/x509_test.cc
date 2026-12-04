@@ -3499,6 +3499,25 @@ TEST(X509Test, MLDSA87Sign) {
   ASSERT_TRUE(SignatureRoundTrips(md_ctx.get(), pub.get()));
 }
 
+TEST(X509Test, SLHDSASign) {
+  const struct {
+    const EVP_PKEY_ALG *(*alg)();
+    const EVP_MD *(*md)();
+  } kCases[] = {
+      {&EVP_pkey_slh_dsa_sha2_128s, nullptr},
+      {&EVP_pkey_slh_dsa_shake_256f, nullptr},
+      {&EVP_pkey_slh_dsa_sha2_128s_with_sha256, &EVP_sha256},
+  };
+  for (const auto &t : kCases) {
+    UniquePtr<EVP_PKEY> pkey(EVP_PKEY_generate_from_alg(t.alg()));
+    ASSERT_TRUE(pkey);
+    ScopedEVP_MD_CTX md_ctx;
+    ASSERT_TRUE(EVP_DigestSignInit(
+        md_ctx.get(), nullptr, t.md ? t.md() : nullptr, nullptr, pkey.get()));
+    ASSERT_TRUE(SignatureRoundTrips(md_ctx.get(), pkey.get()));
+  }
+}
+
 bool PEMToDER(UniquePtr<uint8_t> *out, size_t *out_len, const char *pem) {
   UniquePtr<BIO> bio(BIO_new_mem_buf(pem, strlen(pem)));
   if (!bio) {
