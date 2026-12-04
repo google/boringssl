@@ -1434,7 +1434,7 @@ bool TestEVP(FileTest *t, KeyMap *key_map) {
 }
 
 // The DHKEMs are only defined in the context of HPKE and are not natural KEMs
-// on the X25519 and P-256 key types, so they are tested here separately.
+// on the underlying key types, so they are tested here separately.
 bool TestDHKEM(FileTest *t, KeyMap *key_map) {
   if (t->GetType() == "Key") {
     return ImportKey(t, key_map);
@@ -1474,6 +1474,13 @@ bool TestDHKEM(FileTest *t, KeyMap *key_map) {
     // HKDF-SHA256.
     expected_ciphertext_len = 1 + 2 * 32;
     expected_secret_len = SHA256_DIGEST_LENGTH;
+  } else if (kem_name == "DHKEM-P384-HKDF-SHA384") {
+    kem = EVP_kem_dhkem_p384_hkdf_sha384();
+    // The encapsulated key is an uncompressed P-384 point: a one-byte prefix
+    // followed by two 48-byte coordinates. The shared secret is the output of
+    // HKDF-SHA384.
+    expected_ciphertext_len = 1 + 2 * 48;
+    expected_secret_len = SHA384_DIGEST_LENGTH;
   } else {
     ADD_FAILURE() << "Unknown KEM: " << kem_name;
     return false;

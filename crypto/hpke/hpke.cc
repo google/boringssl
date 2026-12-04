@@ -48,9 +48,9 @@ using namespace bssl;
 
 // This file implements RFC 9180.
 
-#define MAX_SHARED_SECRET_LEN SHA256_DIGEST_LENGTH
-#define MAX_DHKEM_DH_SHARED_KEY_LEN X25519_SHARED_KEY_LEN
-#define MAX_DHKEM_PUBLIC_KEY_LEN 65  // kP256PublicValueLen
+#define MAX_SHARED_SECRET_LEN SHA384_DIGEST_LENGTH
+#define MAX_DHKEM_DH_SHARED_KEY_LEN 48  // kP384SharedKeyLen
+#define MAX_DHKEM_PUBLIC_KEY_LEN 97     // kP384PublicValueLen
 
 namespace {
 
@@ -589,14 +589,22 @@ const EVP_HPKE_KEM *EVP_hpke_x25519_hkdf_sha256() {
 namespace {
 
 constexpr size_t kP256PrivateKeyLen = 32;
-constexpr size_t kP256PublicValueLen = 65;
+constexpr size_t kP256PublicValueLen = 1 + 32 + 32;
 constexpr size_t kP256SeedLen = 32;
 constexpr size_t kP256SharedKeyLen = 32;
 
-// RFC 9180's SerializePublicKey format for DHKEM(P-256, HKDF-SHA256) is the
+constexpr size_t kP384PrivateKeyLen = 48;
+constexpr size_t kP384PublicValueLen = 1 + 48 + 48;
+constexpr size_t kP384SeedLen = 48;
+constexpr size_t kP384SharedKeyLen = 48;
+
+static_assert(MAX_DHKEM_DH_SHARED_KEY_LEN >= kP384SharedKeyLen);
+static_assert(MAX_DHKEM_PUBLIC_KEY_LEN >= kP384PublicValueLen);
+
+// RFC 9180's SerializePublicKey format for NIST curve DHKEMs is the
 // uncompressed X9.62 point, and its private keys are the big-endian scalar.
-int p256_serialize_public_key(const EVP_PKEY *pkey, uint8_t *out,
-                              size_t *out_len) {
+int ec_serialize_public_key(const EVP_PKEY *pkey, uint8_t *out,
+                            size_t *out_len) {
   CBB cbb;
   CBB_init_fixed(&cbb, out, *out_len);
   if (!EVP_PKEY_marshal_ec_uncompressed_point(&cbb, pkey)) {
@@ -606,8 +614,8 @@ int p256_serialize_public_key(const EVP_PKEY *pkey, uint8_t *out,
   return 1;
 }
 
-int p256_serialize_private_key(const EVP_PKEY *pkey, uint8_t *out,
-                               size_t *out_len) {
+int ec_serialize_private_key(const EVP_PKEY *pkey, uint8_t *out,
+                             size_t *out_len) {
   CBB cbb;
   CBB_init_fixed(&cbb, out, *out_len);
   if (!EVP_PKEY_marshal_ec_private_scalar(&cbb, pkey)) {
@@ -617,40 +625,58 @@ int p256_serialize_private_key(const EVP_PKEY *pkey, uint8_t *out,
   return 1;
 }
 
-EVP_PKEY *p256_derive_key_pair(const EVP_PKEY_ALG *alg, uint16_t kem_suite_id,
-                               Span<const uint8_t> ikm) {
+EVP_PKEY *ec_derive_key_pair(const EVP_PKEY_ALG *alg, const EC_GROUP *group,
+                             const EVP_MD *hkdf_md, size_t private_key_len,
+                             uint16_t kem_suite_id, Span<const uint8_t> ikm) {
   // https://www.rfc-editor.org/rfc/rfc9180.html#name-derivekeypair
+  // Note: This assumes `bitmask == 0xff`, which holds for P-256 and P-384 (but
+  // not P-521, which uses `0x01`).
+  assert(static_cast<size_t>(EC_GROUP_order_bits(group)) ==
+         private_key_len * 8);
   auto suite_id = hpke_kem_suite_id(kem_suite_id);
-  uint8_t dkp_prk[SHA256_DIGEST_LENGTH];
+  uint8_t dkp_prk[EVP_MAX_MD_SIZE];
   size_t dkp_prk_len;
-  if (!hpke_labeled_extract(EVP_sha256(), dkp_prk, &dkp_prk_len, nullptr, 0,
+  if (!hpke_labeled_extract(hkdf_md, dkp_prk, &dkp_prk_len, nullptr, 0,
                             suite_id.data(), suite_id.size(), "dkp_prk",
                             ikm.data(), ikm.size())) {
     return nullptr;
   }
-  assert(dkp_prk_len == sizeof(dkp_prk));
-  const EC_GROUP *const group = EC_group_p256();
+  assert(dkp_prk_len == EVP_MD_size(hkdf_md));
 
   // Rejection sampling.
-  uint8_t priv[kP256PrivateKeyLen];
+  uint8_t priv[EC_MAX_BYTES];
+  assert(private_key_len <= sizeof(priv));
   for (size_t counter = 0; counter < 256; counter++) {
     const uint8_t counter_byte = counter & 0xff;
-    if (!hpke_labeled_expand(EVP_sha256(), priv, sizeof(priv), dkp_prk,
-                             sizeof(dkp_prk), suite_id.data(), suite_id.size(),
+    if (!hpke_labeled_expand(hkdf_md, priv, private_key_len, dkp_prk,
+                             dkp_prk_len, suite_id.data(), suite_id.size(),
                              "candidate", &counter_byte,
                              sizeof(counter_byte))) {
       return nullptr;
     }
     EC_SCALAR private_scalar;
     // `ec_scalar_from_bytes` checks that the scalar is less than the order.
-    if (ec_scalar_from_bytes(group, &private_scalar, priv, sizeof(priv)) &&
+    if (ec_scalar_from_bytes(group, &private_scalar, priv, private_key_len) &&
         !ec_scalar_is_zero(group, &private_scalar)) {
-      return EVP_PKEY_from_ec_private_scalar(alg, priv, sizeof(priv));
+      return EVP_PKEY_from_ec_private_scalar(alg, priv, private_key_len);
     }
   }
-  // This happens with probability of 2^-(32*256).
+  // This happens with negligible probability.
   OPENSSL_PUT_ERROR(EVP, ERR_R_INTERNAL_ERROR);
   return nullptr;
+}
+
+bool ec_check_key(const EVP_PKEY *key, const EC_GROUP *expected_group) {
+  const EC_KEY *ec_key = EVP_PKEY_get0_EC_KEY(key);
+  return ec_key != nullptr &&
+         EC_GROUP_cmp(EC_KEY_get0_group(ec_key), expected_group,
+                      /*ignored=*/nullptr) == 0;
+}
+
+EVP_PKEY *p256_derive_key_pair(const EVP_PKEY_ALG *alg, uint16_t kem_suite_id,
+                               Span<const uint8_t> ikm) {
+  return ec_derive_key_pair(alg, EC_group_p256(), EVP_sha256(),
+                            kP256PrivateKeyLen, kem_suite_id, ikm);
 }
 
 // The P-256 encap entropy is ikmE, the input to DeriveKeyPair.
@@ -661,10 +687,7 @@ EVP_PKEY *p256_key_from_encap_entropy(const EVP_PKEY_ALG *alg,
 }
 
 bool p256_check_key(const EVP_KEM *kem, const EVP_PKEY *key) {
-  const EC_KEY *ec_key = EVP_PKEY_get0_EC_KEY(key);
-  return ec_key != nullptr &&
-         EC_GROUP_cmp(EC_KEY_get0_group(ec_key), EC_group_p256(),
-                      /*ignored=*/nullptr) == 0;
+  return ec_check_key(key, EC_group_p256());
 }
 
 constexpr HpkeKeyMethod kP256KeyMethod = {
@@ -673,10 +696,39 @@ constexpr HpkeKeyMethod kP256KeyMethod = {
     /*private_key_len=*/kP256PrivateKeyLen,
     /*alg_func=*/&EVP_pkey_ec_p256,
     /*deserialize_private_key=*/&EVP_PKEY_from_ec_private_scalar,
-    /*serialize_private_key=*/&p256_serialize_private_key,
+    /*serialize_private_key=*/&ec_serialize_private_key,
     /*deserialize_public_key=*/&EVP_PKEY_from_ec_uncompressed_point,
-    /*serialize_public_key=*/&p256_serialize_public_key,
+    /*serialize_public_key=*/&ec_serialize_public_key,
     /*derive_key_pair=*/&p256_derive_key_pair,
+};
+
+EVP_PKEY *p384_derive_key_pair(const EVP_PKEY_ALG *alg, uint16_t kem_suite_id,
+                               Span<const uint8_t> ikm) {
+  return ec_derive_key_pair(alg, EC_group_p384(), EVP_sha384(),
+                            kP384PrivateKeyLen, kem_suite_id, ikm);
+}
+
+// The P-384 encap entropy is ikmE, the input to DeriveKeyPair.
+EVP_PKEY *p384_key_from_encap_entropy(const EVP_PKEY_ALG *alg,
+                                      const uint8_t *in, size_t len) {
+  return p384_derive_key_pair(alg, EVP_HPKE_DHKEM_P384_HKDF_SHA384,
+                              Span(in, len));
+}
+
+bool p384_check_key(const EVP_KEM *kem, const EVP_PKEY *key) {
+  return ec_check_key(key, EC_group_p384());
+}
+
+constexpr HpkeKeyMethod kP384KeyMethod = {
+    /*hpke_kem_id=*/EVP_HPKE_DHKEM_P384_HKDF_SHA384,
+    /*public_key_len=*/kP384PublicValueLen,
+    /*private_key_len=*/kP384PrivateKeyLen,
+    /*alg_func=*/&EVP_pkey_ec_p384,
+    /*deserialize_private_key=*/&EVP_PKEY_from_ec_private_scalar,
+    /*serialize_private_key=*/&ec_serialize_private_key,
+    /*deserialize_public_key=*/&EVP_PKEY_from_ec_uncompressed_point,
+    /*serialize_public_key=*/&ec_serialize_public_key,
+    /*derive_key_pair=*/&p384_derive_key_pair,
 };
 
 }  // namespace
@@ -706,6 +758,38 @@ const EVP_HPKE_KEM *EVP_hpke_p256_hkdf_sha256() {
       /*id=*/EVP_HPKE_DHKEM_P256_HKDF_SHA256,
       /*evp_kem_func=*/&EVP_kem_dhkem_p256_hkdf_sha256,
       /*key_method=*/&kP256KeyMethod,
+      /*auth_encap=*/&dhkem_auth_encap,
+      /*auth_encap_external_entropy=*/&dhkem_auth_encap_external_entropy,
+      /*auth_decap=*/&dhkem_auth_decap,
+  };
+  return &kKEM;
+}
+
+const EVP_KEM *EVP_kem_dhkem_p384_hkdf_sha384() {
+  static constexpr EVP_KEM_DHKEM kDhkemP384 = {
+      /*EVP_KEM=*/{
+          /*pkey_id=*/EVP_PKEY_EC,
+          /*ciphertext_len=*/kP384PublicValueLen,
+          /*secret_len=*/SHA384_DIGEST_LENGTH,
+          /*entropy_len=*/kP384SeedLen,
+          /*check_key=*/&p384_check_key,
+          /*encap=*/&dhkem_encap,
+          /*encap_external_entropy=*/&dhkem_encap_external_entropy,
+          /*decap=*/&dhkem_decap,
+      },
+      /*dh_shared_key_len=*/kP384SharedKeyLen,
+      /*key_method=*/&kP384KeyMethod,
+      /*hkdf_digest_func=*/&EVP_sha384,
+      /*key_from_encap_entropy=*/&p384_key_from_encap_entropy,
+  };
+  return &kDhkemP384;
+}
+
+const EVP_HPKE_KEM *EVP_hpke_p384_hkdf_sha384() {
+  static constexpr EVP_HPKE_KEM kKEM = {
+      /*id=*/EVP_HPKE_DHKEM_P384_HKDF_SHA384,
+      /*evp_kem_func=*/&EVP_kem_dhkem_p384_hkdf_sha384,
+      /*key_method=*/&kP384KeyMethod,
       /*auth_encap=*/&dhkem_auth_encap,
       /*auth_encap_external_entropy=*/&dhkem_auth_encap_external_entropy,
       /*auth_decap=*/&dhkem_auth_decap,

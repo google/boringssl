@@ -83,6 +83,8 @@ use internal::HpkeKey;
 pub enum Kem {
     /// KEM using DHKEM P-256 and HKDF-SHA256.
     P256HkdfSha256 = 16, // 0x0010
+    /// KEM using DHKEM P-384 and HKDF-SHA384.
+    P384HkdfSha384 = 17, // 0x0011
     /// KEM using DHKEM X25519 and HKDF-SHA256.
     X25519HkdfSha256 = 32, // 0x0020
     /// X-Wing hybrid KEM.
@@ -99,6 +101,7 @@ impl Kem {
         unsafe {
             match self {
                 Kem::P256HkdfSha256 => bssl_sys::EVP_hpke_p256_hkdf_sha256(),
+                Kem::P384HkdfSha384 => bssl_sys::EVP_hpke_p384_hkdf_sha384(),
                 Kem::X25519HkdfSha256 => bssl_sys::EVP_hpke_x25519_hkdf_sha256(),
                 Kem::XWing => bssl_sys::EVP_hpke_xwing(),
                 Kem::MlKem768 => bssl_sys::EVP_hpke_mlkem768(),
@@ -110,6 +113,7 @@ impl Kem {
     fn from_rfc_id(n: u16) -> Option<Kem> {
         match n {
             n if n == Kem::P256HkdfSha256 as u16 => Some(Self::P256HkdfSha256),
+            n if n == Kem::P384HkdfSha384 as u16 => Some(Self::P384HkdfSha384),
             n if n == Kem::X25519HkdfSha256 as u16 => Some(Self::X25519HkdfSha256),
             n if n == Kem::XWing as u16 => Some(Self::XWing),
             n if n == Kem::MlKem768 as u16 => Some(Self::MlKem768),
@@ -527,13 +531,13 @@ mod test {
         kdf_id: u16,
         aead_id: u16,
         info: [u8; 20],
-        seed_for_testing: [u8; 32],   // skEm
-        recipient_pub_key: Vec<u8>,   // pkRm
-        recipient_priv_key: [u8; 32], // skRm
-        encapsulated_key: Vec<u8>,    // enc
-        plaintext: [u8; 29],          // pt
-        associated_data: [u8; 7],     // aad
-        ciphertext: [u8; 45],         // ct
+        seed_for_testing: Vec<u8>,   // skEm or ikmE
+        recipient_pub_key: Vec<u8>,  // pkRm
+        recipient_priv_key: Vec<u8>, // skRm
+        encapsulated_key: Vec<u8>,   // enc
+        plaintext: [u8; 29],         // pt
+        associated_data: [u8; 7],    // aad
+        ciphertext: [u8; 45],        // ct
         exporter_context: [u8; 11],
         exported_value: [u8; 32],
     }
@@ -545,9 +549,9 @@ mod test {
             kdf_id: 1,
             aead_id: 1,
             info: decode_hex("4f6465206f6e2061204772656369616e2055726e"),
-            seed_for_testing: decode_hex("52c4a758a802cd8b936eceea314432798d5baf2d7e9235dc084ab1b9cfa2f736"),
+            seed_for_testing: decode_hex_into_vec("52c4a758a802cd8b936eceea314432798d5baf2d7e9235dc084ab1b9cfa2f736"),
             recipient_pub_key: decode_hex_into_vec("3948cfe0ad1ddb695d780e59077195da6c56506b027329794ab02bca80815c4d"),
-            recipient_priv_key: decode_hex("4612c550263fc8ad58375df3f557aac531d26850903e55a9f23f21d8534e8ac8"),
+            recipient_priv_key: decode_hex_into_vec("4612c550263fc8ad58375df3f557aac531d26850903e55a9f23f21d8534e8ac8"),
             encapsulated_key: decode_hex_into_vec("37fda3567bdbd628e88668c3c8d7e97d1d1253b6d4ea6d44c150f741f1bf4431"),
             plaintext: decode_hex("4265617574792069732074727574682c20747275746820626561757479"),
             associated_data: decode_hex("436f756e742d30"),
@@ -564,9 +568,9 @@ mod test {
             kdf_id: 1,
             aead_id: 3,
             info: decode_hex("4f6465206f6e2061204772656369616e2055726e"),
-            seed_for_testing: decode_hex("f4ec9b33b792c372c1d2c2063507b684ef925b8c75a42dbcbf57d63ccd381600"),
+            seed_for_testing: decode_hex_into_vec("f4ec9b33b792c372c1d2c2063507b684ef925b8c75a42dbcbf57d63ccd381600"),
             recipient_pub_key: decode_hex_into_vec("4310ee97d88cc1f088a5576c77ab0cf5c3ac797f3d95139c6c84b5429c59662a"),
-            recipient_priv_key: decode_hex("8057991eef8f1f1af18f4a9491d16a1ce333f695d4db8e38da75975c4478e0fb"),
+            recipient_priv_key: decode_hex_into_vec("8057991eef8f1f1af18f4a9491d16a1ce333f695d4db8e38da75975c4478e0fb"),
             encapsulated_key: decode_hex_into_vec("1afa08d3dec047a643885163f1180476fa7ddb54c6a8029ea33f95796bf2ac4a"),
             plaintext: decode_hex("4265617574792069732074727574682c20747275746820626561757479"),
             associated_data: decode_hex("436f756e742d30"),
@@ -583,9 +587,9 @@ mod test {
             kdf_id: 1,
             aead_id: 1,
             info: decode_hex("4f6465206f6e2061204772656369616e2055726e"),
-            seed_for_testing: decode_hex("4270e54ffd08d79d5928020af4686d8f6b7d35dbe470265f1f5aa22816ce860e"),
+            seed_for_testing: decode_hex_into_vec("4270e54ffd08d79d5928020af4686d8f6b7d35dbe470265f1f5aa22816ce860e"),
             recipient_pub_key: decode_hex_into_vec("04fe8c19ce0905191ebc298a9245792531f26f0cece2460639e8bc39cb7f706a826a779b4cf969b8a0e539c7f62fb3d30ad6aa8f80e30f1d128aafd68a2ce72ea0"),
-            recipient_priv_key: decode_hex("f3ce7fdae57e1a310d87f1ebbde6f328be0a99cdbcadf4d6589cf29de4b8ffd2"),
+            recipient_priv_key: decode_hex_into_vec("f3ce7fdae57e1a310d87f1ebbde6f328be0a99cdbcadf4d6589cf29de4b8ffd2"),
             encapsulated_key: decode_hex_into_vec("04a92719c6195d5085104f469a8b9814d5838ff72b60501e2c4466e5e67b325ac98536d7b61a1af4b78e5b7f951c0900be863c403ce65c9bfcb9382657222d18c4"),
             plaintext: decode_hex("4265617574792069732074727574682c20747275746820626561757479"),
             associated_data: decode_hex("436f756e742d30"),
@@ -595,11 +599,32 @@ mod test {
         }
     }
 
+    // These are our own test vectors. RFC 9180 omits P-384.
+    // KEM values from draft-ietf-hpke-pq-05, Appendix A.8.1.
+    fn p384_hkdf_sha384_hkdf_sha256_aes_128_gcm() -> TestVector {
+        TestVector {
+            kem_id: 17,
+            kdf_id: 1,
+            aead_id: 1,
+            info: decode_hex("4f6465206f6e2061204772656369616e2055726e"),
+            seed_for_testing: decode_hex_into_vec("253bec4623463f09f36b496c419fd8830fa68cc2981e720becde042c865ae9b6348d1d2795be4e23d65c19523fb99f21"),
+            recipient_pub_key: decode_hex_into_vec("04a5f53da8564364255bc36850df793672782a5c9e4a7fb5fb2e2146eb12e4d8477ab1f326a361dfd1e41212109510e813380547c68c0964c1908f16f67b902a061be27b2f8b43f1fab1bf0dbf89f5167ce80aca2c210b8fc0f040699db9ee1229"),
+            recipient_priv_key: decode_hex_into_vec("679172205e04663f40fda1018cd46c18ebaa876ede6998ba86b051614ca4d5e4bfbea34b720617a4b958cc80f6305244"),
+            encapsulated_key: decode_hex_into_vec("049f1da943827d165268869c842962c1feba1fb46402fd3fac50c002cf44bb103c1aa8fb15a848f9908554624b0eac4573ec258788335421dcbfa625bfc9136cfa0e335f0de018e4f9517ae0a8863f1b3631343c49c67fd240213f86af1b235ba4"),
+            plaintext: decode_hex("4265617574792069732074727574682c20747275746820626561757479"),
+            associated_data: decode_hex("436f756e742d30"),
+            ciphertext: decode_hex("364edce9438c0e809e505d771e501a7dde7763d16e1a9ee8521921f901ed6fe6f3882dd584f65aba03dbfffb28"),
+            exporter_context: decode_hex("54657374436f6e74657874"),
+            exported_value: decode_hex("cdc7126a2de67d548967436ebb4cc1e6385a1f4801e0d1142430024674823fb8"),
+        }
+    }
+
     #[test]
     fn all_algorithms() {
         let kems = vec![
             Kem::X25519HkdfSha256,
             Kem::P256HkdfSha256,
+            Kem::P384HkdfSha384,
             Kem::XWing,
             Kem::MlKem768,
             Kem::MlKem1024,
@@ -644,6 +669,7 @@ mod test {
         let kems = vec![
             Kem::X25519HkdfSha256,
             Kem::P256HkdfSha256,
+            Kem::P384HkdfSha384,
             Kem::XWing,
             Kem::MlKem768,
             Kem::MlKem1024,
@@ -703,6 +729,7 @@ mod test {
             x25519_hkdf_sha256_hkdf_sha256_aes_128_gcm(),
             x25519_hkdf_sha256_hkdf_sha256_chacha20_poly1305(),
             p256_hkdf_sha256_hkdf_sha256_aes_128_gcm(),
+            p384_hkdf_sha384_hkdf_sha256_aes_128_gcm(),
         ] {
             let params = Params::new_from_rfc_ids(test.kem_id, test.kdf_id, test.aead_id).unwrap();
 
@@ -726,6 +753,7 @@ mod test {
             x25519_hkdf_sha256_hkdf_sha256_aes_128_gcm(),
             x25519_hkdf_sha256_hkdf_sha256_chacha20_poly1305(),
             p256_hkdf_sha256_hkdf_sha256_aes_128_gcm(),
+            p384_hkdf_sha384_hkdf_sha256_aes_128_gcm(),
         ] {
             let params = Params::new_from_rfc_ids(test.kem_id, test.kdf_id, test.aead_id).unwrap();
 
@@ -748,6 +776,7 @@ mod test {
             x25519_hkdf_sha256_hkdf_sha256_aes_128_gcm(),
             x25519_hkdf_sha256_hkdf_sha256_chacha20_poly1305(),
             p256_hkdf_sha256_hkdf_sha256_aes_128_gcm(),
+            p384_hkdf_sha384_hkdf_sha256_aes_128_gcm(),
         ] {
             let params = Params::new_from_rfc_ids(test.kem_id, test.kdf_id, test.aead_id).unwrap();
 

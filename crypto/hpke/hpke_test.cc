@@ -40,8 +40,9 @@ BSSL_NAMESPACE_BEGIN
 namespace {
 
 static const decltype(&EVP_hpke_x25519_hkdf_sha256) kAllKEMs[] = {
-    &EVP_hpke_p256_hkdf_sha256, &EVP_hpke_x25519_hkdf_sha256, &EVP_hpke_xwing,
-    &EVP_hpke_mlkem768, &EVP_hpke_mlkem1024};
+    &EVP_hpke_p256_hkdf_sha256,   &EVP_hpke_p384_hkdf_sha384,
+    &EVP_hpke_x25519_hkdf_sha256, &EVP_hpke_xwing,
+    &EVP_hpke_mlkem768,           &EVP_hpke_mlkem1024};
 
 static const decltype(&EVP_hpke_aes_128_gcm) kAllAEADs[] = {
     &EVP_hpke_aes_128_gcm,
@@ -368,6 +369,14 @@ TEST(HPKETest, VerifyTestVectors) {
 
 TEST(HPKETest, VerifyTestVectorsPQ) {
   FileTestGTest("crypto/hpke/hpke_test_vectors_pq.txt", [](FileTest *t) {
+    HPKETestVector test_vec;
+    EXPECT_TRUE(test_vec.ReadFromFileTest(t));
+    test_vec.Verify();
+  });
+}
+
+TEST(HPKETest, VerifyTestVectorsP384) {
+  FileTestGTest("crypto/hpke/hpke_test_vectors_p384.txt", [](FileTest *t) {
     HPKETestVector test_vec;
     EXPECT_TRUE(test_vec.ReadFromFileTest(t));
     test_vec.Verify();
@@ -886,6 +895,25 @@ TEST(HPKETest, InvalidP256PrivateKey) {
   EXPECT_TRUE(ErrorsAreAndClear({{ERR_LIB_EC, EC_R_INVALID_SCALAR}}));
 }
 
+TEST(HPKETest, InvalidP384PrivateKey) {
+  const uint8_t zero_key[48] = {0};
+  ScopedEVP_HPKE_KEY key;
+  EXPECT_FALSE(EVP_HPKE_KEY_init(key.get(), EVP_hpke_p384_hkdf_sha384(),
+                                 zero_key, sizeof(zero_key)));
+  EXPECT_TRUE(ErrorsAreAndClear({{ERR_LIB_EC, EC_R_INVALID_PRIVATE_KEY}}));
+
+  uint8_t all_ones_key[48];
+  OPENSSL_memset(all_ones_key, 0xff, sizeof(all_ones_key));
+  EXPECT_FALSE(EVP_HPKE_KEY_init(key.get(), EVP_hpke_p384_hkdf_sha384(),
+                                 all_ones_key, sizeof(all_ones_key)));
+  EXPECT_TRUE(ErrorsAreAndClear({{ERR_LIB_EC, EC_R_INVALID_SCALAR}}));
+
+  const uint8_t short_key[32] = {1};
+  EXPECT_FALSE(EVP_HPKE_KEY_init(key.get(), EVP_hpke_p384_hkdf_sha384(),
+                                 short_key, sizeof(short_key)));
+  EXPECT_TRUE(ErrorsAreAndClear({{ERR_LIB_EC, EC_R_DECODE_ERROR}}));
+}
+
 TEST(HPKETest, InternalParseIntSafe) {
   uint8_t u8 = 0xff;
   ASSERT_FALSE(ParseIntSafe(&u8, "-1"));
@@ -913,22 +941,24 @@ TEST(HPKETest, SetupRecipientWithSharedSecret) {
     const EVP_HPKE_KEM *kem = kem_func();
     SCOPED_TRACE(EVP_HPKE_KEM_id(kem));
 
-    EXPECT_EQ(EVP_HPKE_KEM_shared_secret_len(kem), 32u);
+    const size_t expected_secret_len =
+        EVP_HPKE_KEM_id(kem) == EVP_HPKE_DHKEM_P384_HKDF_SHA384 ? 48u : 32u;
+    EXPECT_EQ(EVP_HPKE_KEM_shared_secret_len(kem), expected_secret_len);
 
     // Test buffer size validation on setup_recipient_with_shared_secret:
     ScopedEVP_HPKE_CTX ctx;
-    uint8_t short_secret[31] = {0};
-    uint8_t long_secret[33] = {0};
+    std::vector<uint8_t> short_secret(expected_secret_len - 1, 0);
+    std::vector<uint8_t> long_secret(expected_secret_len + 1, 0);
     EXPECT_FALSE(EVP_HPKE_CTX_setup_recipient_with_shared_secret(
         ctx.get(), kem, EVP_hpke_hkdf_sha256(), EVP_hpke_aes_128_gcm(),
-        short_secret, sizeof(short_secret), nullptr, 0));
+        short_secret.data(), short_secret.size(), nullptr, 0));
     EXPECT_TRUE(
         ErrorEquals(ERR_get_error(), ERR_LIB_EVP, EVP_R_INVALID_BUFFER_SIZE));
     ERR_clear_error();
 
     EXPECT_FALSE(EVP_HPKE_CTX_setup_recipient_with_shared_secret(
         ctx.get(), kem, EVP_hpke_hkdf_sha256(), EVP_hpke_aes_128_gcm(),
-        long_secret, sizeof(long_secret), nullptr, 0));
+        long_secret.data(), long_secret.size(), nullptr, 0));
     EXPECT_TRUE(
         ErrorEquals(ERR_get_error(), ERR_LIB_EVP, EVP_R_INVALID_BUFFER_SIZE));
     ERR_clear_error();
@@ -938,7 +968,7 @@ TEST(HPKETest, SetupRecipientWithSharedSecret) {
     EVP_HPKE_CTX uninit_ctx;
     EXPECT_FALSE(EVP_HPKE_CTX_setup_recipient_with_shared_secret(
         &uninit_ctx, kem, EVP_hpke_hkdf_sha256(), EVP_hpke_aes_128_gcm(),
-        short_secret, sizeof(short_secret), nullptr, 0));
+        short_secret.data(), short_secret.size(), nullptr, 0));
     EVP_HPKE_CTX_cleanup(&uninit_ctx);
     ERR_clear_error();
   }

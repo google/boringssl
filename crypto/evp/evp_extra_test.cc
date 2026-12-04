@@ -2231,14 +2231,20 @@ TEST(EVPExtraTest, DhkemWrongKeyType) {
   ASSERT_TRUE(x25519_key);
   UniquePtr<EVP_PKEY> p256_key(EVP_PKEY_generate_from_alg(EVP_pkey_ec_p256()));
   ASSERT_TRUE(p256_key);
+  UniquePtr<EVP_PKEY> p384_key(EVP_PKEY_generate_from_alg(EVP_pkey_ec_p384()));
+  ASSERT_TRUE(p384_key);
 
-  // An X25519 key is not usable with DHKEM(P-256) and vice versa.
+  // DHKEMs are specific to their algorithm.
   const struct {
     const EVP_KEM *kem;
     EVP_PKEY *key;
   } kTests[] = {
       {EVP_kem_dhkem_p256_hkdf_sha256(), x25519_key.get()},
+      {EVP_kem_dhkem_p256_hkdf_sha256(), p384_key.get()},
+      {EVP_kem_dhkem_p384_hkdf_sha384(), x25519_key.get()},
+      {EVP_kem_dhkem_p384_hkdf_sha384(), p256_key.get()},
       {EVP_kem_dhkem_x25519_hkdf_sha256(), p256_key.get()},
+      {EVP_kem_dhkem_x25519_hkdf_sha256(), p384_key.get()},
   };
   for (const auto &test : kTests) {
     std::vector<uint8_t> ciphertext(EVP_KEM_ciphertext_len(test.kem));
@@ -2253,25 +2259,6 @@ TEST(EVPExtraTest, DhkemWrongKeyType) {
     EXPECT_TRUE(
         ErrorsAreAndClear({{ERR_LIB_EVP, EVP_R_UNSUPPORTED_ALGORITHM}}));
   }
-}
-
-TEST(EVPExtraTest, DhkemWrongCurve) {
-  // `EVP_KEM` matches on the key type, which does not distinguish EC curves,
-  // so DHKEM(P-256) must itself reject a key on another curve.
-  const EVP_KEM *kem = EVP_kem_dhkem_p256_hkdf_sha256();
-  UniquePtr<EVP_PKEY> p384_key(EVP_PKEY_generate_from_alg(EVP_pkey_ec_p384()));
-  ASSERT_TRUE(p384_key);
-
-  std::vector<uint8_t> ciphertext(EVP_KEM_ciphertext_len(kem));
-  std::vector<uint8_t> secret(EVP_KEM_secret_len(kem));
-  EXPECT_FALSE(EVP_KEM_encap(kem, ciphertext.data(), ciphertext.size(),
-                             secret.data(), secret.size(), p384_key.get()));
-  EXPECT_TRUE(ErrorsAreAndClear({{ERR_LIB_EVP, EVP_R_UNSUPPORTED_ALGORITHM}}));
-
-  EXPECT_FALSE(EVP_KEM_decap(kem, secret.data(), secret.size(),
-                             ciphertext.data(), ciphertext.size(),
-                             p384_key.get()));
-  EXPECT_TRUE(ErrorsAreAndClear({{ERR_LIB_EVP, EVP_R_UNSUPPORTED_ALGORITHM}}));
 }
 
 }  // namespace

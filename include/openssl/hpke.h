@@ -41,6 +41,7 @@ extern "C" {
 
 // The following constants are KEM identifiers.
 #define EVP_HPKE_DHKEM_P256_HKDF_SHA256 0x0010
+#define EVP_HPKE_DHKEM_P384_HKDF_SHA384 0x0011
 #define EVP_HPKE_DHKEM_X25519_HKDF_SHA256 0x0020
 #define EVP_HPKE_XWING 0x647a
 #define EVP_HPKE_MLKEM768 0x0041
@@ -51,12 +52,14 @@ extern "C" {
 // `EVP_HPKE_KDF` selection.
 OPENSSL_EXPORT const EVP_HPKE_KEM *EVP_hpke_x25519_hkdf_sha256(void);
 OPENSSL_EXPORT const EVP_HPKE_KEM *EVP_hpke_p256_hkdf_sha256(void);
+OPENSSL_EXPORT const EVP_HPKE_KEM *EVP_hpke_p384_hkdf_sha384(void);
 OPENSSL_EXPORT const EVP_HPKE_KEM *EVP_hpke_xwing(void);
 OPENSSL_EXPORT const EVP_HPKE_KEM *EVP_hpke_mlkem768(void);
 OPENSSL_EXPORT const EVP_HPKE_KEM *EVP_hpke_mlkem1024(void);
 
 // EVP_kem_dhkem_* implement DHKEM variants defined in RFC 9180.
 OPENSSL_EXPORT const EVP_KEM *EVP_kem_dhkem_p256_hkdf_sha256(void);
+OPENSSL_EXPORT const EVP_KEM *EVP_kem_dhkem_p384_hkdf_sha384(void);
 OPENSSL_EXPORT const EVP_KEM *EVP_kem_dhkem_x25519_hkdf_sha256(void);
 
 // EVP_HPKE_KEM_id returns the HPKE KEM identifier for `kem`, which
@@ -259,7 +262,7 @@ OPENSSL_EXPORT int EVP_HPKE_CTX_setup_sender(
 // EVP_HPKE_CTX_setup_sender_with_seed_for_testing behaves like
 // `EVP_HPKE_CTX_setup_sender`, but takes a seed to behave deterministically.
 // The seed's format depends on `kem`. For X25519, it is the sender's
-// ephemeral private key. For P256, it's an HKDF input.
+// ephemeral private key. For P-256 and P-384, it's an HKDF input.
 OPENSSL_EXPORT int EVP_HPKE_CTX_setup_sender_with_seed_for_testing(
     EVP_HPKE_CTX *ctx, uint8_t *out_enc, size_t *out_enc_len, size_t max_enc,
     const EVP_HPKE_KEM *kem, const EVP_HPKE_KDF *kdf, const EVP_HPKE_AEAD *aead,
@@ -310,7 +313,7 @@ OPENSSL_EXPORT int EVP_HPKE_CTX_setup_auth_sender(
 // EVP_HPKE_CTX_setup_auth_sender_with_seed_for_testing behaves like
 // `EVP_HPKE_CTX_setup_auth_sender`, but takes a seed to behave
 // deterministically. The seed's format depends on `kem`. For X25519, it is the
-// sender's ephemeral private key. For P256, it's an HKDF input.
+// sender's ephemeral private key. For P-256 and P-384, it's an HKDF input.
 OPENSSL_EXPORT int EVP_HPKE_CTX_setup_auth_sender_with_seed_for_testing(
     EVP_HPKE_CTX *ctx, uint8_t *out_enc, size_t *out_enc_len, size_t max_enc,
     const EVP_HPKE_KEY *key, const EVP_HPKE_KDF *kdf, const EVP_HPKE_AEAD *aead,
