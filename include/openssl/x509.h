@@ -4548,15 +4548,6 @@ OPENSSL_EXPORT void *X509_STORE_CTX_get_ex_data(X509_STORE_CTX *ctx, int idx);
 
 // Hashing and signing ASN.1 structures.
 
-// ASN1_digest serializes `data` with `i2d` and then hashes the result with
-// `type`. On success, it returns one, writes the digest to `md`, and sets
-// `*len` to the digest length if non-NULL. On error, it returns zero.
-//
-// `EVP_MD_CTX_size` bytes are written, which is at most `EVP_MAX_MD_SIZE`. The
-// buffer must have sufficient space for this output.
-OPENSSL_EXPORT int ASN1_digest(i2d_of_void *i2d, const EVP_MD *type, char *data,
-                               unsigned char *md, unsigned int *len);
-
 // ASN1_item_digest serializes `data` with `it` and then hashes the result with
 // `type`. On success, it returns one, writes the digest to `md`, and sets
 // `*len` to the digest length if non-NULL. On error, it returns zero.
