@@ -2233,6 +2233,9 @@ TEST(EVPExtraTest, DhkemWrongKeyType) {
   ASSERT_TRUE(p256_key);
   UniquePtr<EVP_PKEY> p384_key(EVP_PKEY_generate_from_alg(EVP_pkey_ec_p384()));
   ASSERT_TRUE(p384_key);
+  UniquePtr<EVP_PKEY> ec_no_group(EVP_PKEY_new());
+  ASSERT_TRUE(ec_no_group);
+  ASSERT_TRUE(EVP_PKEY_assign_EC_KEY(ec_no_group.get(), EC_KEY_new()));
 
   // DHKEMs are specific to their algorithm.
   const struct {
@@ -2241,10 +2244,13 @@ TEST(EVPExtraTest, DhkemWrongKeyType) {
   } kTests[] = {
       {EVP_kem_dhkem_p256_hkdf_sha256(), x25519_key.get()},
       {EVP_kem_dhkem_p256_hkdf_sha256(), p384_key.get()},
+      {EVP_kem_dhkem_p256_hkdf_sha256(), ec_no_group.get()},
       {EVP_kem_dhkem_p384_hkdf_sha384(), x25519_key.get()},
       {EVP_kem_dhkem_p384_hkdf_sha384(), p256_key.get()},
+      {EVP_kem_dhkem_p384_hkdf_sha384(), ec_no_group.get()},
       {EVP_kem_dhkem_x25519_hkdf_sha256(), p256_key.get()},
       {EVP_kem_dhkem_x25519_hkdf_sha256(), p384_key.get()},
+      {EVP_kem_dhkem_x25519_hkdf_sha256(), ec_no_group.get()},
   };
   for (const auto &test : kTests) {
     std::vector<uint8_t> ciphertext(EVP_KEM_ciphertext_len(test.kem));

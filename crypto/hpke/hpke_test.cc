@@ -123,6 +123,10 @@ class HPKETestVector {
         case CopyMode::kDerive:
           ASSERT_TRUE(EVP_HPKE_KEY_derive(key_copy.get(), kem, ikm_r_.data(),
                                           ikm_r_.size()));
+          // A successful `EVP_HPKE_KEY_derive` should not leave anything on the
+          // error queue, even if it went through multiple rounds of rejection
+          // sampling.
+          EXPECT_EQ(ERR_peek_error(), 0u);
           key = key_copy.get();
           break;
       }
@@ -381,6 +385,15 @@ TEST(HPKETest, VerifyTestVectorsP384) {
     EXPECT_TRUE(test_vec.ReadFromFileTest(t));
     test_vec.Verify();
   });
+}
+
+TEST(HPKETest, VerifyTestVectorsEdgeCases) {
+  FileTestGTest("crypto/hpke/hpke_test_vectors_edge_cases.txt",
+                [](FileTest *t) {
+                  HPKETestVector test_vec;
+                  EXPECT_TRUE(test_vec.ReadFromFileTest(t));
+                  test_vec.Verify();
+                });
 }
 
 namespace {

@@ -660,6 +660,8 @@ EVP_PKEY *ec_derive_key_pair(const EVP_PKEY_ALG *alg, const EC_GROUP *group,
         !ec_scalar_is_zero(group, &private_scalar)) {
       return EVP_PKEY_from_ec_private_scalar(alg, priv, private_key_len);
     }
+    // Clear any error from `ec_scalar_from_bytes`.
+    ERR_clear_error();
   }
   // This happens with negligible probability.
   OPENSSL_PUT_ERROR(EVP, ERR_R_INTERNAL_ERROR);
@@ -667,10 +669,8 @@ EVP_PKEY *ec_derive_key_pair(const EVP_PKEY_ALG *alg, const EC_GROUP *group,
 }
 
 bool ec_check_key(const EVP_PKEY *key, const EC_GROUP *expected_group) {
-  const EC_KEY *ec_key = EVP_PKEY_get0_EC_KEY(key);
-  return ec_key != nullptr &&
-         EC_GROUP_cmp(EC_KEY_get0_group(ec_key), expected_group,
-                      /*ignored=*/nullptr) == 0;
+  int nid = EVP_PKEY_get_ec_curve_nid(key);
+  return nid != NID_undef && nid == EC_GROUP_get_curve_name(expected_group);
 }
 
 EVP_PKEY *p256_derive_key_pair(const EVP_PKEY_ALG *alg, uint16_t kem_suite_id,

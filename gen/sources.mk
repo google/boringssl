@@ -897,6 +897,7 @@ boringssl_crypto_test_data := \
   crypto/fipsmodule/rand/ctrdrbg_vectors.txt \
   crypto/hmac/hmac_tests.txt \
   crypto/hpke/hpke_test_vectors.txt \
+  crypto/hpke/hpke_test_vectors_edge_cases.txt \
   crypto/hpke/hpke_test_vectors_p384.txt \
   crypto/hpke/hpke_test_vectors_pq.txt \
   crypto/mldsa/mldsa_nist_keygen_44_tests.txt \
