@@ -37,9 +37,6 @@ STACK_OF(CONF_VALUE) *i2v_GENERAL_NAMES_cb(const X509V3_EXT_METHOD *method,
 
 // Append subject altname of issuer to issuer alt name of subject
 int copy_issuer(const X509V3_CTX *ctx, GENERAL_NAMES *gens) {
-  if (ctx && (ctx->flags == X509V3_CTX_TEST)) {
-    return 1;
-  }
   if (!ctx || !ctx->issuer_cert) {
     OPENSSL_PUT_ERROR(X509V3, X509V3_R_NO_ISSUER_DETAILS);
     return 0;
@@ -108,9 +105,6 @@ int copy_email(const X509V3_CTX *ctx, GENERAL_NAMES *gens, int move_p) {
   X509_NAME_ENTRY *ne;
   GENERAL_NAME *gen = nullptr;
   int i;
-  if (ctx != nullptr && ctx->flags == X509V3_CTX_TEST) {
-    return 1;
-  }
   if (!ctx || (!ctx->subject_cert && !ctx->subject_req)) {
     OPENSSL_PUT_ERROR(X509V3, X509V3_R_NO_SUBJECT_DETAILS);
     goto err;

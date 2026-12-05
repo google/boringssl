@@ -49,10 +49,6 @@ void *s2i_skey_id(const X509V3_EXT_METHOD *method, const X509V3_CTX *ctx,
     return nullptr;
   }
 
-  if (ctx && (ctx->flags == X509V3_CTX_TEST)) {
-    return oct;
-  }
-
   if (!ctx || (!ctx->subject_req && !ctx->subject_cert)) {
     OPENSSL_PUT_ERROR(X509V3, X509V3_R_NO_PUBLIC_KEY);
     goto err;

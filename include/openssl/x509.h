@@ -4951,8 +4951,7 @@ OPENSSL_EXPORT OPENSSL_DEPRECATED int X509V3_EXT_add_alias(int nid_to,
 
 // v3_ext_ctx, aka `X509V3_CTX`, contains additional context information for
 // constructing extensions. Some string formats reference additional values in
-// these objects. It must be initialized with `X509V3_set_ctx` or
-// `X509V3_set_ctx_test` before use.
+// these objects. It must be initialized with `X509V3_set_ctx` before use.
 struct v3_ext_ctx {
   int flags;
   const X509 *issuer_cert;
@@ -4962,32 +4961,19 @@ struct v3_ext_ctx {
   const CONF *db;
 };
 
-#define X509V3_CTX_TEST 0x1
-
 // X509V3_set_ctx initializes `ctx` with the specified objects. Some string
 // formats will reference fields in these objects. Each object may be NULL to
-// omit it, in which case those formats cannot be used. `flags` should be zero,
-// unless called via `X509V3_set_ctx_test`.
+// omit it, in which case those formats cannot be used. `flags` should be zero.
 //
 // `issuer`, `subject`, `req`, and `crl`, if non-NULL, must outlive `ctx`.
 OPENSSL_EXPORT void X509V3_set_ctx(X509V3_CTX *ctx, const X509 *issuer,
                                    const X509 *subject, const X509_REQ *req,
                                    const X509_CRL *crl, int flags);
 
-// X509V3_set_ctx_test calls `X509V3_set_ctx` without any reference objects and
-// mocks out some features that use them. The resulting extensions may be
-// incomplete and should be discarded. This can be used to partially validate
-// syntax.
-//
-// TODO(davidben): Can we remove this?
-#define X509V3_set_ctx_test(ctx) \
-  X509V3_set_ctx(ctx, NULL, NULL, NULL, NULL, X509V3_CTX_TEST)
-
 // X509V3_set_nconf sets `ctx` to use `conf` as the config database. `ctx` must
-// have previously been initialized by `X509V3_set_ctx` or
-// `X509V3_set_ctx_test`. Some string formats will reference sections in `conf`.
-// `conf` may be NULL, in which case these formats cannot be used. If non-NULL,
-// `conf` must outlive `ctx`.
+// have previously been initialized by `X509V3_set_ctx`. Some string formats
+// will reference sections in `conf`. `conf` may be NULL, in which case these
+// formats cannot be used. If non-NULL, `conf` must outlive `ctx`.
 OPENSSL_EXPORT void X509V3_set_nconf(X509V3_CTX *ctx, const CONF *conf);
 
 // X509V3_set_ctx_nodb calls `X509V3_set_nconf` with no config database.
@@ -4999,8 +4985,7 @@ OPENSSL_EXPORT void X509V3_set_nconf(X509V3_CTX *ctx, const CONF *conf);
 // information referenced by some formats. Either `conf` or `ctx` may be NULL,
 // in which case features which use it will be disabled.
 //
-// If non-NULL, `ctx` must be initialized with `X509V3_set_ctx` or
-// `X509V3_set_ctx_test`.
+// If non-NULL, `ctx` must be initialized with `X509V3_set_ctx`.
 //
 // Both `conf` and `ctx` provide a `CONF` object. When `ctx` is non-NULL, most
 // features use the `ctx` copy, configured with `X509V3_set_ctx`, but some use
