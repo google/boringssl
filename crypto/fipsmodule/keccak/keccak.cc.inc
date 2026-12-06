@@ -369,8 +369,11 @@ void bssl::BORINGSSL_keccak_absorb(struct BORINGSSL_keccak_st *ctx,
 // left_encode implements the integer encoding from NIST SP 800-185, section
 // 2.3.1.
 static size_t left_encode(uint8_t out[sizeof(size_t) + 1], size_t value) {
+  // Bound `num_bytes` by `sizeof(size_t)` explicitly. This is implied by the
+  // shift, but some versions of GCC cannot see this and warn about overflowing
+  // `out` in the loop below.
   size_t num_bytes = 1;
-  for (size_t v = value; v > 0xff; v >>= 8) {
+  while (num_bytes < sizeof(size_t) && (value >> (8 * num_bytes)) != 0) {
     num_bytes++;
   }
   out[0] = (uint8_t)num_bytes;
