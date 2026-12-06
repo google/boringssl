@@ -89,6 +89,7 @@ OPENSSL_CLANG_PRAGMA("clang diagnostic ignored \"-Wheader-hygiene\"")
 #include "ec/oct.cc.inc"
 #include "ec/p256-nistz.cc.inc"
 #include "ec/p256.cc.inc"
+#include "ec/p384-nistz.cc.inc"
 #include "ec/scalar.cc.inc"
 #include "ec/simple.cc.inc"
 #include "ec/simple_mul.cc.inc"

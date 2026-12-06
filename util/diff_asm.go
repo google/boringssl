@@ -45,6 +45,8 @@ func mapName(path string) string {
 		"crypto/cipher/asm/chacha20_poly1305_x86_64.pl",
 		"crypto/ec/asm/p256_beeu-armv8-asm.pl",
 		"crypto/ec/asm/p256_beeu-x86_64-asm.pl",
+		"crypto/ec/asm/p384-armv8-asm.pl",
+		"crypto/ec/asm/p384-x86_64-asm.pl",
 		"crypto/modes/asm/aesv8-gcm-armv8.pl",
 		"crypto/modes/asm/ghash-neon-armv8.pl",
 		"crypto/modes/asm/ghash-ssse3-x86.pl",

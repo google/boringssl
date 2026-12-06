@@ -559,14 +559,22 @@ TEST_P(ECCurveTest, SetAffine) {
   ASSERT_TRUE(EC_KEY_generate_key(key.get()));
 
   // Get the public key's coordinates.
-  UniquePtr<BIGNUM> x(BN_new());
-  ASSERT_TRUE(x);
-  UniquePtr<BIGNUM> y(BN_new());
-  ASSERT_TRUE(y);
-  UniquePtr<BIGNUM> p(BN_new());
-  ASSERT_TRUE(p);
-  EXPECT_TRUE(EC_POINT_get_affine_coordinates_GFp(
-      group(), EC_KEY_get0_public_key(key.get()), x.get(), y.get(), nullptr));
+  UniquePtr<BIGNUM> x(BN_new()), y(BN_new()), x2(BN_new()), y2(BN_new()),
+      p(BN_new());
+  ASSERT_TRUE(x && y && x2 && y2 && p);
+  const EC_POINT *pub = EC_KEY_get0_public_key(key.get());
+  ASSERT_TRUE(EC_POINT_get_affine_coordinates_GFp(group(), pub, x.get(),
+                                                  y.get(), nullptr));
+
+  // Extracting individual coordinates should work.
+  ASSERT_TRUE(EC_POINT_get_affine_coordinates_GFp(group(), pub, x2.get(),
+                                                  nullptr, nullptr));
+  EXPECT_EQ(0, BN_cmp(x.get(), x2.get()));
+  ASSERT_TRUE(EC_POINT_get_affine_coordinates_GFp(group(), pub, nullptr,
+                                                  y2.get(), nullptr));
+  EXPECT_EQ(0, BN_cmp(y.get(), y2.get()));
+  EXPECT_TRUE(EC_POINT_get_affine_coordinates_GFp(group(), pub, nullptr,
+                                                  nullptr, nullptr));
   EXPECT_TRUE(
       EC_GROUP_get_curve_GFp(group(), p.get(), nullptr, nullptr, nullptr));
 
@@ -575,6 +583,12 @@ TEST_P(ECCurveTest, SetAffine) {
   ASSERT_TRUE(point);
   EXPECT_TRUE(EC_POINT_set_affine_coordinates_GFp(group(), point.get(), x.get(),
                                                   y.get(), nullptr));
+
+  // The point at infinity has no affine coordinates.
+  ASSERT_TRUE(EC_POINT_set_to_infinity(group(), point.get()));
+  EXPECT_FALSE(EC_POINT_get_affine_coordinates_GFp(
+      group(), point.get(), x2.get(), y2.get(), nullptr));
+  EXPECT_TRUE(ErrorsAreAndClear({{ERR_LIB_EC, EC_R_POINT_AT_INFINITY}}));
 
   // Subtract one from `y` to make the point no longer on the curve.
   EXPECT_TRUE(BN_sub(y.get(), y.get(), BN_value_one()));
@@ -1089,6 +1103,75 @@ TEST(ECTest, ScalarBaseMultVectors) {
         check_point(p.get());
       });
 }
+
+#if !defined(BORINGSSL_SHARED_LIBRARY)
+TEST(ECTest, ScalarInvVectors) {
+  FileTestGTest(
+      "crypto/fipsmodule/ec/ec_scalar_inv_tests.txt", [&](FileTest *t) {
+        const EC_GROUP *group = GetCurve(t, "Curve");
+        ASSERT_TRUE(group);
+        const BIGNUM *order = EC_GROUP_get0_order(group);
+        std::vector<uint8_t> a_bytes, inv_bytes;
+        ASSERT_TRUE(t->GetBytes(&a_bytes, "A"));
+        ASSERT_TRUE(t->GetBytes(&inv_bytes, "Inverse"));
+        EC_SCALAR a = {}, inv = {};
+        ASSERT_TRUE(
+            ec_scalar_from_bytes(group, &a, a_bytes.data(), a_bytes.size()));
+        ASSERT_TRUE(ec_scalar_from_bytes(group, &inv, inv_bytes.data(),
+                                         inv_bytes.size()));
+
+        auto check = [&](const EC_SCALAR &in, const EC_SCALAR &expected) {
+          EC_SCALAR in_mont = {}, expected_mont = {}, expected_mont2 = {};
+          ec_scalar_to_montgomery(group, &in_mont, &in);
+          ec_scalar_to_montgomery(group, &expected_mont, &expected);
+          ec_scalar_to_montgomery(group, &expected_mont2, &expected_mont);
+
+          // Test `ec_scalar_inv0_montgomery` with Montgomery-encoded inputs.
+          EC_SCALAR secret = in_mont;
+          CONSTTIME_SECRET(secret.words, sizeof(secret.words));
+          EC_SCALAR out = {};
+          ec_scalar_inv0_montgomery(group, &out, &secret);
+          CONSTTIME_DECLASSIFY(out.words, sizeof(out.words));
+          EXPECT_TRUE(bn_less_than_words(out.words, order->d, order->width));
+          EXPECT_TRUE(ec_scalar_equal_vartime(group, &out, &expected_mont));
+          ec_scalar_inv0_montgomery(group, &secret, &secret);
+          CONSTTIME_DECLASSIFY(secret.words, sizeof(secret.words));
+          EXPECT_TRUE(ec_scalar_equal_vartime(group, &secret, &expected_mont));
+
+          // Test `ec_scalar_inv0_montgomery` with unencoded inputs, as called
+          // by ECDSA signing (producing `in^-1 * R^2`), which also exercises
+          // the raw bit pattern directly.
+          secret = in;
+          CONSTTIME_SECRET(secret.words, sizeof(secret.words));
+          ec_scalar_inv0_montgomery(group, &out, &secret);
+          CONSTTIME_DECLASSIFY(out.words, sizeof(out.words));
+          EXPECT_TRUE(bn_less_than_words(out.words, order->d, order->width));
+          EXPECT_TRUE(ec_scalar_equal_vartime(group, &out, &expected_mont2));
+          ec_scalar_inv0_montgomery(group, &secret, &secret);
+          CONSTTIME_DECLASSIFY(secret.words, sizeof(secret.words));
+          EXPECT_TRUE(ec_scalar_equal_vartime(group, &secret, &expected_mont2));
+
+          // Test `ec_scalar_to_montgomery_inv_vartime`.
+          if (ec_scalar_is_zero(group, &in)) {
+            EXPECT_FALSE(ec_scalar_to_montgomery_inv_vartime(group, &out, &in));
+          } else {
+            ASSERT_TRUE(ec_scalar_to_montgomery_inv_vartime(group, &out, &in));
+            EXPECT_TRUE(bn_less_than_words(out.words, order->d, order->width));
+            EXPECT_TRUE(ec_scalar_equal_vartime(group, &out, &expected_mont));
+            EC_SCALAR alias = in;
+            ASSERT_TRUE(
+                ec_scalar_to_montgomery_inv_vartime(group, &alias, &alias));
+            EXPECT_TRUE(ec_scalar_equal_vartime(group, &alias, &expected_mont));
+          }
+        };
+
+        check(a, inv);
+        if (!ec_scalar_equal_vartime(group, &a, &inv)) {
+          check(inv, a);
+        }
+      });
+}
+#endif  // !BORINGSSL_SHARED_LIBRARY
 
 // These tests take a very long time, but are worth running when we make
 // non-trivial changes to the EC code.

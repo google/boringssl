@@ -132,7 +132,13 @@ DEFINE_METHOD_FUNCTION(EC_GROUP, EC_group_p384) {
   ec_group_init_static_mont(&out->order, std::size(kP384Order), kP384Order,
                             kP384OrderRR, kP384OrderN0);
 
+#if !defined(OPENSSL_NO_ASM) &&                              \
+    (defined(OPENSSL_X86_64) || defined(OPENSSL_AARCH64)) && \
+    !defined(OPENSSL_SMALL)
+  out->meth = EC_GFp_nistz384_method();
+#else
   out->meth = EC_GFp_mont_method();
+#endif
   out->generator.group = out;
   OPENSSL_memcpy(out->generator.raw.X.words, kP384MontGX, sizeof(kP384MontGX));
   OPENSSL_memcpy(out->generator.raw.Y.words, kP384MontGY, sizeof(kP384MontGY));

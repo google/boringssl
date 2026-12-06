@@ -66,6 +66,7 @@ boringssl_bcm_internal_headers := \
   crypto/fipsmodule/ec/oct.cc.inc \
   crypto/fipsmodule/ec/p256-nistz.cc.inc \
   crypto/fipsmodule/ec/p256.cc.inc \
+  crypto/fipsmodule/ec/p384-nistz.cc.inc \
   crypto/fipsmodule/ec/scalar.cc.inc \
   crypto/fipsmodule/ec/simple.cc.inc \
   crypto/fipsmodule/ec/simple_mul.cc.inc \
@@ -158,6 +159,11 @@ boringssl_bcm_sources_asm := \
   gen/bcm/p256_beeu-armv8-asm-win.S \
   gen/bcm/p256_beeu-x86_64-asm-apple.S \
   gen/bcm/p256_beeu-x86_64-asm-linux.S \
+  gen/bcm/p384-armv8-asm-apple.S \
+  gen/bcm/p384-armv8-asm-linux.S \
+  gen/bcm/p384-armv8-asm-win.S \
+  gen/bcm/p384-x86_64-asm-apple.S \
+  gen/bcm/p384-x86_64-asm-linux.S \
   gen/bcm/rdrand-x86_64-apple.S \
   gen/bcm/rdrand-x86_64-linux.S \
   gen/bcm/rsaz-avx2-apple.S \
@@ -217,6 +223,7 @@ boringssl_bcm_sources_nasm := \
   gen/bcm/ghash-x86_64-win.asm \
   gen/bcm/p256-x86_64-asm-win.asm \
   gen/bcm/p256_beeu-x86_64-asm-win.asm \
+  gen/bcm/p384-x86_64-asm-win.asm \
   gen/bcm/rdrand-x86_64-win.asm \
   gen/bcm/rsaz-avx2-win.asm \
   gen/bcm/sha1-586-win.asm \
@@ -654,6 +661,8 @@ boringssl_crypto_internal_headers := \
   crypto/fipsmodule/ec/p256-nistz-table.h \
   crypto/fipsmodule/ec/p256-nistz.h \
   crypto/fipsmodule/ec/p256_table.h \
+  crypto/fipsmodule/ec/p384-nistz-table.h \
+  crypto/fipsmodule/ec/p384-nistz.h \
   crypto/fipsmodule/ecdsa/internal.h \
   crypto/fipsmodule/entropy/internal.h \
   crypto/fipsmodule/keccak/internal.h \
@@ -776,6 +785,7 @@ boringssl_crypto_test_sources := \
   crypto/fipsmodule/ec/ec_test.cc \
   crypto/fipsmodule/ec/p256-nistz_test.cc \
   crypto/fipsmodule/ec/p256_test.cc \
+  crypto/fipsmodule/ec/p384-nistz_test.cc \
   crypto/fipsmodule/ecdsa/ecdsa_test.cc \
   crypto/fipsmodule/entropy/jitter_test.cc \
   crypto/fipsmodule/hkdf/hkdf_test.cc \
@@ -889,7 +899,9 @@ boringssl_crypto_test_data := \
   crypto/fipsmodule/cmac/cavp_aes192_cmac_tests.txt \
   crypto/fipsmodule/cmac/cavp_aes256_cmac_tests.txt \
   crypto/fipsmodule/ec/ec_scalar_base_mult_tests.txt \
+  crypto/fipsmodule/ec/ec_scalar_inv_tests.txt \
   crypto/fipsmodule/ec/p256-nistz_tests.txt \
+  crypto/fipsmodule/ec/p384-nistz_tests.txt \
   crypto/fipsmodule/ecdsa/ecdsa_sign_tests.txt \
   crypto/fipsmodule/ecdsa/ecdsa_verify_tests.txt \
   crypto/fipsmodule/keccak/keccak_tests.txt \
