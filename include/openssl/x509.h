@@ -3548,9 +3548,6 @@ OPENSSL_EXPORT int X509_VERIFY_PARAM_set1_ip_asc(X509_VERIFY_PARAM *param,
 // Contact the BoringSSL maintainers if your application needs to do so. OpenSSL
 // had an `X509_PURPOSE_add` API, but it was not thread-safe and relied on
 // global mutable state, so we removed it.
-//
-// TODO(davidben): This function additionally configures checking the legacy
-// Netscape certificate type extension. Remove this.
 OPENSSL_EXPORT int X509_VERIFY_PARAM_set_purpose(X509_VERIFY_PARAM *param,
                                                  int purpose);
 
@@ -4273,9 +4270,6 @@ OPENSSL_EXPORT int X509V3_extensions_print(BIO *out, const char *title,
 
 // GENERAL_NAME_print prints a human-readable representation of `gen` to `out`.
 // It returns one on success and zero on error.
-//
-// TODO(davidben): Actually, it just returns one and doesn't check for I/O or
-// allocation errors. But it should return zero on error.
 OPENSSL_EXPORT int GENERAL_NAME_print(BIO *out, const GENERAL_NAME *gen);
 
 

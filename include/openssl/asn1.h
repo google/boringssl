@@ -1314,8 +1314,6 @@ OPENSSL_EXPORT int ASN1_TIME_to_posix(const ASN1_TIME *t, int64_t *out);
 OPENSSL_EXPORT int ASN1_TIME_to_posix_nonstandard(const ASN1_TIME *t,
                                                   int64_t *out);
 
-// TODO(davidben): Expand and document function prototypes generated in macros.
-
 
 // NULL values.
 //
