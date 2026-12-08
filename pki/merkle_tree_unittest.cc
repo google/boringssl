@@ -405,6 +405,43 @@ TEST(MerkleTreeTest, ValidProofsTest) {
                                                   subtree_hash, tree_hash));
 }
 
+TEST(MerkleTreeTest, VerifySubtreeConsistencyProofInvalidArgs) {
+  auto entries = MakeTestEntries("label", 5);
+  MerkleTreeInMemory tree(entries);
+  auto root_hash = tree.SubtreeHash({0, 5});
+
+  // Valid empty subtrees [k, k) with k <= n require an empty proof and
+  // kEmptySubtreeHash.
+  EXPECT_TRUE(VerifyMerkleSubtreeConsistencyProof(
+      0, {0, 0}, {}, MerkleTree::kEmptySubtreeHash,
+      MerkleTree::kEmptySubtreeHash));
+  EXPECT_TRUE(VerifyMerkleSubtreeConsistencyProof(
+      5, {5, 5}, {}, MerkleTree::kEmptySubtreeHash, root_hash));
+  EXPECT_FALSE(VerifyMerkleSubtreeConsistencyProof(
+      5, {5, 5}, root_hash, MerkleTree::kEmptySubtreeHash, root_hash));
+  EXPECT_FALSE(
+      VerifyMerkleSubtreeConsistencyProof(5, {5, 5}, {}, root_hash, root_hash));
+
+  // Out-of-bounds empty subtrees [k, k) with k > n must be rejected.
+  EXPECT_FALSE(VerifyMerkleSubtreeConsistencyProof(
+      0, {1, 1}, {}, MerkleTree::kEmptySubtreeHash,
+      MerkleTree::kEmptySubtreeHash));
+  EXPECT_FALSE(VerifyMerkleSubtreeConsistencyProof(
+      5, {6, 6}, {}, MerkleTree::kEmptySubtreeHash, root_hash));
+
+  // Inverted ranges (start > end) must be rejected without tripping asserts.
+  EXPECT_FALSE(VerifyMerkleSubtreeConsistencyProof(
+      5, {3, 2}, {}, MerkleTree::kEmptySubtreeHash, root_hash));
+  EXPECT_FALSE(VerifyMerkleSubtreeConsistencyProof(
+      5, {6, 5}, {}, MerkleTree::kEmptySubtreeHash, root_hash));
+
+  // Out-of-bounds or invalid non-empty subtrees must be rejected.
+  EXPECT_FALSE(VerifyMerkleSubtreeConsistencyProof(
+      5, {4, 6}, {}, MerkleTree::kEmptySubtreeHash, root_hash));
+  EXPECT_FALSE(VerifyMerkleSubtreeConsistencyProof(
+      5, {1, 3}, {}, MerkleTree::kEmptySubtreeHash, root_hash));
+}
+
 TEST(MerkleTreeTest, ValidProofs) {
   // As of the time of writing this test, a run was performed with limit=257 and
   // the test passed. This value is set to 129 to balance how much of the space

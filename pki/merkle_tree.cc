@@ -258,6 +258,11 @@ std::optional<TreeHash> EvaluateMerkleSubtreeConsistencyProof(
 OPENSSL_EXPORT bool VerifyMerkleSubtreeConsistencyProof(
     uint64_t n, const Subtree &subtree, Span<const uint8_t> proof,
     TreeHashConstSpan node_hash, TreeHashConstSpan root_hash) {
+  // Check that inputs are valid. (Step 1)
+  if (!subtree.IsValid() || n < subtree.end) {
+    return false;
+  }
+
   // Special case for empty subtrees.
   if (subtree.start == subtree.end) {
     return proof.empty() && node_hash == MerkleTree::kEmptySubtreeHash;
