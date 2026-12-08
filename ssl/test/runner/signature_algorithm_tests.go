@@ -124,7 +124,7 @@ func addSignatureAlgorithmTests() {
 
 				// By default, BoringSSL does not accept these algorithms.
 				verifyDefault := !shouldFail
-				if alg.id == signatureECDSAWithSHA1 || alg.id == signatureECDSAWithP521AndSHA512 || alg.id == signatureEd25519 || isTLS13PKCS1 || isMLDSA {
+				if alg.id == signatureRSAPKCS1WithSHA1 || alg.id == signatureECDSAWithSHA1 || alg.id == signatureECDSAWithP521AndSHA512 || alg.id == signatureEd25519 || isTLS13PKCS1 || isMLDSA {
 					verifyDefault = false
 				}
 
@@ -996,6 +996,33 @@ func addSignatureAlgorithmTests() {
 		shouldFail:         true,
 		expectedLocalError: "remote error: illegal parameter",
 		expectedError:      ":WRONG_SIGNATURE_TYPE:",
+	})
+
+	// Test RSA-PKCS1-SHA1 is not advertised by default in the ClientHello.
+	testCases = append(testCases, testCase{
+		testType: clientTest,
+		name:     "RSA-PKCS1-SHA1-DefaultDisable-NoAdvertise",
+		config: Config{
+			MaxVersion: VersionTLS12,
+			Credential: rsaCertificate.WithSignatureAlgorithms(signatureRSAPKCS1WithSHA1),
+		},
+		shouldFail:         true,
+		expectedLocalError: "tls: no common signature algorithms",
+		expectedError:      ":SSLV3_ALERT_HANDSHAKE_FAILURE:",
+	})
+
+	// Test RSA-PKCS1-SHA1 is not advertised by default in the
+	// CertificateRequest.
+	testCases = append(testCases, testCase{
+		testType: serverTest,
+		name:     "RSA-PKCS1-SHA1-DefaultDisable-NoAdvertise-ClientAuth",
+		config: Config{
+			MaxVersion: VersionTLS12,
+			Credential: rsaCertificate.WithSignatureAlgorithms(signatureRSAPKCS1WithSHA1),
+		},
+		flags:              []string{"-require-any-client-certificate"},
+		shouldFail:         true,
+		expectedLocalError: "tls: no common signature algorithms",
 	})
 
 	// Test that ML-DSA is not advertised by clients below TLS 1.3, even
