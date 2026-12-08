@@ -38,11 +38,12 @@
 #include "p256-nistz.h"
 
 
-using namespace bssl;
-
 #if !defined(OPENSSL_NO_ASM) &&                              \
     (defined(OPENSSL_X86_64) || defined(OPENSSL_AARCH64)) && \
     !defined(OPENSSL_SMALL)
+
+BSSL_NAMESPACE_BEGIN
+namespace p256 {
 
 typedef P256_POINT_AFFINE PRECOMP256_ROW[64];
 
@@ -718,19 +719,19 @@ static int ecp_nistz256_cmp_x_coordinate(const EC_GROUP *group,
   return 0;
 }
 
-BSSL_NAMESPACE_BEGIN
+}  // namespace p256
 
 DEFINE_METHOD_FUNCTION(EC_METHOD, EC_GFp_nistz256_method) {
-  out->point_get_affine_coordinates = ecp_nistz256_get_affine;
-  out->add = ecp_nistz256_add;
-  out->dbl = ecp_nistz256_dbl;
-  out->mul = ecp_nistz256_point_mul;
-  out->mul_base = ecp_nistz256_point_mul_base;
-  out->mul_public = ecp_nistz256_points_mul_public;
-  out->scalar_inv0_montgomery = ecp_nistz256_inv0_mod_ord;
+  out->point_get_affine_coordinates = p256::ecp_nistz256_get_affine;
+  out->add = p256::ecp_nistz256_add;
+  out->dbl = p256::ecp_nistz256_dbl;
+  out->mul = p256::ecp_nistz256_point_mul;
+  out->mul_base = p256::ecp_nistz256_point_mul_base;
+  out->mul_public = p256::ecp_nistz256_points_mul_public;
+  out->scalar_inv0_montgomery = p256::ecp_nistz256_inv0_mod_ord;
   out->scalar_to_montgomery_inv_vartime =
-      ecp_nistz256_scalar_to_montgomery_inv_vartime;
-  out->cmp_x_coordinate = ecp_nistz256_cmp_x_coordinate;
+      p256::ecp_nistz256_scalar_to_montgomery_inv_vartime;
+  out->cmp_x_coordinate = p256::ecp_nistz256_cmp_x_coordinate;
 }
 
 BSSL_NAMESPACE_END
