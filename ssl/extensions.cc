@@ -1795,7 +1795,7 @@ static bool ext_srtp_parse_clienthello(SSL_HANDSHAKE *hs, uint8_t *out_alert,
 
   CBS profile_ids, srtp_mki;
   if (!CBS_get_u16_length_prefixed(contents, &profile_ids) ||
-      CBS_len(&profile_ids) < 2 ||
+      CBS_len(&profile_ids) < 2 || CBS_len(&profile_ids) % 2 != 0 ||
       !CBS_get_u8_length_prefixed(contents, &srtp_mki) ||
       CBS_len(contents) != 0) {
     OPENSSL_PUT_ERROR(SSL, SSL_R_BAD_SRTP_PROTECTION_PROFILE_LIST);
