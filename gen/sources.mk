@@ -3015,8 +3015,60 @@ boringssl_rust_bssl_crypto_sources := \
 boringssl_rust_bssl_macros_sources := \
   rust/bssl-macros/src/lib.rs
 
+boringssl_rust_bssl_rustls_adapters_sources := \
+  rust/bssl-rustls-adapters/src/aead.rs \
+  rust/bssl-rustls-adapters/src/cipher_suites.rs \
+  rust/bssl-rustls-adapters/src/key_exchange.rs \
+  rust/bssl-rustls-adapters/src/key_exchange/mlkem.rs \
+  rust/bssl-rustls-adapters/src/lib.rs \
+  rust/bssl-rustls-adapters/src/pki.rs \
+  rust/bssl-rustls-adapters/src/prf.rs \
+  rust/bssl-rustls-adapters/src/sign.rs \
+  rust/bssl-rustls-adapters/src/tests.rs
+
 boringssl_rust_bssl_sys_sources := \
   rust/bssl-sys/src/lib.rs
+
+boringssl_rust_bssl_tls_sources := \
+  rust/bssl-tls/src/alerts.rs \
+  rust/bssl-tls/src/alpn.rs \
+  rust/bssl-tls/src/ciphers.rs \
+  rust/bssl-tls/src/config.rs \
+  rust/bssl-tls/src/connection.rs \
+  rust/bssl-tls/src/connection/alpn.rs \
+  rust/bssl-tls/src/connection/credentials.rs \
+  rust/bssl-tls/src/connection/io.rs \
+  rust/bssl-tls/src/connection/io/stdio.rs \
+  rust/bssl-tls/src/connection/lifecycle.rs \
+  rust/bssl-tls/src/connection/methods.rs \
+  rust/bssl-tls/src/connection/transport.rs \
+  rust/bssl-tls/src/context.rs \
+  rust/bssl-tls/src/context/alpn.rs \
+  rust/bssl-tls/src/context/credentials.rs \
+  rust/bssl-tls/src/context/methods.rs \
+  rust/bssl-tls/src/context/sessions.rs \
+  rust/bssl-tls/src/credentials.rs \
+  rust/bssl-tls/src/credentials/early_callback.rs \
+  rust/bssl-tls/src/credentials/methods.rs \
+  rust/bssl-tls/src/credentials/select_cert.rs \
+  rust/bssl-tls/src/credentials/tests.rs \
+  rust/bssl-tls/src/errors.rs \
+  rust/bssl-tls/src/ffi.rs \
+  rust/bssl-tls/src/io.rs \
+  rust/bssl-tls/src/io/stdio.rs \
+  rust/bssl-tls/src/io/sync_io.rs \
+  rust/bssl-tls/src/io/unix.rs \
+  rust/bssl-tls/src/lib.rs \
+  rust/bssl-tls/src/macros.rs \
+  rust/bssl-tls/src/methods.rs \
+  rust/bssl-tls/src/sessions.rs \
+  rust/bssl-tls/src/sync_io.rs \
+  rust/bssl-tls/src/tests.rs \
+  rust/bssl-tls/src/tests/alpn.rs \
+  rust/bssl-tls/src/tests/credentials.rs \
+  rust/bssl-tls/src/tests/datagram.rs \
+  rust/bssl-tls/src/tests/handshake.rs \
+  rust/bssl-tls/src/tests/transport.rs
 
 boringssl_rust_bssl_tls_tokio_sources := \
   rust/bssl-tls-tokio/src/hyper.rs \
@@ -3037,6 +3089,33 @@ boringssl_rust_bssl_x509_sources := \
   rust/bssl-x509/src/store.rs \
   rust/bssl-x509/src/tests.rs \
   rust/bssl-x509/src/verify.rs
+
+boringssl_rust_bssl_x509_data := \
+  rust/bssl-x509/src/tests/BoringSSLServerTest-RSA.crt \
+  rust/bssl-x509/src/tests/BoringSSLTestCA-PubKey.pem \
+  rust/bssl-x509/src/tests/BoringSSLTestCA.crt \
+  rust/bssl-x509/src/tests/BoringSSLTestCA.key \
+  rust/bssl-x509/src/tests/consolidated.pem \
+  rust/bssl-x509/src/tests/truncated-one.pem \
+  rust/bssl-x509/src/tests/truncated.pem
+
+boringssl_rust_test_data := \
+  rust/test-data/BoringSSLCATest.crt \
+  rust/test-data/BoringSSLCATest.key \
+  rust/test-data/BoringSSLServerTest-ECDSA-P256-Cert.der \
+  rust/test-data/BoringSSLServerTest-ECDSA-P256.crt \
+  rust/test-data/BoringSSLServerTest-ECDSA-P256.der \
+  rust/test-data/BoringSSLServerTest-ECDSA-P256.key \
+  rust/test-data/BoringSSLServerTest-ECDSA-P384.crt \
+  rust/test-data/BoringSSLServerTest-ECDSA-P384.key \
+  rust/test-data/BoringSSLServerTest-Ed25519.crt \
+  rust/test-data/BoringSSLServerTest-Ed25519.key \
+  rust/test-data/BoringSSLServerTest-RSA-Cert.der \
+  rust/test-data/BoringSSLServerTest-RSA-PSS-SHA256.crt \
+  rust/test-data/BoringSSLServerTest-RSA.crt \
+  rust/test-data/BoringSSLServerTest-RSA.key \
+  rust/test-data/caconfig \
+  rust/test-data/svcconfig
 
 boringssl_ssl_sources := \
   ssl/bio_ssl.cc \

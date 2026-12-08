@@ -1280,12 +1280,33 @@
     "rust_bssl_x509": {
         "srcs": [
             "rust/bssl-x509/src/*.rs"
+        ],
+        "data": [
+            "rust/bssl-x509/src/tests/*"
+        ]
+    },
+    "rust_bssl_tls": {
+        "srcs": [
+            "rust/bssl-tls/src/*.rs",
+            "rust/bssl-tls/src/*/*.rs",
+            "rust/bssl-tls/src/*/*/*.rs"
         ]
     },
     "rust_bssl_tls_tokio": {
         "srcs": [
             "rust/bssl-tls-tokio/src/*.rs",
             "rust/bssl-tls-tokio/src/*/*.rs"
+        ]
+    },
+    "rust_bssl_rustls_adapters": {
+        "srcs": [
+            "rust/bssl-rustls-adapters/src/*.rs",
+            "rust/bssl-rustls-adapters/src/*/*.rs"
+        ]
+    },
+    "rust_test": {
+        "data": [
+            "rust/test-data/*"
         ]
     },
     "modulewrapper": {
