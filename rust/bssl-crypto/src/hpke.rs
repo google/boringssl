@@ -221,15 +221,31 @@ pub mod internal {
     }
 }
 
-/// Supported KDF algorithms with values detailed in §7.2 of [RFC 9180].
-///
-/// [RFC 9180]: <https://datatracker.ietf.org/doc/html/rfc9180#section-7.2>
-#[derive(Clone, Copy)]
-#[repr(u16)]
-pub enum Kdf {
-    /// HKDF-SHA256 as defined in [RFC 5869]
-    /// [RFC 5869]: <https://datatracker.ietf.org/doc/html/rfc5869>
-    HkdfSha256 = 1,
+crate::bssl_enum! {
+    /// Supported KDF algorithms with values detailed in §7.2 of [RFC 9180].
+    ///
+    /// [RFC 9180]: <https://datatracker.ietf.org/doc/html/rfc9180#section-7.2>
+    #[derive(Clone, Copy)]
+    pub enum Kdf: u16 {
+        /// HKDF-SHA256 as defined in [RFC 5869]
+        /// [RFC 5869]: <https://datatracker.ietf.org/doc/html/rfc5869>
+        HkdfSha256 = 1,
+        /// HKDF-SHA384 as defined in [RFC 5869]
+        /// [RFC 5869]: <https://datatracker.ietf.org/doc/html/rfc5869>
+        HkdfSha384 = 2,
+    }
+}
+
+impl Kdf {
+    fn as_ffi_ptr(&self) -> *const bssl_sys::EVP_HPKE_KDF {
+        // Safety: these functions all return pointers to static data.
+        unsafe {
+            match self {
+                Kdf::HkdfSha256 => bssl_sys::EVP_hpke_hkdf_sha256(),
+                Kdf::HkdfSha384 => bssl_sys::EVP_hpke_hkdf_sha384(),
+            }
+        }
+    }
 }
 
 /// Supported AEAD algorithms with values detailed in §7.3 of [RFC 9180].
@@ -282,14 +298,10 @@ pub struct Params {
 
 impl Params {
     /// New `Params` from KEM, KDF, and AEAD enums.
-    pub fn new(kem: Kem, _kdf: Kdf, aead: Aead) -> Self {
+    pub fn new(kem: Kem, kdf: Kdf, aead: Aead) -> Self {
         Self {
             kem: kem.as_ffi_ptr(),
-            // Only one KDF is supported thus far.
-            kdf: unsafe {
-                // Safety: EVP_hpke_hkdf_sha256 just returns pointer to static data.
-                bssl_sys::EVP_hpke_hkdf_sha256()
-            },
+            kdf: kdf.as_ffi_ptr(),
             aead: aead.as_ffi_ptr(),
         }
     }
@@ -297,12 +309,8 @@ impl Params {
     /// New `Params` from KEM, KDF, and AEAD IDs as detailed in RFC 9180.
     pub fn new_from_rfc_ids(kem_id: u16, kdf_id: u16, aead_id: u16) -> Option<Self> {
         let kem = Kem::from_rfc_id(kem_id)?;
-        let kdf = Kdf::HkdfSha256;
+        let kdf = Kdf::try_from(kdf_id).ok()?;
         let aead = Aead::from_rfc_id(aead_id)?;
-
-        if kdf_id != kdf as u16 {
-            return None;
-        }
         Some(Self::new(kem, kdf, aead))
     }
 }
@@ -629,7 +637,7 @@ mod test {
             Kem::MlKem768,
             Kem::MlKem1024,
         ];
-        let kdfs = vec![Kdf::HkdfSha256];
+        let kdfs = vec![Kdf::HkdfSha256, Kdf::HkdfSha384];
         let aeads = vec![Aead::Aes128Gcm, Aead::Aes256Gcm, Aead::Chacha20Poly1305];
         let plaintext: &[u8] = b"plaintext";
         let aad: &[u8] = b"aad";
