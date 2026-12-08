@@ -60,8 +60,8 @@ add_custom_command(
           --wrap-static-fns-path="${CMAKE_CURRENT_BINARY_DIR}/wrapper.c"
           -- # these are LLVM arg passthroughs
           ${BINDGEN_FLAGS}
-          $<LIST:TRANSFORM,$<TARGET_PROPERTY:crypto,INCLUDE_DIRECTORIES>,PREPEND,-I>
-          $<LIST:TRANSFORM,$<TARGET_PROPERTY:ssl,INCLUDE_DIRECTORIES>,PREPEND,-I>
+          $<LIST:TRANSFORM,$<LIST:FILTER,$<TARGET_PROPERTY:crypto,INCLUDE_DIRECTORIES>,EXCLUDE,^$>,PREPEND,-I>
+          $<LIST:TRANSFORM,$<LIST:FILTER,$<TARGET_PROPERTY:ssl,INCLUDE_DIRECTORIES>,EXCLUDE,^$>,PREPEND,-I>
           # https://doc.rust-lang.org/nightly/rustc/platform-support.html
           --target=${RUST_BINDINGS}
   COMMAND_EXPAND_LISTS
