@@ -43,6 +43,7 @@ pub mod chacha20;
 /// Ciphers.
 pub mod cipher;
 
+pub mod cmac;
 pub mod cpace;
 pub mod digest;
 pub mod ec;
