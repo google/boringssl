@@ -223,6 +223,9 @@ OPENSSL_EXPORT int SPAKE2_process_msg(SPAKE2_CTX *ctx, uint8_t *out_key,
 
 // CPace.
 //
+// This PAKE scheme is still under experiment. Do not use it in production
+// systems.
+//
 // See https://datatracker.ietf.org/doc/draft-irtf-cfrg-cpace/
 
 // The role that a party plays in the CPACE key agreement protocol.
