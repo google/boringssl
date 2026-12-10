@@ -14,13 +14,19 @@
 
 #include <openssl/mem.h>
 
+#include <stdint.h>
+
 #include <memory>
 #include <utility>
 #include <vector>
 
 #include <gtest/gtest.h>
 
+#include <openssl/span.h>
+
+#include "internal.h"
 #include "mem_internal.h"
+#include "test/test_util.h"
 
 
 #if !defined(BORINGSSL_SHARED_LIBRARY)
@@ -741,3 +747,44 @@ TEST(InplaceVectorDeathTest, BoundsChecks) {
 }  // namespace
 BSSL_NAMESPACE_END
 #endif  // !BORINGSSL_SHARED_LIBRARY
+
+BSSL_NAMESPACE_BEGIN
+namespace {
+
+TEST(MemTest, Cleanse) {
+  OPENSSL_cleanse(nullptr, 0);
+
+  constexpr size_t kMaxLen = 256;
+  constexpr size_t kGuard = 16;
+  constexpr uint8_t kGuardByte = 0xa5;
+  const std::vector<uint8_t> guard(kGuard, kGuardByte);
+  constexpr uint8_t kZeros[kMaxLen] = {};
+
+  auto check_cleanse = [&](size_t offset, size_t len) {
+    SCOPED_TRACE(offset);
+    SCOPED_TRACE(len);
+    std::vector<uint8_t> buf(offset + kGuard + len + kGuard, kGuardByte);
+    Span<uint8_t> region = Span(buf).subspan(offset);
+    Span<uint8_t> target = region.subspan(kGuard, len);
+    OPENSSL_memset(target.data(), 0x5a, target.size());
+
+    OPENSSL_cleanse(target.data(), target.size());
+
+    EXPECT_EQ(Bytes(region.first(kGuard)), Bytes(guard));
+    EXPECT_EQ(Bytes(target), Bytes(Span(kZeros).first(len)));
+    EXPECT_EQ(Bytes(region.last(kGuard)), Bytes(guard));
+  };
+
+  for (size_t len = 0; len <= kMaxLen; len++) {
+    check_cleanse(/*offset=*/0, len);
+  }
+
+  for (size_t offset = 1; offset < 16; offset++) {
+    for (size_t len : {0u, 1u, 7u, 8u, 15u, 16u, 31u, 32u, 37u, 64u}) {
+      check_cleanse(offset, len);
+    }
+  }
+}
+
+}  // namespace
+BSSL_NAMESPACE_END
