@@ -43,7 +43,7 @@ namespace {
 // to internal functions.
 #if !defined(OPENSSL_NO_ASM) &&                              \
     (defined(OPENSSL_X86_64) || defined(OPENSSL_AARCH64)) && \
-    !defined(OPENSSL_SMALL) && !defined(BORINGSSL_SHARED_LIBRARY)
+    !defined(BORINGSSL_SHARED_LIBRARY)
 
 struct ImplTestNames {
   template <typename T>
@@ -616,8 +616,9 @@ TEST(P384_NistzTest, BoothWindows) {
   // spanning bytes and limbs, and the carry at bit 384 when bit 383 is set.
   UniquePtr<BIGNUM> value(BN_new());
   ASSERT_TRUE(value);
-  for (int bit : {1,   3,   4,   5,   6,   7,   8,   15,  16,  31,  32,  63, 64,
-                  127, 128, 191, 192, 255, 256, 319, 320, 377, 378, 382, 383}) {
+  for (int bit : {1,   3,   4,   5,   6,   7,   8,   15,  16,  31,
+                  32,  63,  64,  127, 128, 191, 192, 194, 195, 255,
+                  256, 319, 320, 350, 351, 377, 378, 382, 383}) {
     BN_zero(value.get());
     ASSERT_TRUE(BN_set_bit(value.get(), bit));
     ASSERT_TRUE(BN_sub_word(value.get(), 1));

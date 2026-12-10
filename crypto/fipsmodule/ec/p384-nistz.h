@@ -23,9 +23,8 @@
 #include "../bn/internal.h"
 
 
-#if !defined(OPENSSL_NO_ASM) &&                              \
-    (defined(OPENSSL_X86_64) || defined(OPENSSL_AARCH64)) && \
-    !defined(OPENSSL_SMALL)
+#if !defined(OPENSSL_NO_ASM) && \
+    (defined(OPENSSL_X86_64) || defined(OPENSSL_AARCH64))
 
 BSSL_NAMESPACE_BEGIN
 
@@ -158,8 +157,7 @@ DECLARE_ASM_FUNCTION(void, ecp_nistz384_point_add_affine,
 
 BSSL_NAMESPACE_END
 
-#endif /* !defined(OPENSSL_NO_ASM) &&                              \
-          (defined(OPENSSL_X86_64) || defined(OPENSSL_AARCH64)) && \
-          !defined(OPENSSL_SMALL) */
+#endif /* !defined(OPENSSL_NO_ASM) && \
+          (defined(OPENSSL_X86_64) || defined(OPENSSL_AARCH64)) */
 
 #endif  // OPENSSL_HEADER_CRYPTO_FIPSMODULE_EC_P384_NISTZ_H

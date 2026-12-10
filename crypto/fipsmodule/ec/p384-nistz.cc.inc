@@ -32,9 +32,8 @@
 #include "p384-nistz.h"
 
 
-#if !defined(OPENSSL_NO_ASM) &&                              \
-    (defined(OPENSSL_X86_64) || defined(OPENSSL_AARCH64)) && \
-    !defined(OPENSSL_SMALL)
+#if !defined(OPENSSL_NO_ASM) && \
+    (defined(OPENSSL_X86_64) || defined(OPENSSL_AARCH64))
 
 BSSL_NAMESPACE_BEGIN
 namespace p384 {
@@ -448,8 +447,7 @@ static_assert(kP384CombRowSize == (size_t{1} << (kP384CombTeeth - 1)),
               "comb row size must match 2^(teeth - 1)");
 static_assert(kP384CombTopRowSize == (size_t{1} << (kP384CombTopTeeth - 1)),
               "top comb row size must match 2^(top_teeth - 1)");
-static_assert((kP384CombTeeth - 1) * kP384CombSpacing < BN_BITS2,
-              "contiguous comb teeth must span at most two limbs");
+static_assert(kP384CombNumBlocks >= 2, "comb must have at least two blocks");
 static_assert(kP384CombRowSize >= 2 && kP384CombRowSize % 2 == 0 &&
                   kP384CombTopRowSize >= 2 && kP384CombTopRowSize % 2 == 0,
               "ecp_nistz384_select_affine requires a positive even count");
@@ -499,15 +497,10 @@ static P384CombScalar ecp_nistz384_fold_and_encode(const EC_GROUP *group,
 // spacing `kP384CombSpacing`.
 static crypto_word_t ecp_nistz384_comb_extract(
     Span<const BN_ULONG, kP384CombLimbs> u, size_t base, size_t teeth) {
-  const size_t limb = base / BN_BITS2;
-  const size_t shift = base % BN_BITS2;
-  BN_ULONG chunk = u[limb] >> shift;
-  if (shift != 0 && limb + 1 < kP384CombLimbs) {
-    chunk |= u[limb + 1] << (BN_BITS2 - shift);
-  }
   crypto_word_t bits = 0;
   for (size_t tooth = 0; tooth < teeth; tooth++) {
-    crypto_word_t bit = (chunk >> (tooth * kP384CombSpacing)) & 1;
+    const size_t pos = base + tooth * kP384CombSpacing;
+    crypto_word_t bit = (u[pos / BN_BITS2] >> (pos % BN_BITS2)) & 1;
     bits |= bit << tooth;
   }
   return bits;
@@ -973,6 +966,5 @@ DEFINE_METHOD_FUNCTION(EC_METHOD, EC_GFp_nistz384_method) {
 
 BSSL_NAMESPACE_END
 
-#endif /* !defined(OPENSSL_NO_ASM) &&                              \
-          (defined(OPENSSL_X86_64) || defined(OPENSSL_AARCH64)) && \
-          !defined(OPENSSL_SMALL) */
+#endif /* !defined(OPENSSL_NO_ASM) && \
+          (defined(OPENSSL_X86_64) || defined(OPENSSL_AARCH64)) */
