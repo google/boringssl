@@ -1806,15 +1806,17 @@ $L$SEH_end_ecp_nistz384_select_w5_nohw:
 
 
 ; ###############################################################################
-; void ecp_nistz384_select_w6_nohw(uint64_t *val, uint64_t *in_t, int index);
-global	ecp_nistz384_select_w6_nohw
+; void ecp_nistz384_select_affine_nohw(P384_POINT_AFFINE *val,
+; const P384_POINT_AFFINE *in_t,
+; int index, size_t count);
+global	ecp_nistz384_select_affine_nohw
 
 ALIGN	32
-ecp_nistz384_select_w6_nohw:
+ecp_nistz384_select_affine_nohw:
 
 _CET_ENDBR
 	lea	rax,[((-136))+rsp]
-$L$SEH_begin_ecp_nistz384_select_w6_nohw:
+$L$SEH_begin_ecp_nistz384_select_affine_nohw:
 	DB	0x48,0x8d,0x60,0xe0  ; lea	-0x20(%rax), %rsp
 	DB	0x0f,0x29,0x70,0xe0  ; movaps	%xmm6, -0x20(%rax)
 	DB	0x0f,0x29,0x78,0xf0  ; movaps	%xmm7, -0x10(%rax)
@@ -1839,8 +1841,8 @@ $L$SEH_begin_ecp_nistz384_select_w6_nohw:
 	movdqa	xmm8,xmm0
 	pshufd	xmm1,xmm1,0
 
-	mov	rax,32
-$L$select_loop_sse_w6:
+	mov	rax,r9
+$L$select_loop_sse_affine:
 
 	movdqa	xmm15,xmm8
 	paddd	xmm8,xmm0
@@ -1869,7 +1871,7 @@ $L$select_loop_sse_w6:
 	por	xmm7,xmm14
 
 	dec	rax
-	jnz	NEAR $L$select_loop_sse_w6
+	jnz	NEAR $L$select_loop_sse_affine
 
 	movdqu	XMMWORD[rcx],xmm2
 	movdqu	XMMWORD[16+rcx],xmm3
@@ -1890,7 +1892,7 @@ $L$select_loop_sse_w6:
 	lea	rsp,[168+rsp]
 	ret
 
-$L$SEH_end_ecp_nistz384_select_w6_nohw:
+$L$SEH_end_ecp_nistz384_select_affine_nohw:
 
 ; ###############################################################################
 ; void ecp_nistz384_select_w5_avx2(uint64_t *val, uint64_t *in_t, int index);
@@ -1986,17 +1988,19 @@ $L$SEH_end_ecp_nistz384_select_w5_avx2:
 
 
 ; ###############################################################################
-; void ecp_nistz384_select_w6_avx2(uint64_t *val, uint64_t *in_t, int index);
-global	ecp_nistz384_select_w6_avx2
+; void ecp_nistz384_select_affine_avx2(P384_POINT_AFFINE *val,
+; const P384_POINT_AFFINE *in_t,
+; int index, size_t count);
+global	ecp_nistz384_select_affine_avx2
 
 ALIGN	32
-ecp_nistz384_select_w6_avx2:
+ecp_nistz384_select_affine_avx2:
 
 _CET_ENDBR
 	vzeroupper
 	lea	rax,[((-136))+rsp]
 	mov	r11,rsp
-$L$SEH_begin_ecp_nistz384_select_w6_avx2:
+$L$SEH_begin_ecp_nistz384_select_affine_avx2:
 	DB	0x48,0x8d,0x60,0xe0  ; lea	-0x20(%rax), %rsp
 	DB	0xc5,0xf8,0x29,0x70,0xe0  ; vmovaps %xmm6, -0x20(%rax)
 	DB	0xc5,0xf8,0x29,0x78,0xf0  ; vmovaps %xmm7, -0x10(%rax)
@@ -2020,8 +2024,9 @@ $L$SEH_begin_ecp_nistz384_select_w6_avx2:
 	vmovd	xmm1,r8d
 	vpermd	ymm1,ymm2,ymm1
 
-	mov	rax,16
-$L$select_loop_avx2_w6:
+	mov	rax,r9
+	shr	rax,1
+$L$select_loop_avx2_affine:
 
 	vmovdqa	ymm6,YMMWORD[rdx]
 	vmovdqa	ymm7,YMMWORD[32+rdx]
@@ -2053,7 +2058,7 @@ $L$select_loop_avx2_w6:
 	vpxor	ymm4,ymm4,ymm13
 
 	dec	rax
-	jnz	NEAR $L$select_loop_avx2_w6
+	jnz	NEAR $L$select_loop_avx2_affine
 
 	vmovdqu	YMMWORD[rcx],ymm2
 	vmovdqu	YMMWORD[32+rcx],ymm3
@@ -2072,7 +2077,7 @@ $L$select_loop_avx2_w6:
 	lea	rsp,[r11]
 	ret
 
-$L$SEH_end_ecp_nistz384_select_w6_avx2:
+$L$SEH_end_ecp_nistz384_select_affine_avx2:
 
 
 ALIGN	32
@@ -4566,15 +4571,15 @@ ALIGN	4
 	DD	$L$SEH_end_ecp_nistz384_select_w5_nohw wrt ..imagebase
 	DD	$L$SEH_info_ecp_nistz384_select_wX_nohw wrt ..imagebase
 
-	DD	$L$SEH_begin_ecp_nistz384_select_w6_nohw wrt ..imagebase
-	DD	$L$SEH_end_ecp_nistz384_select_w6_nohw wrt ..imagebase
+	DD	$L$SEH_begin_ecp_nistz384_select_affine_nohw wrt ..imagebase
+	DD	$L$SEH_end_ecp_nistz384_select_affine_nohw wrt ..imagebase
 	DD	$L$SEH_info_ecp_nistz384_select_wX_nohw wrt ..imagebase
 	DD	$L$SEH_begin_ecp_nistz384_select_w5_avx2 wrt ..imagebase
 	DD	$L$SEH_end_ecp_nistz384_select_w5_avx2 wrt ..imagebase
 	DD	$L$SEH_info_ecp_nistz384_select_wX_avx2 wrt ..imagebase
 
-	DD	$L$SEH_begin_ecp_nistz384_select_w6_avx2 wrt ..imagebase
-	DD	$L$SEH_end_ecp_nistz384_select_w6_avx2 wrt ..imagebase
+	DD	$L$SEH_begin_ecp_nistz384_select_affine_avx2 wrt ..imagebase
+	DD	$L$SEH_end_ecp_nistz384_select_affine_avx2 wrt ..imagebase
 	DD	$L$SEH_info_ecp_nistz384_select_wX_avx2 wrt ..imagebase
 	DD	$L$SEH_begin_ecp_nistz384_point_double_nohw wrt ..imagebase
 	DD	$L$SEH_end_ecp_nistz384_point_double_nohw wrt ..imagebase

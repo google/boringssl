@@ -1736,13 +1736,15 @@ L$SEH_end_ecp_nistz384_select_w5_nohw:
 
 
 // ############################################################################## 
-// void ecp_nistz384_select_w6_nohw(uint64_t *val, uint64_t *in_t, int index);
-.globl	_ecp_nistz384_select_w6_nohw
-.private_extern _ecp_nistz384_select_w6_nohw
+// void ecp_nistz384_select_affine_nohw(P384_POINT_AFFINE *val,
+// const P384_POINT_AFFINE *in_t,
+// int index, size_t count);
+.globl	_ecp_nistz384_select_affine_nohw
+.private_extern _ecp_nistz384_select_affine_nohw
 
 .p2align	5
-.alt_entry _ecp_nistz384_select_w6_nohw
-_ecp_nistz384_select_w6_nohw:
+.alt_entry _ecp_nistz384_select_affine_nohw
+_ecp_nistz384_select_affine_nohw:
 
 _CET_ENDBR
 	movdqa	L$One(%rip),%xmm0
@@ -1758,8 +1760,8 @@ _CET_ENDBR
 	movdqa	%xmm0,%xmm8
 	pshufd	$0,%xmm1,%xmm1
 
-	movq	$32,%rax
-L$select_loop_sse_w6:
+	movq	%rcx,%rax
+L$select_loop_sse_affine:
 
 	movdqa	%xmm8,%xmm15
 	paddd	%xmm0,%xmm8
@@ -1788,7 +1790,7 @@ L$select_loop_sse_w6:
 	por	%xmm14,%xmm7
 
 	decq	%rax
-	jnz	L$select_loop_sse_w6
+	jnz	L$select_loop_sse_affine
 
 	movdqu	%xmm2,0(%rdi)
 	movdqu	%xmm3,16(%rdi)
@@ -1798,7 +1800,7 @@ L$select_loop_sse_w6:
 	movdqu	%xmm7,80(%rdi)
 	ret
 
-L$SEH_end_ecp_nistz384_select_w6_nohw:
+L$SEH_end_ecp_nistz384_select_affine_nohw:
 
 // ############################################################################## 
 // void ecp_nistz384_select_w5_avx2(uint64_t *val, uint64_t *in_t, int index);
@@ -1871,13 +1873,15 @@ L$SEH_end_ecp_nistz384_select_w5_avx2:
 
 
 // ############################################################################## 
-// void ecp_nistz384_select_w6_avx2(uint64_t *val, uint64_t *in_t, int index);
-.globl	_ecp_nistz384_select_w6_avx2
-.private_extern _ecp_nistz384_select_w6_avx2
+// void ecp_nistz384_select_affine_avx2(P384_POINT_AFFINE *val,
+// const P384_POINT_AFFINE *in_t,
+// int index, size_t count);
+.globl	_ecp_nistz384_select_affine_avx2
+.private_extern _ecp_nistz384_select_affine_avx2
 
 .p2align	5
-.alt_entry _ecp_nistz384_select_w6_avx2
-_ecp_nistz384_select_w6_avx2:
+.alt_entry _ecp_nistz384_select_affine_avx2
+_ecp_nistz384_select_affine_avx2:
 
 _CET_ENDBR
 	vzeroupper
@@ -1893,8 +1897,9 @@ _CET_ENDBR
 	vmovd	%edx,%xmm1
 	vpermd	%ymm1,%ymm2,%ymm1
 
-	movq	$16,%rax
-L$select_loop_avx2_w6:
+	movq	%rcx,%rax
+	shrq	$1,%rax
+L$select_loop_avx2_affine:
 
 	vmovdqa	0(%rsi),%ymm6
 	vmovdqa	32(%rsi),%ymm7
@@ -1926,7 +1931,7 @@ L$select_loop_avx2_w6:
 	vpxor	%ymm13,%ymm4,%ymm4
 
 	decq	%rax
-	jnz	L$select_loop_avx2_w6
+	jnz	L$select_loop_avx2_affine
 
 	vmovdqu	%ymm2,0(%rdi)
 	vmovdqu	%ymm3,32(%rdi)
@@ -1934,7 +1939,7 @@ L$select_loop_avx2_w6:
 	vzeroupper
 	ret
 
-L$SEH_end_ecp_nistz384_select_w6_avx2:
+L$SEH_end_ecp_nistz384_select_affine_avx2:
 
 
 .p2align	5

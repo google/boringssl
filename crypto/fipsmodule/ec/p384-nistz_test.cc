@@ -57,7 +57,7 @@ struct NoHwAccel {
   static constexpr char Name[] = "NoHW";
   static constexpr bool IsCapable() { return true; }
   static constexpr auto &select_w5 = ecp_nistz384_select_w5_nohw;
-  static constexpr auto &select_w6 = ecp_nistz384_select_w6_nohw;
+  static constexpr auto &select_affine = ecp_nistz384_select_affine_nohw;
   static constexpr auto &neg = ecp_nistz384_neg;
   static constexpr auto &mul_mont = ecp_nistz384_mul_mont_nohw;
   static constexpr auto &sqr_mont = ecp_nistz384_sqr_mont_nohw;
@@ -71,7 +71,7 @@ struct Avx2SelectAccel {
   static constexpr char Name[] = "AVX2";
   static bool IsCapable() { return CRYPTO_is_AVX2_capable(); }
   static constexpr auto &select_w5 = ecp_nistz384_select_w5_avx2;
-  static constexpr auto &select_w6 = ecp_nistz384_select_w6_avx2;
+  static constexpr auto &select_affine = ecp_nistz384_select_affine_avx2;
 };
 static_assert(AsmRaw<Avx2SelectAccel::select_w5>::kRaw ==
               asm_raw::ecp_nistz384_select_w5_avx2);
@@ -98,7 +98,7 @@ struct Impl {
   static constexpr char Name[] = "Impl";
   static constexpr bool IsCapable() { return true; }
   static constexpr auto &select_w5 = ecp_nistz384_select_w5;
-  static constexpr auto &select_w6 = ecp_nistz384_select_w6;
+  static constexpr auto &select_affine = ecp_nistz384_select_affine;
   static constexpr auto &neg = ecp_nistz384_neg;
   static constexpr auto &mul_mont = ecp_nistz384_mul_mont;
   static constexpr auto &sqr_mont = ecp_nistz384_sqr_mont;
@@ -157,35 +157,52 @@ TYPED_TEST(P384NistzSelectImplTest, SelectW5) {
   CHECK_ABI(TypeParam::select_w5, &val, table, 7);
 }
 
-TYPED_TEST(P384NistzSelectImplTest, SelectW6) {
+TYPED_TEST(P384NistzSelectImplTest, SelectAffine) {
   // Fill a table with some garbage input.
-  alignas(64) P384_POINT_AFFINE table[32];
-  for (size_t i = 0; i < 32; i++) {
+  constexpr size_t kMaxCount = 64;
+  alignas(64) P384_POINT_AFFINE table[kMaxCount];
+  for (size_t i = 0; i < kMaxCount; i++) {
     OPENSSL_memset(table[i].X, static_cast<uint8_t>(2 * i), sizeof(table[i].X));
     OPENSSL_memset(table[i].Y, static_cast<uint8_t>(2 * i + 1),
                    sizeof(table[i].Y));
   }
 
-  for (int i = 0; i <= 32; i++) {
-    P384_POINT_AFFINE val;
-    TypeParam::select_w6(&val, table, i);
+  for (size_t count :
+       {size_t{2}, size_t{8}, size_t{16}, size_t{32}, size_t{64}}) {
+    for (int i = 0; i <= static_cast<int>(count); i++) {
+      P384_POINT_AFFINE val;
+      TypeParam::select_affine(&val, table, i, count);
 
-    P384_POINT_AFFINE expected;
-    if (i == 0) {
-      OPENSSL_memset(&expected, 0, sizeof(expected));
-    } else {
-      expected = table[i - 1];
+      P384_POINT_AFFINE expected;
+      if (i == 0) {
+        OPENSSL_memset(&expected, 0, sizeof(expected));
+      } else {
+        expected = table[i - 1];
+      }
+
+      EXPECT_EQ(
+          Bytes(reinterpret_cast<const char *>(&expected), sizeof(expected)),
+          Bytes(reinterpret_cast<const char *>(&val), sizeof(val)));
     }
+  }
 
+  // An index past `count` must return infinity (all zeros), verifying the loop
+  // actually stops after `count` entries.
+  {
+    P384_POINT_AFFINE val;
+    P384_POINT_AFFINE expected;
+    OPENSSL_memset(&expected, 0, sizeof(expected));
+    TypeParam::select_affine(&val, table, 17, 16);
     EXPECT_EQ(
         Bytes(reinterpret_cast<const char *>(&expected), sizeof(expected)),
         Bytes(reinterpret_cast<const char *>(&val), sizeof(val)));
   }
 
   // This is a constant-time function, so it is only necessary to instrument one
-  // index for ABI checking.
+  // index per count for ABI checking.
   P384_POINT_AFFINE val;
-  CHECK_ABI(TypeParam::select_w6, &val, table, 21);
+  CHECK_ABI(TypeParam::select_affine, &val, table, 7, 16);
+  CHECK_ABI(TypeParam::select_affine, &val, table, 42, 64);
 }
 
 std::string FieldElementToString(const BN_ULONG a[P384_LIMBS]) {
@@ -595,11 +612,12 @@ TEST(P384_NistzTest, BoothWindows) {
   std::vector<Words> inputs;
   ASSERT_NO_FATAL_FAILURE(MakeInputs(&group->order.N, inputs));
 
-  // Test both sides of a sign change, windows spanning bytes and limbs,
-  // and the carry at bit 384 when bit 383 is set.
+  // Test both sides of a sign change, Booth windows and comb subtables
+  // spanning bytes and limbs, and the carry at bit 384 when bit 383 is set.
   UniquePtr<BIGNUM> value(BN_new());
   ASSERT_TRUE(value);
-  for (int bit : {5, 6, 7, 8, 63, 64, 127, 128, 377, 378, 383}) {
+  for (int bit : {1,   3,   4,   5,   6,   7,   8,   15,  16,  31,  32,  63, 64,
+                  127, 128, 191, 192, 255, 256, 319, 320, 377, 378, 382, 383}) {
     BN_zero(value.get());
     ASSERT_TRUE(BN_set_bit(value.get(), bit));
     ASSERT_TRUE(BN_sub_word(value.get(), 1));
@@ -610,23 +628,54 @@ TEST(P384_NistzTest, BoothWindows) {
     }
   }
 
+  // Test around the folding threshold (N - 1) / 2 and near N.
+  ASSERT_TRUE(BN_copy(value.get(), &group->order.N));
+  ASSERT_TRUE(BN_rshift1(value.get(), value.get()));
+  ASSERT_TRUE(BN_sub_word(value.get(), 2));
+  for (int i = 0; i < 5; i++) {
+    ASSERT_TRUE(
+        bn_copy_words(inputs.emplace_back().data(), P384_LIMBS, value.get()));
+    ASSERT_TRUE(BN_add_word(value.get(), 1));
+  }
+  ASSERT_TRUE(BN_copy(value.get(), &group->order.N));
+  ASSERT_TRUE(BN_sub_word(value.get(), 4));
+  for (int i = 0; i < 2; i++) {
+    ASSERT_TRUE(
+        bn_copy_words(inputs.emplace_back().data(), P384_LIMBS, value.get()));
+    ASSERT_TRUE(BN_add_word(value.get(), 1));
+  }
+
+  const EC_SCALAR zero = {};
   const EC_SCALAR seven = {{7}};
   EC_JACOBIAN p;
   ref->mul_base(group, &p, &seven);
   for (size_t i = 0; i < inputs.size(); i++) {
     SCOPED_TRACE(i);
     const EC_SCALAR s = ToScalar(inputs[i]);
+    EC_SCALAR secret_s = s;
+    CONSTTIME_SECRET(secret_s.words, sizeof(secret_s.words));
+
     EC_JACOBIAN base, arbitrary, expected, out;
     ref->mul_base(group, &base, &s);
-    group->meth->mul_base(group, &out, &s);
+    group->meth->mul_base(group, &out, &secret_s);
+    CONSTTIME_DECLASSIFY(&out, sizeof(out));
     EXPECT_TRUE(ec_GFp_simple_points_equal(group, &base, &out));
+
     ref->mul(group, &arbitrary, &p, &s);
     out = p;
-    group->meth->mul(group, &out, &out, &s);
+    group->meth->mul(group, &out, &out, &secret_s);
+    CONSTTIME_DECLASSIFY(&out, sizeof(out));
     EXPECT_TRUE(ec_GFp_simple_points_equal(group, &arbitrary, &out));
+
     ref->add(group, &expected, &base, &arbitrary);
     group->meth->mul_public(group, &out, &s, &p, &s);
     EXPECT_TRUE(ec_GFp_simple_points_equal(group, &expected, &out));
+
+    // Also test mul_public with one zero scalar.
+    group->meth->mul_public(group, &out, &zero, &p, &s);
+    EXPECT_TRUE(ec_GFp_simple_points_equal(group, &arbitrary, &out));
+    group->meth->mul_public(group, &out, &s, &p, &zero);
+    EXPECT_TRUE(ec_GFp_simple_points_equal(group, &base, &out));
   }
 }
 

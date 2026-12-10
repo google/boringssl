@@ -47,8 +47,6 @@ namespace {
 #define P384_DIVSTEP_INVERSION
 #endif
 
-typedef P384_POINT_AFFINE PRECOMP384_ROW[32];
-
 // One converted into the Montgomery domain
 static const BN_ULONG ONE_MONT[P384_LIMBS] = {
     TOBN(0xffffffff, 0x00000001), TOBN(0x00000000, 0xffffffff),
@@ -56,27 +54,20 @@ static const BN_ULONG ONE_MONT[P384_LIMBS] = {
     TOBN(0x00000000, 0x00000000), TOBN(0x00000000, 0x00000000),
 };
 
-// Precomputed tables for the default generator
-#include "p384-nistz-table.h"
+// (N - 1) / 2, where N is the P-384 group order. Note (N - 1) / 2 is odd.
+static const BN_ULONG kHalfOrder[P384_LIMBS] = {
+    TOBN(0x76760cb5, 0x666294b9), TOBN(0xac0d06d9, 0x245853bd),
+    TOBN(0xe3b1a6c0, 0xfa1b96ef), TOBN(0xffffffff, 0xffffffff),
+    TOBN(0xffffffff, 0xffffffff), TOBN(0x7fffffff, 0xffffffff),
+};
 
 // Recode window to a signed digit, see `ec_GFp_nistp_recode_scalar_bits` in
 // util.c for details
 static crypto_word_t booth_recode_w5(crypto_word_t in) {
   crypto_word_t s, d;
 
-  s = ~((in >> 5) - 1);
+  s = value_barrier_w(~((in >> 5) - 1));
   d = (1 << 6) - in - 1;
-  d = (d & s) | (in & ~s);
-  d = (d >> 1) + (d & 1);
-
-  return (d << 1) + (s & 1);
-}
-
-static crypto_word_t booth_recode_w6(crypto_word_t in) {
-  crypto_word_t s, d;
-
-  s = ~((in >> 6) - 1);
-  d = (1 << 7) - in - 1;
   d = (d & s) | (in & ~s);
   d = (d >> 1) + (d & 1);
 
@@ -90,7 +81,7 @@ static crypto_word_t booth_recode_w6(crypto_word_t in) {
 // returning masks.
 static void copy_conditional(BN_ULONG dst[P384_LIMBS],
                              const BN_ULONG src[P384_LIMBS], BN_ULONG move) {
-  BN_ULONG mask1 = ((BN_ULONG)0) - move;
+  BN_ULONG mask1 = value_barrier_w(BN_ULONG{0} - move);
   BN_ULONG mask2 = ~mask1;
 
   dst[0] = (src[0] & mask1) ^ (dst[0] & mask2);
@@ -107,29 +98,6 @@ static void copy_conditional(BN_ULONG dst[P384_LIMBS],
     dst[10] = (src[10] & mask1) ^ (dst[10] & mask2);
     dst[11] = (src[11] & mask1) ^ (dst[11] & mask2);
   }
-}
-
-// is_not_zero returns one iff in != 0 and zero otherwise.
-//
-// WARNING: this breaks the usual convention of constant-time functions
-// returning masks.
-//
-// (define-fun is_not_zero ((in (_ BitVec 64))) (_ BitVec 64)
-//   (bvlshr (bvor in (bvsub #x0000000000000000 in)) #x000000000000003f)
-// )
-//
-// (declare-fun x () (_ BitVec 64))
-//
-// (assert (and (= x #x0000000000000000) (= (is_not_zero x)
-// #x0000000000000001))) (check-sat)
-//
-// (assert (and (not (= x #x0000000000000000)) (= (is_not_zero x)
-// #x0000000000000000))) (check-sat)
-//
-static BN_ULONG is_not_zero(BN_ULONG in) {
-  in |= (0 - in);
-  in >>= BN_BITS2 - 1;
-  return in;
 }
 
 #if defined(OPENSSL_X86_64)
@@ -164,13 +132,13 @@ static void ecp_nistz384_select_w5(P384_POINT *val, const P384_POINT in_t[16],
   }
 }
 
-static void ecp_nistz384_select_w6(P384_POINT_AFFINE *val,
-                                   const P384_POINT_AFFINE in_t[32],
-                                   int index) {
+static void ecp_nistz384_select_affine(P384_POINT_AFFINE *val,
+                                       const P384_POINT_AFFINE *in_t, int index,
+                                       size_t count) {
   if (CRYPTO_is_AVX2_capable()) {
-    ecp_nistz384_select_w6_avx2(val, in_t, index);
+    ecp_nistz384_select_affine_avx2(val, in_t, index, count);
   } else {
-    ecp_nistz384_select_w6_nohw(val, in_t, index);
+    ecp_nistz384_select_affine_nohw(val, in_t, index, count);
   }
 }
 
@@ -229,54 +197,54 @@ static void ecp_nistz384_mod_inverse_sqr_mont(const EC_GROUP *group,
   ecp_nistz384_sqr_mont(x6, x3);
   for (int i = 1; i < 3; i++) {
     ecp_nistz384_sqr_mont(x6, x6);
-  }                                   // 2⁶ - 2³
+  }  // 2⁶ - 2³
   ecp_nistz384_mul_mont(x6, x6, x3);  // 2⁶ - 2⁰
 
   ecp_nistz384_sqr_mont(x12, x6);
   for (int i = 1; i < 6; i++) {
     ecp_nistz384_sqr_mont(x12, x12);
-  }                                     // 2^12 - 2^6
+  }  // 2^12 - 2^6
   ecp_nistz384_mul_mont(x12, x12, x6);  // 2^12 - 2^0
 
   ecp_nistz384_sqr_mont(x15, x12);
   for (int i = 1; i < 3; i++) {
     ecp_nistz384_sqr_mont(x15, x15);
-  }                                     // 2^15 - 2^3
+  }  // 2^15 - 2^3
   ecp_nistz384_mul_mont(x15, x15, x3);  // 2^15 - 2^0
 
   ecp_nistz384_sqr_mont(x30, x15);
   for (int i = 1; i < 15; i++) {
     ecp_nistz384_sqr_mont(x30, x30);
-  }                                      // 2^30 - 2^15
+  }  // 2^30 - 2^15
   ecp_nistz384_mul_mont(x30, x30, x15);  // 2^30 - 2^0
 
   ecp_nistz384_sqr_mont(x60, x30);
   for (int i = 1; i < 30; i++) {
     ecp_nistz384_sqr_mont(x60, x60);
-  }                                      // 2^60 - 2^30
+  }  // 2^60 - 2^30
   ecp_nistz384_mul_mont(x60, x60, x30);  // 2^60 - 2^0
 
   ecp_nistz384_sqr_mont(x120, x60);
   for (int i = 1; i < 60; i++) {
     ecp_nistz384_sqr_mont(x120, x120);
-  }                                        // 2^120 - 2^60
+  }  // 2^120 - 2^60
   ecp_nistz384_mul_mont(x120, x120, x60);  // 2^120 - 2^0
 
   BN_ULONG ret[P384_LIMBS];
   ecp_nistz384_sqr_mont(ret, x120);
   for (int i = 1; i < 120; i++) {
     ecp_nistz384_sqr_mont(ret, ret);
-  }                                       // 2^240 - 2^120
+  }  // 2^240 - 2^120
   ecp_nistz384_mul_mont(ret, ret, x120);  // 2^240 - 2^0
 
   for (int i = 0; i < 15; i++) {
     ecp_nistz384_sqr_mont(ret, ret);
-  }                                      // 2^255 - 2^15
+  }  // 2^255 - 2^15
   ecp_nistz384_mul_mont(ret, ret, x15);  // 2^255 - 2^0
 
   for (int i = 0; i < 1 + 30; i++) {
     ecp_nistz384_sqr_mont(ret, ret);
-  }                                      // 2^286 - 2^31
+  }  // 2^286 - 2^31
   ecp_nistz384_mul_mont(ret, ret, x30);  // 2^286 - 2^30 - 2^0
 
   ecp_nistz384_sqr_mont(ret, ret);
@@ -285,7 +253,7 @@ static void ecp_nistz384_mod_inverse_sqr_mont(const EC_GROUP *group,
 
   for (int i = 0; i < 64 + 30; i++) {
     ecp_nistz384_sqr_mont(ret, ret);
-  }                                      // 2^382 - 2^126 - 2^94
+  }  // 2^382 - 2^126 - 2^94
   ecp_nistz384_mul_mont(ret, ret, x30);  // 2^382 - 2^126 - 2^94 + 2^30 - 2^0
 
   ecp_nistz384_sqr_mont(ret, ret);
@@ -385,26 +353,209 @@ static void ecp_nistz384_windowed_mul(const EC_GROUP *group, P384_POINT *r,
   ecp_nistz384_point_add(r, r, &h);
 }
 
-static crypto_word_t calc_first_wvalue(size_t *index, const uint8_t p_str[49]) {
-  static const size_t kWindowSize = 6;
-  static const crypto_word_t kMask = (1 << (6 /* kWindowSize */ + 1)) - 1;
-  *index = kWindowSize;
+// This implementation uses a variation of Mike Hamburg's signed multi-comb
+// technique described in Section 3.3 of https://eprint.iacr.org/2012/309, but
+// with extra steps to accommodate our incomplete point formulas.
+//
+// We represent the scalar in a D-bit signed digit (±1) representation, as
+// described in the paper, by computing (k + 2^D - 1) / 2. These D bits are
+// divided into `kP384CombNumBlocks` contiguous blocks. Each block has
+// `kP384CombTeeth * kP384CombSpacing` bits, except the top (most significant)
+// block, which has `kP384CombTopTeeth * kP384CombSpacing` bits.
+//
+// Each block is processed with a comb pattern in parallel, using its own
+// precomputed table that incorporates the shift for that block. This allows us
+// to perform only `kP384CombSpacing - 1` doubles. Note the top block may have
+// fewer teeth.
+//
+//      ● ● ● ● ● ● | ● ● ● ● ● ● ● ● ● | ● ● ● ● ● ● ● ● ●
+//      └─────┘       └─────┴─────┘       └─────┴─────┘
+//        └─────┘       └─────┴─────┘       └─────┴─────┘
+//          └─────┘       └─────┴─────┘       └─────┴─────┘
+//
+// However, `ecp_nistz384_point_add_affine` is incomplete, so we must never hit
+// the doubling case when adding the pending result A * G to table value B * G.
+// Bit positions are disjoint, so A != B, but A - B might be ±N. We avoid this
+// by transforming the scalar before the comb algorithm.
+//
+//   1. "Fold" the scalar to 383 bits: if k > (N - 1) / 2, replace with N - k.
+//      Negate the final point to compensate.
+//
+//   2. Force the scalar to be odd, so the (k + 2^D - 1) / 2 signed bit
+//      conversion can simply right-shift. Subtract G at the end to compensate.
+//
+// With these transforms, our modified k is 383 bits, and the signed bit
+// representation has fixed top terms: a positive 2^(D-1) term and negative
+// 2^(D-2) through 2^382 terms:
+//
+//    2^(D-1) - 2^(D-2) - 2^(D-3) - ... - 2^383 - 2^382 ...
+//
+// Let s = `kP384CombSpacing`. At outer iteration i (counting down from s - 1 to
+// 0, doubling once per iteration), each signed digit at original bit position p
+// already in A or entering in B sits at shifted weight 2^(p - i). Since all
+// digits are ±1 at distinct bit positions, A - B is a non-empty sum of
+// ±2^(p - i) with distinct exponents, so A != B as integers.
+//
+// To show |A - B| < N, note that the top tooth of the top block covers bits
+// D - s through D - 1, entering bit p = (D - s) + i at shifted weight 2^(D - s)
+// on iteration i. We require D - s <= 381, so all fixed top terms (2^(D - 1)
+// down to -2^382) lie on this tooth and finish entering at
+// i_fixed = 382 - (D - s) >= 1 (before the final iteration i = 0). Using the
+// telescoping identity 2^(D - 1) - 2^(D - 2) - ... - 2^r = +2^r:
+//
+//   - While fixed terms are still entering (i >= i_fixed): after each
+//     iteration, the fixed terms already in A telescope to +2^(D - s). After
+//     doubling for the next iteration, they sit in A at +2^(D - s + 1), while
+//     the top block enters -2^(D - s) in B, contributing +3 * 2^(D - s) to
+//     A - B. Every other term in A and B has original position p < D - s, so
+//     distinct shifted exponents < D - s, summing in magnitude to at most
+//     2^(D - s) - 1. Thus:
+//
+//       |A - B| <= 3 * 2^(D - s) + (2^(D - s) - 1)
+//                = 2^(D - s + 2) - 1 <= 2^383 - 1 < N.
+//
+//     After adding the top block, the fixed terms in A collapse back to
+//     +2^(D - s), so the remaining blocks in iteration i satisfy
+//     |A - B| <= 2^(D - s + 1) - 1 < N.
+//
+//   - Once all fixed terms have entered (0 <= i < i_fixed): they sit inside A
+//     telescoped to +2^(382 - i), and every other term in A and B has original
+//     position p <= 381, so distinct shifted exponents <= 381 - i. Thus:
+//
+//       |A - B| <= 2^(382 - i) + (2^(382 - i) - 1)
+//                = 2^(383 - i) - 1 <= 2^383 - 1 < N.
+//
+// Therefore 0 < |A - B| < N, so A != B (mod N) at every addition in the comb
+// loop. Finally, when subtracting G at the end, A = k' < 2^383 < N - 1, so
+// A != -1 (mod N) as well (and for k = 0, A = 1 adds G + (-G) = infinity, which
+// `ecp_nistz384_point_add_affine` handles).
 
-  crypto_word_t wvalue = (p_str[0] << 1) & kMask;
-  return booth_recode_w6(wvalue);
+// Precomputed tables for the default generator
+#include "p384-nistz-table.h"
+
+static constexpr size_t kP384CombBlockBits = kP384CombTeeth * kP384CombSpacing;
+static constexpr size_t kP384CombSpan =
+    (kP384CombNumBlocks - 1) * kP384CombBlockBits +
+    kP384CombTopTeeth * kP384CombSpacing;
+static constexpr size_t kP384CombLimbs =
+    (kP384CombSpan + BN_BITS2 - 1) / BN_BITS2;
+static_assert(kP384CombSpan >= 383,
+              "comb span must cover 383-bit folded scalar");
+static_assert(
+    kP384CombSpan - kP384CombSpacing <= 381,
+    "fixed top bits must finish entering before i = 0 so |A - B| < N");
+static_assert(kP384CombRowSize == (size_t{1} << (kP384CombTeeth - 1)),
+              "comb row size must match 2^(teeth - 1)");
+static_assert(kP384CombTopRowSize == (size_t{1} << (kP384CombTopTeeth - 1)),
+              "top comb row size must match 2^(top_teeth - 1)");
+static_assert((kP384CombTeeth - 1) * kP384CombSpacing < BN_BITS2,
+              "contiguous comb teeth must span at most two limbs");
+static_assert(kP384CombRowSize >= 2 && kP384CombRowSize % 2 == 0 &&
+                  kP384CombTopRowSize >= 2 && kP384CombTopRowSize % 2 == 0,
+              "ecp_nistz384_select_affine requires a positive even count");
+
+
+struct P384CombScalar {
+  std::array<BN_ULONG, kP384CombLimbs> u;
+  BN_ULONG was_even;
+  BN_ULONG was_folded;
+};
+
+// ecp_nistz384_fold_and_encode converts a fully-reduced scalar `k` in [0, N-1]
+// into a folded Hamburg signed comb encoding `u` of span `kP384CombSpan` bits.
+static P384CombScalar ecp_nistz384_fold_and_encode(const EC_GROUP *group,
+                                                   const EC_SCALAR *scalar) {
+  assert(group->order.N.width == P384_LIMBS);
+
+  // Fold the upper half of the scalar range.
+  BN_ULONG neg_k[P384_LIMBS];
+  BN_ULONG tmp[P384_LIMBS];
+  bn_sub_words(neg_k, group->order.N.d, scalar->words, P384_LIMBS);
+  // `bn_sub_words` returns borrow == 1 iff `scalar > kHalfOrder`.
+  const BN_ULONG was_folded =
+      bn_sub_words(tmp, kHalfOrder, scalar->words, P384_LIMBS);
+  BN_ULONG k[P384_LIMBS];
+  bn_select_words(k, BN_ULONG{0} - was_folded, neg_k, scalar->words,
+                  P384_LIMBS);
+
+  // Force it to be odd.
+  const BN_ULONG was_even = (k[0] & 1) ^ 1;
+  k[0] |= 1;
+
+  // u = (k + 2^D - 1) / 2 = (k - 1) / 2 + 2^(D-1)
+  P384CombScalar ret = {};
+  for (size_t i = 0; i < P384_LIMBS - 1; i++) {
+    ret.u[i] = (k[i] >> 1) | (k[i + 1] << (BN_BITS2 - 1));
+  }
+  ret.u[P384_LIMBS - 1] = k[P384_LIMBS - 1] >> 1;
+  ret.u[(kP384CombSpan - 1) / BN_BITS2] |= BN_ULONG{1}
+                                           << ((kP384CombSpan - 1) % BN_BITS2);
+  ret.was_even = was_even;
+  ret.was_folded = was_folded;
+  return ret;
 }
 
-static crypto_word_t calc_wvalue(size_t *index, const uint8_t p_str[49]) {
-  static const size_t kWindowSize = 6;
-  static const crypto_word_t kMask = (1 << (6 /* kWindowSize */ + 1)) - 1;
+// ecp_nistz384_comb_extract extracts `teeth` bits starting at bit `base` with
+// spacing `kP384CombSpacing`.
+static crypto_word_t ecp_nistz384_comb_extract(
+    Span<const BN_ULONG, kP384CombLimbs> u, size_t base, size_t teeth) {
+  const size_t limb = base / BN_BITS2;
+  const size_t shift = base % BN_BITS2;
+  BN_ULONG chunk = u[limb] >> shift;
+  if (shift != 0 && limb + 1 < kP384CombLimbs) {
+    chunk |= u[limb + 1] << (BN_BITS2 - shift);
+  }
+  crypto_word_t bits = 0;
+  for (size_t tooth = 0; tooth < teeth; tooth++) {
+    crypto_word_t bit = (chunk >> (tooth * kP384CombSpacing)) & 1;
+    bits |= bit << tooth;
+  }
+  return bits;
+}
 
-  const size_t off = (*index - 1) / 8;
-  crypto_word_t wvalue =
-      crypto_word_t{p_str[off]} | crypto_word_t{p_str[off + 1]} << 8;
-  wvalue = (wvalue >> ((*index - 1) % 8)) & kMask;
-  *index += kWindowSize;
+static void ecp_nistz384_comb_select(P384_POINT_AFFINE *out,
+                                     const P384_POINT_AFFINE *row, size_t teeth,
+                                     Span<const BN_ULONG, kP384CombLimbs> u,
+                                     size_t base) {
+  const size_t row_size = size_t{1} << (teeth - 1);
+  const crypto_word_t bits = ecp_nistz384_comb_extract(u, base, teeth);
+  const BN_ULONG neg = (bits >> (teeth - 1)) ^ 1;
+  const crypto_word_t neg_mask = value_barrier_w(crypto_word_t{0} - neg);
+  const size_t idx = (bits ^ neg_mask) & (row_size - 1);
 
-  return booth_recode_w6(wvalue);
+  ecp_nistz384_select_affine(out, row, static_cast<int>(idx + 1), row_size);
+  alignas(32) BN_ULONG neg_Y[P384_LIMBS];
+  ecp_nistz384_neg(neg_Y, out->Y);
+  copy_conditional(out->Y, neg_Y, neg);
+}
+
+static void ecp_nistz384_comb_add_public(P384_POINT *p, bool is_first,
+                                         const P384_POINT_AFFINE *row,
+                                         size_t teeth,
+                                         Span<const BN_ULONG, kP384CombLimbs> u,
+                                         size_t base) {
+  const size_t row_size = size_t{1} << (teeth - 1);
+  const crypto_word_t bits = ecp_nistz384_comb_extract(u, base, teeth);
+  const bool neg = (bits >> (teeth - 1)) == 0;
+  const size_t idx = (neg ? ~bits : bits) & (row_size - 1);
+  const P384_POINT_AFFINE *entry = &row[idx];
+
+  if (is_first) {
+    OPENSSL_memcpy(p->X, entry->X, sizeof(p->X));
+    if (neg) {
+      ecp_nistz384_neg(p->Y, entry->Y);
+    } else {
+      OPENSSL_memcpy(p->Y, entry->Y, sizeof(p->Y));
+    }
+    OPENSSL_memcpy(p->Z, ONE_MONT, sizeof(p->Z));
+  } else if (neg) {
+    alignas(32) P384_POINT_AFFINE t;
+    OPENSSL_memcpy(t.X, entry->X, sizeof(t.X));
+    ecp_nistz384_neg(t.Y, entry->Y);
+    ecp_nistz384_point_add_affine(p, p, &t);
+  } else {
+    ecp_nistz384_point_add_affine(p, p, entry);
+  }
 }
 
 static void ecp_nistz384_point_mul(const EC_GROUP *group, EC_JACOBIAN *r,
@@ -421,43 +572,53 @@ static void ecp_nistz384_point_mul(const EC_GROUP *group, EC_JACOBIAN *r,
 
 static void ecp_nistz384_point_mul_base(const EC_GROUP *group, EC_JACOBIAN *r,
                                         const EC_SCALAR *scalar) {
-  uint8_t p_str[49];
-  OPENSSL_memcpy(p_str, scalar->words, 48);
-  p_str[48] = 0;
+  assert(group->field.N.width == P384_LIMBS);
 
-  // First window
-  size_t index = 0;
-  crypto_word_t wvalue = calc_first_wvalue(&index, p_str);
-
-  alignas(32) P384_POINT_AFFINE t;
+  const P384CombScalar comb = ecp_nistz384_fold_and_encode(group, scalar);
   alignas(32) P384_POINT p;
-  ecp_nistz384_select_w6(&t, ecp_nistz384_precomputed[0], wvalue >> 1);
-  ecp_nistz384_neg(p.Z, t.Y);
-  copy_conditional(t.Y, p.Z, wvalue & 1);
+  alignas(32) P384_POINT_AFFINE t;
+  for (size_t i = kP384CombSpacing; i-- > 0;) {
+    if (i != kP384CombSpacing - 1) {
+      ecp_nistz384_point_double(&p, &p);
+    }
 
-  // Convert `t` from affine to Jacobian coordinates. We set Z to zero if `t`
-  // is infinity and `ONE_MONT` otherwise. `t` was computed from the table, so
-  // it is infinity iff `wvalue >> 1` is zero.
-  OPENSSL_memcpy(p.X, t.X, sizeof(p.X));
-  OPENSSL_memcpy(p.Y, t.Y, sizeof(p.Y));
-  OPENSSL_memset(p.Z, 0, sizeof(p.Z));
-  copy_conditional(p.Z, ONE_MONT, is_not_zero(wvalue >> 1));
+    // The top block (m = kP384CombNumBlocks - 1) may have fewer teeth.
+    ecp_nistz384_comb_select(&t, ecp_nistz384_precomputed_top,
+                             kP384CombTopTeeth, comb.u,
+                             (kP384CombNumBlocks - 1) * kP384CombBlockBits + i);
+    if (i == kP384CombSpacing - 1) {
+      OPENSSL_memcpy(p.X, t.X, sizeof(p.X));
+      OPENSSL_memcpy(p.Y, t.Y, sizeof(p.Y));
+      OPENSSL_memcpy(p.Z, ONE_MONT, sizeof(p.Z));
+    } else {
+      // Note `ecp_nistz384_point_add_affine` does not work if `p` and `t` are
+      // the same non-infinity point.
+      ecp_nistz384_point_add_affine(&p, &p, &t);
+    }
 
-  for (int i = 1; i < 65; i++) {
-    wvalue = calc_wvalue(&index, p_str);
-
-    ecp_nistz384_select_w6(&t, ecp_nistz384_precomputed[i], wvalue >> 1);
-
-    alignas(32) BN_ULONG neg_Y[P384_LIMBS];
-    ecp_nistz384_neg(neg_Y, t.Y);
-    copy_conditional(t.Y, neg_Y, wvalue & 1);
-
-    // Note `ecp_nistz384_point_add_affine` does not work if `p` and `t` are the
-    // same non-infinity point.
-    ecp_nistz384_point_add_affine(&p, &p, &t);
+    for (size_t m = kP384CombNumBlocks - 2; m < kP384CombNumBlocks - 1; m--) {
+      ecp_nistz384_comb_select(&t, ecp_nistz384_precomputed[m], kP384CombTeeth,
+                               comb.u, m * kP384CombBlockBits + i);
+      ecp_nistz384_point_add_affine(&p, &p, &t);
+    }
   }
 
-  assert(group->field.N.width == P384_LIMBS);
+  // Subtract G if an even scalar was made odd. This cannot hit a doubling case
+  // because the folded scalar was at most 383 bits.
+  alignas(32) P384_POINT_AFFINE fixup;
+  alignas(32) BN_ULONG neg_Y[P384_LIMBS];
+  ecp_nistz384_neg(neg_Y, group->generator.raw.Y.words);
+  const BN_ULONG even_mask = value_barrier_w(BN_ULONG{0} - comb.was_even);
+  for (size_t w = 0; w < P384_LIMBS; w++) {
+    fixup.X[w] = group->generator.raw.X.words[w] & even_mask;
+    fixup.Y[w] = neg_Y[w] & even_mask;
+  }
+  ecp_nistz384_point_add_affine(&p, &p, &fixup);
+
+  // Undo sign folding.
+  ecp_nistz384_neg(neg_Y, p.Y);
+  copy_conditional(p.Y, neg_Y, comb.was_folded);
+
   OPENSSL_memcpy(r->X.words, p.X, P384_LIMBS * sizeof(BN_ULONG));
   OPENSSL_memcpy(r->Y.words, p.Y, P384_LIMBS * sizeof(BN_ULONG));
   OPENSSL_memcpy(r->Z.words, p.Z, P384_LIMBS * sizeof(BN_ULONG));
@@ -469,59 +630,43 @@ static void ecp_nistz384_points_mul_public(const EC_GROUP *group,
                                            const EC_JACOBIAN *p_,
                                            const EC_SCALAR *p_scalar) {
   assert(p_ != nullptr && p_scalar != nullptr && g_scalar != nullptr);
+  assert(group->field.N.width == P384_LIMBS);
 
+  // Note `ecp_nistz384_point_add_affine` and `ecp_nistz384_comb_add_public` do
+  // not work if `p` and `t` are the same non-infinity point, so it is important
+  // that we compute the `g_scalar` term before the `p_scalar` term.
+  const P384CombScalar comb = ecp_nistz384_fold_and_encode(group, g_scalar);
   alignas(32) P384_POINT p;
-  uint8_t p_str[49];
-  OPENSSL_memcpy(p_str, g_scalar->words, 48);
-  p_str[48] = 0;
+  for (size_t i = kP384CombSpacing; i-- > 0;) {
+    if (i != kP384CombSpacing - 1) {
+      ecp_nistz384_point_double(&p, &p);
+    }
 
-  // First window
-  size_t index = 0;
-  size_t wvalue = calc_first_wvalue(&index, p_str);
-
-  // Convert `p` from affine to Jacobian coordinates. We set Z to zero if `p`
-  // is infinity and `ONE_MONT` otherwise. `p` was computed from the table, so
-  // it is infinity iff `wvalue >> 1` is zero.
-  if ((wvalue >> 1) != 0) {
-    OPENSSL_memcpy(p.X, &ecp_nistz384_precomputed[0][(wvalue >> 1) - 1].X,
-                   sizeof(p.X));
-    OPENSSL_memcpy(p.Y, &ecp_nistz384_precomputed[0][(wvalue >> 1) - 1].Y,
-                   sizeof(p.Y));
-    OPENSSL_memcpy(p.Z, ONE_MONT, sizeof(p.Z));
-  } else {
-    OPENSSL_memset(p.X, 0, sizeof(p.X));
-    OPENSSL_memset(p.Y, 0, sizeof(p.Y));
-    OPENSSL_memset(p.Z, 0, sizeof(p.Z));
+    ecp_nistz384_comb_add_public(
+        &p, i == kP384CombSpacing - 1, ecp_nistz384_precomputed_top,
+        kP384CombTopTeeth, comb.u,
+        (kP384CombNumBlocks - 1) * kP384CombBlockBits + i);
+    for (size_t m = kP384CombNumBlocks - 2; m < kP384CombNumBlocks - 1; m--) {
+      ecp_nistz384_comb_add_public(&p, /*is_first=*/false,
+                                   ecp_nistz384_precomputed[m], kP384CombTeeth,
+                                   comb.u, m * kP384CombBlockBits + i);
+    }
   }
 
-  if ((wvalue & 1) == 1) {
+  if (comb.was_even) {
+    alignas(32) P384_POINT_AFFINE neg_g;
+    OPENSSL_memcpy(neg_g.X, group->generator.raw.X.words, sizeof(neg_g.X));
+    ecp_nistz384_neg(neg_g.Y, group->generator.raw.Y.words);
+    ecp_nistz384_point_add_affine(&p, &p, &neg_g);
+  }
+  if (comb.was_folded) {
     ecp_nistz384_neg(p.Y, p.Y);
-  }
-
-  for (int i = 1; i < 65; i++) {
-    wvalue = calc_wvalue(&index, p_str);
-    if ((wvalue >> 1) == 0) {
-      continue;
-    }
-
-    alignas(32) P384_POINT_AFFINE t;
-    OPENSSL_memcpy(&t, &ecp_nistz384_precomputed[i][(wvalue >> 1) - 1],
-                   sizeof(t));
-    if ((wvalue & 1) == 1) {
-      ecp_nistz384_neg(t.Y, t.Y);
-    }
-
-    // Note `ecp_nistz384_point_add_affine` does not work if `p` and `t` are
-    // the same non-infinity point, so it is important that we compute the
-    // `g_scalar` term before the `p_scalar` term.
-    ecp_nistz384_point_add_affine(&p, &p, &t);
   }
 
   alignas(32) P384_POINT tmp;
   ecp_nistz384_windowed_mul(group, &tmp, p_, p_scalar);
   ecp_nistz384_point_add(&p, &p, &tmp);
 
-  assert(group->field.N.width == P384_LIMBS);
   OPENSSL_memcpy(r->X.words, p.X, P384_LIMBS * sizeof(BN_ULONG));
   OPENSSL_memcpy(r->Y.words, p.Y, P384_LIMBS * sizeof(BN_ULONG));
   OPENSSL_memcpy(r->Z.words, p.Z, P384_LIMBS * sizeof(BN_ULONG));

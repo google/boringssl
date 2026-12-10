@@ -275,12 +275,12 @@
 %define _ecp_nistz384_point_double _ %+ BORINGSSL_PREFIX %+ _ecp_nistz384_point_double
 %define _ecp_nistz384_point_double_adx _ %+ BORINGSSL_PREFIX %+ _ecp_nistz384_point_double_adx
 %define _ecp_nistz384_point_double_nohw _ %+ BORINGSSL_PREFIX %+ _ecp_nistz384_point_double_nohw
+%define _ecp_nistz384_select_affine _ %+ BORINGSSL_PREFIX %+ _ecp_nistz384_select_affine
+%define _ecp_nistz384_select_affine_avx2 _ %+ BORINGSSL_PREFIX %+ _ecp_nistz384_select_affine_avx2
+%define _ecp_nistz384_select_affine_nohw _ %+ BORINGSSL_PREFIX %+ _ecp_nistz384_select_affine_nohw
 %define _ecp_nistz384_select_w5 _ %+ BORINGSSL_PREFIX %+ _ecp_nistz384_select_w5
 %define _ecp_nistz384_select_w5_avx2 _ %+ BORINGSSL_PREFIX %+ _ecp_nistz384_select_w5_avx2
 %define _ecp_nistz384_select_w5_nohw _ %+ BORINGSSL_PREFIX %+ _ecp_nistz384_select_w5_nohw
-%define _ecp_nistz384_select_w6 _ %+ BORINGSSL_PREFIX %+ _ecp_nistz384_select_w6
-%define _ecp_nistz384_select_w6_avx2 _ %+ BORINGSSL_PREFIX %+ _ecp_nistz384_select_w6_avx2
-%define _ecp_nistz384_select_w6_nohw _ %+ BORINGSSL_PREFIX %+ _ecp_nistz384_select_w6_nohw
 %define _ecp_nistz384_sqr_mont _ %+ BORINGSSL_PREFIX %+ _ecp_nistz384_sqr_mont
 %define _ecp_nistz384_sqr_mont_adx _ %+ BORINGSSL_PREFIX %+ _ecp_nistz384_sqr_mont_adx
 %define _ecp_nistz384_sqr_mont_nohw _ %+ BORINGSSL_PREFIX %+ _ecp_nistz384_sqr_mont_nohw

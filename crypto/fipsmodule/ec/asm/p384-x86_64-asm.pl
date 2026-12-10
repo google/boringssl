@@ -842,24 +842,26 @@ $code.=<<___;
 ___
 }
 {
-my ($val,$in_t,$index)=$win64?("%rcx","%rdx","%r8d"):("%rdi","%rsi","%edx");
+my ($val,$in_t,$index,$count)=$win64?("%rcx","%rdx","%r8d","%r9"):("%rdi","%rsi","%edx","%rcx");
 my ($ONE,$INDEX,$Ra,$Rb,$Rc,$Rd,$Re,$Rf)=map("%xmm$_",(0..7));
 my ($M0,$T0a,$T0b,$T0c,$T0d,$T0e,$T0f,$TMP0)=map("%xmm$_",(8..15));
 
 $code.=<<___;
 
 ################################################################################
-# void ecp_nistz384_select_w6_nohw(uint64_t *val, uint64_t *in_t, int index);
-.globl	ecp_nistz384_select_w6_nohw
-.type	ecp_nistz384_select_w6_nohw,\@abi-omnipotent
+# void ecp_nistz384_select_affine_nohw(P384_POINT_AFFINE *val,
+#                                      const P384_POINT_AFFINE *in_t,
+#                                      int index, size_t count);
+.globl	ecp_nistz384_select_affine_nohw
+.type	ecp_nistz384_select_affine_nohw,\@abi-omnipotent
 .align	32
-ecp_nistz384_select_w6_nohw:
+ecp_nistz384_select_affine_nohw:
 .cfi_startproc
 	_CET_ENDBR
 ___
 $code.=<<___	if ($win64);
 	lea	-0x88(%rsp), %rax
-.LSEH_begin_ecp_nistz384_select_w6_nohw:
+.LSEH_begin_ecp_nistz384_select_affine_nohw:
 	.byte	0x48,0x8d,0x60,0xe0		#lea	-0x20(%rax), %rsp
 	.byte	0x0f,0x29,0x70,0xe0		#movaps	%xmm6, -0x20(%rax)
 	.byte	0x0f,0x29,0x78,0xf0		#movaps	%xmm7, -0x10(%rax)
@@ -886,8 +888,8 @@ $code.=<<___;
 	movdqa	$ONE, $M0
 	pshufd	\$0, $INDEX, $INDEX
 
-	mov	\$32, %rax
-.Lselect_loop_sse_w6:
+	mov	$count, %rax
+.Lselect_loop_sse_affine:
 
 	movdqa	$M0, $TMP0
 	paddd	$ONE, $M0
@@ -916,7 +918,7 @@ $code.=<<___;
 	por	$T0f, $Rf
 
 	dec	%rax
-	jnz	.Lselect_loop_sse_w6
+	jnz	.Lselect_loop_sse_affine
 
 	movdqu	$Ra, 16*0($val)
 	movdqu	$Rb, 16*1($val)
@@ -941,8 +943,8 @@ ___
 $code.=<<___;
 	ret
 .cfi_endproc
-.LSEH_end_ecp_nistz384_select_w6_nohw:
-.size	ecp_nistz384_select_w6_nohw,.-ecp_nistz384_select_w6_nohw
+.LSEH_end_ecp_nistz384_select_affine_nohw:
+.size	ecp_nistz384_select_affine_nohw,.-ecp_nistz384_select_affine_nohw
 ___
 }
 if ($avx>1) {
@@ -1057,7 +1059,7 @@ $code.=<<___;
 ___
 }
 if ($avx>1) {
-my ($val,$in_t,$index)=$win64?("%rcx","%rdx","%r8d"):("%rdi","%rsi","%edx");
+my ($val,$in_t,$index,$count)=$win64?("%rcx","%rdx","%r8d","%r9"):("%rdi","%rsi","%edx","%rcx");
 my ($TWO,$INDEX,$Ra,$Rb,$Rc)=map("%ymm$_",(0..4));
 my ($M0,$T0a,$T0b,$T0c,$TMP0)=map("%ymm$_",(5..9));
 my ($M1,$T1a,$T1b,$T1c,$TMP1)=map("%ymm$_",(10..14));
@@ -1065,11 +1067,13 @@ my ($M1,$T1a,$T1b,$T1c,$TMP1)=map("%ymm$_",(10..14));
 $code.=<<___;
 
 ################################################################################
-# void ecp_nistz384_select_w6_avx2(uint64_t *val, uint64_t *in_t, int index);
-.globl	ecp_nistz384_select_w6_avx2
-.type	ecp_nistz384_select_w6_avx2,\@abi-omnipotent
+# void ecp_nistz384_select_affine_avx2(P384_POINT_AFFINE *val,
+#                                      const P384_POINT_AFFINE *in_t,
+#                                      int index, size_t count);
+.globl	ecp_nistz384_select_affine_avx2
+.type	ecp_nistz384_select_affine_avx2,\@abi-omnipotent
 .align	32
-ecp_nistz384_select_w6_avx2:
+ecp_nistz384_select_affine_avx2:
 .cfi_startproc
 	_CET_ENDBR
 	vzeroupper
@@ -1077,7 +1081,7 @@ ___
 $code.=<<___	if ($win64);
 	lea	-0x88(%rsp), %rax
 	mov	%rsp,%r11
-.LSEH_begin_ecp_nistz384_select_w6_avx2:
+.LSEH_begin_ecp_nistz384_select_affine_avx2:
 	.byte	0x48,0x8d,0x60,0xe0		# lea	-0x20(%rax), %rsp
 	.byte	0xc5,0xf8,0x29,0x70,0xe0	# vmovaps %xmm6, -0x20(%rax)
 	.byte	0xc5,0xf8,0x29,0x78,0xf0	# vmovaps %xmm7, -0x10(%rax)
@@ -1103,8 +1107,9 @@ $code.=<<___;
 	vmovd	$index, %xmm1
 	vpermd	$INDEX, $Ra, $INDEX
 
-	mov	\$16, %rax
-.Lselect_loop_avx2_w6:
+	mov	$count, %rax
+	shr	\$1, %rax
+.Lselect_loop_avx2_affine:
 
 	vmovdqa	32*0($in_t), $T0a
 	vmovdqa	32*1($in_t), $T0b
@@ -1136,7 +1141,7 @@ $code.=<<___;
 	vpxor	$T1c, $Rc, $Rc
 
 	dec %rax
-	jnz .Lselect_loop_avx2_w6
+	jnz .Lselect_loop_avx2_affine
 
 	vmovdqu $Ra, 32*0($val)
 	vmovdqu $Rb, 32*1($val)
@@ -1159,19 +1164,19 @@ ___
 $code.=<<___;
 	ret
 .cfi_endproc
-.LSEH_end_ecp_nistz384_select_w6_avx2:
-.size	ecp_nistz384_select_w6_avx2,.-ecp_nistz384_select_w6_avx2
+.LSEH_end_ecp_nistz384_select_affine_avx2:
+.size	ecp_nistz384_select_affine_avx2,.-ecp_nistz384_select_affine_avx2
 ___
 } else {
 $code.=<<___;
-.globl	ecp_nistz384_select_w6_avx2
-.type	ecp_nistz384_select_w6_avx2,\@function,3
+.globl	ecp_nistz384_select_affine_avx2
+.type	ecp_nistz384_select_affine_avx2,\@function,4
 .align	32
-ecp_nistz384_select_w6_avx2:
+ecp_nistz384_select_affine_avx2:
 	_CET_ENDBR
 	.byte	0x0f,0x0b	# ud2
 	ret
-.size	ecp_nistz384_select_w6_avx2,.-ecp_nistz384_select_w6_avx2
+.size	ecp_nistz384_select_affine_avx2,.-ecp_nistz384_select_affine_avx2
 ___
 }
 {{{
@@ -2243,8 +2248,8 @@ $code.=<<___;
 	.rva	.LSEH_end_ecp_nistz384_select_w5_nohw
 	.rva	.LSEH_info_ecp_nistz384_select_wX_nohw
 
-	.rva	.LSEH_begin_ecp_nistz384_select_w6_nohw
-	.rva	.LSEH_end_ecp_nistz384_select_w6_nohw
+	.rva	.LSEH_begin_ecp_nistz384_select_affine_nohw
+	.rva	.LSEH_end_ecp_nistz384_select_affine_nohw
 	.rva	.LSEH_info_ecp_nistz384_select_wX_nohw
 ___
 $code.=<<___	if ($avx>1);
@@ -2252,8 +2257,8 @@ $code.=<<___	if ($avx>1);
 	.rva	.LSEH_end_ecp_nistz384_select_w5_avx2
 	.rva	.LSEH_info_ecp_nistz384_select_wX_avx2
 
-	.rva	.LSEH_begin_ecp_nistz384_select_w6_avx2
-	.rva	.LSEH_end_ecp_nistz384_select_w6_avx2
+	.rva	.LSEH_begin_ecp_nistz384_select_affine_avx2
+	.rva	.LSEH_end_ecp_nistz384_select_affine_avx2
 	.rva	.LSEH_info_ecp_nistz384_select_wX_avx2
 ___
 $code.=<<___;

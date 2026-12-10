@@ -1752,14 +1752,16 @@ Lselect_w5_loop:
 
 
 ////////////////////////////////////////////////////////////////////////
-// void ecp_nistz384_select_w6(uint64_t *val, uint64_t *in_t, int index);
-.globl	ecp_nistz384_select_w6
+// void ecp_nistz384_select_affine(P384_POINT_AFFINE *val,
+//                                 const P384_POINT_AFFINE *in_t,
+//                                 int index, size_t count);
+.globl	ecp_nistz384_select_affine
 
-.def ecp_nistz384_select_w6
+.def ecp_nistz384_select_affine
    .type 32
 .endef
 .align	4
-ecp_nistz384_select_w6:
+ecp_nistz384_select_affine:
 	AARCH64_VALID_CALL_TARGET
 
     // x10 := x0
@@ -1775,10 +1777,11 @@ ecp_nistz384_select_w6:
 	movi	v20.16b, #0
 	movi	v21.16b, #0
 
-Lselect_w6_loop:
-    // Loop 32 times.
+Lselect_affine_loop:
+    // Loop x3 times.
 
-    // Increment index (loop counter); tested at the end of the loop
+    // Increment index (loop counter); tested at the end of the loop.
+    // Writing w9 zero-extends into x9.
 	add	w9, w9, #1
 
     // [v22-v27] := Load a (2*384-bit = 6*128-bit) table entry starting at x1
@@ -1806,8 +1809,9 @@ Lselect_w6_loop:
 	bit	v20.16b, v26.16b, v3.16b
 	bit	v21.16b, v27.16b, v3.16b
 
-    // If bit #5 is not 0 (i.e. idx_ctr < 32) loop back
-	tbz	w9, #5, Lselect_w6_loop
+    // Loop while x9 < x3.
+	cmp	x9, x3
+	b.lo	Lselect_affine_loop
 
     // Write [v16-v21] to memory at the output pointer
 	st1	{v16.2d, v17.2d, v18.2d, v19.2d}, [x10],#64

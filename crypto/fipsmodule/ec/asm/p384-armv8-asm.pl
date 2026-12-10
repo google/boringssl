@@ -1456,7 +1456,8 @@ ___
 {
 my ($val,$in_t)=map("x$_",(0..1));
 my ($index)=("w2");
-my ($Idx_ctr,$Val_in, $Mask_64)=("w9", "x10", "x11");
+my ($count)=("x3");
+my ($Idx_ctr,$Idx_ctr_x,$Val_in,$Mask_64)=("w9","x9","x10","x11");
 my ($Mask)=("v3");
 my ($Ra,$Rb,$Rc,$Rd,$Re,$Rf)=map("v$_",(16..21));
 my ($T0a,$T0b,$T0c,$T0d,$T0e,$T0f)=map("v$_",(22..27));
@@ -1464,11 +1465,13 @@ $code.=<<___;
 
 
 ////////////////////////////////////////////////////////////////////////
-// void ecp_nistz384_select_w6(uint64_t *val, uint64_t *in_t, int index);
-.globl	ecp_nistz384_select_w6
-.type	ecp_nistz384_select_w6,%function
+// void ecp_nistz384_select_affine(P384_POINT_AFFINE *val,
+//                                 const P384_POINT_AFFINE *in_t,
+//                                 int index, size_t count);
+.globl	ecp_nistz384_select_affine
+.type	ecp_nistz384_select_affine,%function
 .align	4
-ecp_nistz384_select_w6:
+ecp_nistz384_select_affine:
     AARCH64_VALID_CALL_TARGET
 
     // $Val_in := $val
@@ -1484,10 +1487,11 @@ ecp_nistz384_select_w6:
     movi    $Re.16b, #0
     movi    $Rf.16b, #0
 
-.Lselect_w6_loop:
-    // Loop 32 times.
+.Lselect_affine_loop:
+    // Loop $count times.
 
-    // Increment index (loop counter); tested at the end of the loop
+    // Increment index (loop counter); tested at the end of the loop.
+    // Writing $Idx_ctr zero-extends into $Idx_ctr_x.
     add $Idx_ctr, $Idx_ctr, #1
 
     // [$T0a-$T0f] := Load a (2*384-bit = 6*128-bit) table entry starting at $in_t
@@ -1515,15 +1519,16 @@ ecp_nistz384_select_w6:
     bit     $Re.16b, $T0e.16b, $Mask.16b
     bit     $Rf.16b, $T0f.16b, $Mask.16b
 
-    // If bit #5 is not 0 (i.e. idx_ctr < 32) loop back
-    tbz    $Idx_ctr, #5, .Lselect_w6_loop
+    // Loop while $Idx_ctr_x < $count.
+    cmp     $Idx_ctr_x, $count
+    b.lo    .Lselect_affine_loop
 
     // Write [$Ra-$Rf] to memory at the output pointer
     st1     {$Ra.2d, $Rb.2d, $Rc.2d, $Rd.2d}, [$Val_in],#64
     st1     {$Re.2d, $Rf.2d}, [$Val_in]
 
 	ret
-.size	ecp_nistz384_select_w6,.-ecp_nistz384_select_w6
+.size	ecp_nistz384_select_affine,.-ecp_nistz384_select_affine
 ___
 }
 

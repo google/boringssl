@@ -101,20 +101,21 @@ DECLARE_ASM_FUNCTION(void, ecp_nistz384_select_w5,
                      (P384_POINT * val, const P384_POINT in_t[16], int index))
 #endif
 
-// ecp_nistz384_select_w6 sets `*val` to `in_t[index-1]` if 1 <= `index` <= 32
-// and all zeros (the point at infinity) if `index` is 0. This is done in
-// constant time.
+// ecp_nistz384_select_affine sets `*val` to `in_t[index-1]` if
+// 1 <= `index` <= `count` and all zeros (the point at infinity) if `index` is
+// 0. This is done in constant time. `in_t` must be 32-byte aligned, and `count`
+// must be a positive even integer (at most INT_MAX).
 #if defined(OPENSSL_X86_64)
-DECLARE_ASM_FUNCTION(void, ecp_nistz384_select_w6_nohw,
-                     (P384_POINT_AFFINE * val, const P384_POINT_AFFINE in_t[32],
-                      int index))
-DECLARE_ASM_FUNCTION(void, ecp_nistz384_select_w6_avx2,
-                     (P384_POINT_AFFINE * val, const P384_POINT_AFFINE in_t[32],
-                      int index))
+DECLARE_ASM_FUNCTION(void, ecp_nistz384_select_affine_nohw,
+                     (P384_POINT_AFFINE * val, const P384_POINT_AFFINE *in_t,
+                      int index, size_t count))
+DECLARE_ASM_FUNCTION(void, ecp_nistz384_select_affine_avx2,
+                     (P384_POINT_AFFINE * val, const P384_POINT_AFFINE *in_t,
+                      int index, size_t count))
 #else
-DECLARE_ASM_FUNCTION(void, ecp_nistz384_select_w6,
-                     (P384_POINT_AFFINE * val, const P384_POINT_AFFINE in_t[32],
-                      int index))
+DECLARE_ASM_FUNCTION(void, ecp_nistz384_select_affine,
+                     (P384_POINT_AFFINE * val, const P384_POINT_AFFINE *in_t,
+                      int index, size_t count))
 #endif
 
 // ecp_nistz384_point_double sets `r` to `a` doubled.
