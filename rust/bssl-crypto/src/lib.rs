@@ -461,9 +461,7 @@ where
 {
     let mut ret = Vec::with_capacity(max_output);
     let out = ret.spare_capacity_mut();
-    let out_buf = out
-        .get_mut(0)
-        .map_or(core::ptr::null_mut(), |x| x.as_mut_ptr());
+    let out_buf = out.as_mut_ffi_ptr();
 
     let num_written = func(out_buf)?;
     assert!(num_written <= ret.capacity());
