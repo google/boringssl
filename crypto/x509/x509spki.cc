@@ -12,6 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+#include <limits.h>
+#include <stdint.h>
 #include <string.h>
 
 #include <openssl/base64.h>
@@ -19,73 +21,70 @@
 #include <openssl/mem.h>
 #include <openssl/x509.h>
 
-int NETSCAPE_SPKI_set_pubkey(NETSCAPE_SPKI *x, const EVP_PKEY *pkey) {
-  if ((x == nullptr) || (x->spkac == nullptr)) {
+#include "../mem_internal.h"
+
+
+using namespace bssl;
+
+int NETSCAPE_SPKI_set_pubkey(NETSCAPE_SPKI *spki, const EVP_PKEY *pkey) {
+  if (spki == nullptr || spki->spkac == nullptr) {
     return 0;
   }
-  return (X509_PUBKEY_set(&(x->spkac->pubkey), pkey));
+  return X509_PUBKEY_set(&spki->spkac->pubkey, pkey);
 }
 
-EVP_PKEY *NETSCAPE_SPKI_get_pubkey(const NETSCAPE_SPKI *x) {
-  if ((x == nullptr) || (x->spkac == nullptr)) {
+EVP_PKEY *NETSCAPE_SPKI_get_pubkey(const NETSCAPE_SPKI *spki) {
+  if (spki == nullptr || spki->spkac == nullptr) {
     return nullptr;
   }
-  return (X509_PUBKEY_get(x->spkac->pubkey));
+  return X509_PUBKEY_get(spki->spkac->pubkey);
 }
-
-// Load a Netscape SPKI from a base64 encoded string
 
 NETSCAPE_SPKI *NETSCAPE_SPKI_b64_decode(const char *str, ossl_ssize_t len) {
-  unsigned char *spki_der;
-  const unsigned char *p;
+  size_t str_len = len <= 0 ? strlen(str) : static_cast<size_t>(len);
   size_t spki_len;
-  NETSCAPE_SPKI *spki;
-  if (len <= 0) {
-    len = strlen(str);
-  }
-  if (!EVP_DecodedLength(&spki_len, len)) {
+  if (!EVP_DecodedLength(&spki_len, str_len)) {
     OPENSSL_PUT_ERROR(X509, X509_R_BASE64_DECODE_ERROR);
     return nullptr;
   }
-  if (!(spki_der = reinterpret_cast<uint8_t *>(OPENSSL_malloc(spki_len)))) {
+  Array<uint8_t> spki_der;
+  if (!spki_der.InitForOverwrite(spki_len)) {
     return nullptr;
   }
-  if (!EVP_DecodeBase64(spki_der, &spki_len, spki_len, (const uint8_t *)str,
-                        len)) {
+  if (!EVP_DecodeBase64(spki_der.data(), &spki_len, spki_der.size(),
+                        reinterpret_cast<const uint8_t *>(str), str_len)) {
     OPENSSL_PUT_ERROR(X509, X509_R_BASE64_DECODE_ERROR);
-    OPENSSL_free(spki_der);
     return nullptr;
   }
-  p = spki_der;
-  spki = d2i_NETSCAPE_SPKI(nullptr, &p, spki_len);
-  OPENSSL_free(spki_der);
-  return spki;
-}
-
-// Generate a base64 encoded string from an SPKI
-
-char *NETSCAPE_SPKI_b64_encode(const NETSCAPE_SPKI *spki) {
-  unsigned char *der_spki, *p;
-  char *b64_str;
-  size_t b64_len;
-  int der_len;
-  der_len = i2d_NETSCAPE_SPKI(spki, nullptr);
-  if (!EVP_EncodedLength(&b64_len, der_len)) {
+  if (spki_len > static_cast<size_t>(LONG_MAX)) {
     OPENSSL_PUT_ERROR(X509, ERR_R_OVERFLOW);
     return nullptr;
   }
-  der_spki = reinterpret_cast<uint8_t *>(OPENSSL_malloc(der_len));
-  if (der_spki == nullptr) {
+  const uint8_t *p = spki_der.data();
+  return d2i_NETSCAPE_SPKI(nullptr, &p, static_cast<long>(spki_len));
+}
+
+char *NETSCAPE_SPKI_b64_encode(const NETSCAPE_SPKI *spki) {
+  uint8_t *der_spki = nullptr;
+  int der_len = i2d_NETSCAPE_SPKI(spki, &der_spki);
+  if (der_len < 0) {
     return nullptr;
   }
-  b64_str = reinterpret_cast<char *>(OPENSSL_malloc(b64_len));
-  if (b64_str == nullptr) {
-    OPENSSL_free(der_spki);
+  UniquePtr<uint8_t> free_der_spki(der_spki);
+
+  size_t b64_len;
+  if (!EVP_EncodedLength(&b64_len, static_cast<size_t>(der_len))) {
+    OPENSSL_PUT_ERROR(X509, ERR_R_OVERFLOW);
     return nullptr;
   }
-  p = der_spki;
-  i2d_NETSCAPE_SPKI(spki, &p);
-  EVP_EncodeBlock((unsigned char *)b64_str, der_spki, der_len);
-  OPENSSL_free(der_spki);
-  return b64_str;
+  Array<char> b64_str;
+  if (!b64_str.InitForOverwrite(b64_len)) {
+    return nullptr;
+  }
+  EVP_EncodeBlock(reinterpret_cast<uint8_t *>(b64_str.data()), der_spki,
+                  static_cast<size_t>(der_len));
+  char *ret;
+  size_t unused;
+  b64_str.Release(&ret, &unused);
+  return ret;
 }
