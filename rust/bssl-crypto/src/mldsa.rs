@@ -311,13 +311,13 @@ impl PublicKey44 {
 
     /// Start a pre-hashing operation using this public key.
     pub fn prehash(&self) -> Prehash44 {
-        unsafe {
+        Prehash44(unsafe {
             // Safety: `self.0` is the correct size via the type system and
             // is fully written if this function returns 1.
-            initialized_struct(|prehash: *mut Prehash44| {
+            initialized_struct(|prehash| {
                 let ok = bssl_sys::MLDSA44_prehash_init(
-                    &mut (*prehash).0,
-                    &*self.0,
+                    prehash,
+                    &raw const *self.0,
                     core::ptr::null(),
                     0,
                 );
@@ -325,7 +325,7 @@ impl PublicKey44 {
                 // used here.
                 assert_eq!(ok, 1);
             })
-        }
+        })
     }
 }
 
@@ -592,13 +592,13 @@ impl PublicKey65 {
 
     /// Start a pre-hashing operation using this public key.
     pub fn prehash(&self) -> Prehash65 {
-        unsafe {
+        Prehash65(unsafe {
             // Safety: `self.0` is the correct size via the type system and
             // is fully written if this function returns 1.
-            initialized_struct(|prehash: *mut Prehash65| {
+            initialized_struct(|prehash| {
                 let ok = bssl_sys::MLDSA65_prehash_init(
-                    &mut (*prehash).0,
-                    &*self.0,
+                    prehash,
+                    &raw const *self.0,
                     core::ptr::null(),
                     0,
                 );
@@ -606,7 +606,7 @@ impl PublicKey65 {
                 // used here.
                 assert_eq!(ok, 1);
             })
-        }
+        })
     }
 }
 
@@ -873,13 +873,13 @@ impl PublicKey87 {
 
     /// Start a pre-hashing operation using this public key.
     pub fn prehash(&self) -> Prehash87 {
-        unsafe {
+        Prehash87(unsafe {
             // Safety: `self.0` is the correct size via the type system and
             // is fully written if this function returns 1.
-            initialized_struct(|prehash: *mut Prehash87| {
+            initialized_struct(|prehash| {
                 let ok = bssl_sys::MLDSA87_prehash_init(
-                    &mut (*prehash).0,
-                    &*self.0,
+                    prehash,
+                    &raw const *self.0,
                     core::ptr::null(),
                     0,
                 );
@@ -887,7 +887,7 @@ impl PublicKey87 {
                 // used here.
                 assert_eq!(ok, 1);
             })
-        }
+        })
     }
 }
 
