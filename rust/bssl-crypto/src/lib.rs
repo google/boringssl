@@ -365,7 +365,7 @@ unsafe fn initialized_boxed_struct<T, F>(init: F) -> Box<T>
 where
     F: FnOnce(*mut T),
 {
-    let mut out_uninit = Box::new(MaybeUninit::<T>::uninit());
+    let mut out_uninit = Box::<T>::new_uninit();
     init(out_uninit.as_mut_ptr());
     unsafe { out_uninit.assume_init() }
 }
@@ -380,7 +380,7 @@ unsafe fn initialized_boxed_struct_fallible<T, F>(init: F) -> Option<Box<T>>
 where
     F: FnOnce(*mut T) -> bool,
 {
-    let mut out_uninit = Box::new(MaybeUninit::<T>::uninit());
+    let mut out_uninit = Box::<T>::new_uninit();
     if init(out_uninit.as_mut_ptr()) {
         Some(unsafe { out_uninit.assume_init() })
     } else {
