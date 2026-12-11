@@ -302,7 +302,7 @@ bool Prover::GenerateShare(Span<uint8_t> out_share) {
   }
 
   EC_JACOBIAN X_j;
-  group->meth->add(group, &X_j, &l, &r);
+  ec_point_add(group, &X_j, &l, &r);
   if (!ec_jacobian_to_affine(group, &X_, &X_j)) {
     OPENSSL_PUT_ERROR(CRYPTO, ERR_R_INTERNAL_ERROR);
     return false;
@@ -351,7 +351,7 @@ bool Prover::ComputeConfirmation(Span<uint8_t> out_confirm,
   ec_affine_to_jacobian(group, &Y_j, &Y);
 
   EC_JACOBIAN t;
-  group->meth->add(group, &t, &Y_j, &r);
+  ec_point_add(group, &t, &Y_j, &r);
 
   EC_JACOBIAN tmp;
   EC_AFFINE Z, V;
@@ -429,7 +429,7 @@ bool Verifier::ProcessProverShare(Span<uint8_t> out_share,
 
   EC_JACOBIAN Y_j;
   EC_AFFINE Y;
-  group->meth->add(group, &Y_j, &l, &r);
+  ec_point_add(group, &Y_j, &l, &r);
   if (!ec_jacobian_to_affine(group, &Y, &Y_j)) {
     OPENSSL_PUT_ERROR(CRYPTO, ERR_R_INTERNAL_ERROR);
     return false;
@@ -452,7 +452,7 @@ bool Verifier::ProcessProverShare(Span<uint8_t> out_share,
 
   EC_JACOBIAN X_j, T;
   ec_affine_to_jacobian(group, &X_j, &X);
-  group->meth->add(group, &T, &X_j, &r2);
+  ec_point_add(group, &T, &X_j, &r2);
 
   // TODO(crbug.com/383778231): The two affine conversions could be batched
   // together.

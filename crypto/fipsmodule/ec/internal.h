@@ -324,6 +324,10 @@ int ec_point_set_affine_coordinates(const EC_GROUP *group, EC_AFFINE *out,
 int ec_point_set_compressed_coordinates(const EC_GROUP *group, EC_AFFINE *out,
                                         const EC_FELEM *x, crypto_word_t y_bit);
 
+// ec_point_add sets `r` to `a` + `b`.
+void ec_point_add(const EC_GROUP *group, EC_JACOBIAN *r, const EC_JACOBIAN *a,
+                  const EC_JACOBIAN *b);
+
 // ec_point_mul_no_self_test does the same as `EC_POINT_mul`, but doesn't try to
 // run the self-test first. This is for use in the self tests themselves, to
 // prevent an infinite loop.

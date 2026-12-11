@@ -356,7 +356,7 @@ int sswu_and_add(const EC_GROUP *group, const EC_FELEM *Z, const EC_FELEM *c2,
   map_to_curve_simple_swu(group, Z, c1, num_c1, c2, &Q0, u0);
   map_to_curve_simple_swu(group, Z, c1, num_c1, c2, &Q1, u1);
 
-  group->meth->add(group, out, &Q0, &Q1);  // R = Q0 + Q1
+  ec_point_add(group, out, &Q0, &Q1);  // R = Q0 + Q1
   // All our curves have cofactor one, so `clear_cofactor` is a no-op.
   return 1;
 }

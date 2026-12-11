@@ -607,7 +607,6 @@ EC_SCALAR ToScalar(const Words &a) {
 
 TEST(P384_NistzTest, BoothWindows) {
   const EC_GROUP *group = EC_group_p384();
-  const EC_METHOD *ref = EC_GFp_mont_method();
   ASSERT_EQ(group->meth, EC_GFp_nistz384_method());
   std::vector<Words> inputs;
   ASSERT_NO_FATAL_FAILURE(MakeInputs(&group->order.N, inputs));
@@ -649,7 +648,7 @@ TEST(P384_NistzTest, BoothWindows) {
   const EC_SCALAR zero = {};
   const EC_SCALAR seven = {{7}};
   EC_JACOBIAN p;
-  ref->mul_base(group, &p, &seven);
+  ec_GFp_mont_mul_base(group, &p, &seven);
   for (size_t i = 0; i < inputs.size(); i++) {
     SCOPED_TRACE(i);
     const EC_SCALAR s = ToScalar(inputs[i]);
@@ -657,25 +656,25 @@ TEST(P384_NistzTest, BoothWindows) {
     CONSTTIME_SECRET(secret_s.words, sizeof(secret_s.words));
 
     EC_JACOBIAN base, arbitrary, expected, out;
-    ref->mul_base(group, &base, &s);
-    group->meth->mul_base(group, &out, &secret_s);
+    ec_GFp_mont_mul_base(group, &base, &s);
+    ASSERT_TRUE(ec_point_mul_scalar_base(group, &out, &secret_s));
     CONSTTIME_DECLASSIFY(&out, sizeof(out));
     EXPECT_TRUE(ec_GFp_simple_points_equal(group, &base, &out));
 
-    ref->mul(group, &arbitrary, &p, &s);
+    ec_GFp_mont_mul(group, &arbitrary, &p, &s);
     out = p;
-    group->meth->mul(group, &out, &out, &secret_s);
+    ASSERT_TRUE(ec_point_mul_scalar(group, &out, &out, &secret_s));
     CONSTTIME_DECLASSIFY(&out, sizeof(out));
     EXPECT_TRUE(ec_GFp_simple_points_equal(group, &arbitrary, &out));
 
-    ref->add(group, &expected, &base, &arbitrary);
-    group->meth->mul_public(group, &out, &s, &p, &s);
+    ec_GFp_mont_add(group, &expected, &base, &arbitrary);
+    ASSERT_TRUE(ec_point_mul_scalar_public(group, &out, &s, &p, &s));
     EXPECT_TRUE(ec_GFp_simple_points_equal(group, &expected, &out));
 
     // Also test mul_public with one zero scalar.
-    group->meth->mul_public(group, &out, &zero, &p, &s);
+    ASSERT_TRUE(ec_point_mul_scalar_public(group, &out, &zero, &p, &s));
     EXPECT_TRUE(ec_GFp_simple_points_equal(group, &arbitrary, &out));
-    group->meth->mul_public(group, &out, &s, &p, &zero);
+    ASSERT_TRUE(ec_point_mul_scalar_public(group, &out, &s, &p, &zero));
     EXPECT_TRUE(ec_GFp_simple_points_equal(group, &base, &out));
   }
 }
