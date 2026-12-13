@@ -1125,26 +1125,20 @@ inline int scalar_decode_signed<13, (1u << 12)>(scalar *out,
 template <>
 inline int scalar_decode_signed<18, (1u << 17)>(scalar *out,
                                                 const uint8_t in[576]) {
-  static const uint32_t kMax = 1u << 17;
+  static constexpr uint32_t kMax = 1u << 17;
+  static constexpr uint32_t k18Bits = (1u << 18) - 1;
 
   static_assert(kDegree % 4 == 0, "kDegree must be a multiple of 4");
   for (int i = 0; i < kDegree / 4; i++) {
-    uint32_t a = uint32_t{in[9 * i]} | (uint32_t{in[9 * i + 1]} << 8) |
-                 ((uint32_t{in[9 * i + 2]} & 0x3) << 16);
-    uint32_t b = (uint32_t{in[9 * i + 2]} >> 2) |
-                 (uint32_t{in[9 * i + 3]} << 6) |
-                 ((uint32_t{in[9 * i + 4]} & 0xf) << 14);
-    uint32_t c = (uint32_t{in[9 * i + 4]} >> 4) |
-                 (uint32_t{in[9 * i + 5]} << 4) |
-                 ((uint32_t{in[9 * i + 6]} & 0x3f) << 12);
-    uint32_t d = (uint32_t{in[9 * i + 6]} >> 6) |
-                 (uint32_t{in[9 * i + 7]} << 2) |
-                 (uint32_t{in[9 * i + 8]} << 10);
-
-    out->c[i * 4] = mod_sub(kMax, a);
-    out->c[i * 4 + 1] = mod_sub(kMax, b);
-    out->c[i * 4 + 2] = mod_sub(kMax, c);
-    out->c[i * 4 + 3] = mod_sub(kMax, d);
+    uint64_t lo = CRYPTO_load_u64_le(&in[9 * i]);
+    uint8_t hi = in[9 * i + 8];
+    out->c[i * 4] = mod_sub(kMax, static_cast<uint32_t>(lo) & k18Bits);
+    out->c[i * 4 + 1] =
+        mod_sub(kMax, static_cast<uint32_t>(lo >> 18) & k18Bits);
+    out->c[i * 4 + 2] =
+        mod_sub(kMax, static_cast<uint32_t>(lo >> 36) & k18Bits);
+    out->c[i * 4 + 3] =
+        mod_sub(kMax, static_cast<uint32_t>(lo >> 54) | (uint32_t{hi} << 10));
   }
   return 1;
 }
