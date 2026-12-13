@@ -326,34 +326,6 @@ inline uint32_t reduce_from_u32(uint32_t x) {
   return reduce_once((hi << 13) - hi + lo);
 }
 
-// Returns the absolute value in constant time, interpreting the high bit as a
-// sign bit.
-inline uint32_t abs_signed(uint32_t x) {
-  // return is_negative(x) ? -x : x;
-  uint32_t mask = 0u - (x >> 31);
-  return constant_time_select_32(mask, 0u - x, x);
-}
-
-// Returns the absolute value modulo kPrime.
-inline uint32_t abs_mod_prime(uint32_t x) {
-  declassify_assert(x < kPrime);
-  // return x <= kHalfPrime ? x : kPrime - x;
-  uint32_t mask = x - kHalfPrime - 1;
-  mask = 0u - (mask >> 31);
-  return constant_time_select_32(mask, x, kPrime - x);
-}
-
-// Returns the maximum of two values in constant time. Each value must be less
-// than kPrime.
-inline uint32_t maximum_reduced(uint32_t x, uint32_t y) {
-  declassify_assert(x < kPrime);
-  declassify_assert(y < kPrime);
-  // return x < y ? y : x;
-  uint32_t mask = x - y;
-  mask = 0u - (mask >> 31);
-  return constant_time_select_32(mask, y, x);
-}
-
 inline uint32_t mod_sub(uint32_t a, uint32_t b) {
   declassify_assert(a < kPrime);
   declassify_assert(b < kPrime);
@@ -728,20 +700,6 @@ inline void scalar_low_bits(scalar *out, const scalar *in) {
   }
 }
 
-inline void scalar_max(uint32_t *max, const scalar *s) {
-  for (int i = 0; i < kDegree; i++) {
-    uint32_t abs = abs_mod_prime(s->c[i]);
-    *max = maximum_reduced(*max, abs);
-  }
-}
-
-inline void scalar_max_signed(uint32_t *max, const scalar *s) {
-  for (int i = 0; i < kDegree; i++) {
-    uint32_t abs = abs_signed(s->c[i]);
-    *max = maximum_reduced(*max, abs);
-  }
-}
-
 template <int K>
 inline void scalar_make_hint(scalar *out, const scalar *ct0, const scalar *cs2,
                              const scalar *w) {
@@ -787,22 +745,41 @@ inline void vector_low_bits(vector<K> *out, const vector<K> *in) {
   }
 }
 
+// Returns 0xff..f in constant time if any x in `a` (0 <= x < kPrime) has
+// centered magnitude mod kPrime >= `bound`, i.e. bound <= x <= kPrime - bound,
+// and 0 otherwise.
 template <int X>
-inline uint32_t vector_max(const vector<X> *a) {
-  uint32_t max = 0;
+inline crypto_word_t vector_exceeds_norm(const vector<X> *a, uint32_t bound) {
+  assert(bound >= 1 && bound <= kHalfPrime);
+  const uint32_t lo = bound - 1;
+  const uint32_t hi = kPrime - bound + 1;
+  uint32_t bad = 0;
   for (int i = 0; i < X; i++) {
-    scalar_max(&max, &a->v[i]);
+    for (int j = 0; j < kDegree; j++) {
+      uint32_t x = a->v[i].c[j];
+      declassify_assert(x < kPrime);
+      bad |= (lo - x) & (x - hi);
+    }
   }
-  return max;
+  return crypto_word_t{0} - (bad >> 31);
 }
 
+// Returns 0xff..f in constant time if any signed x in `a` (|x| < kPrime) has
+// |x| >= `bound`, and 0 otherwise.
 template <int X>
-inline uint32_t vector_max_signed(const vector<X> *a) {
-  uint32_t max = 0;
+inline crypto_word_t vector_exceeds_norm_signed(const vector<X> *a,
+                                                uint32_t bound) {
+  assert(bound >= 1 && bound <= kHalfPrime);
+  const uint32_t limit = bound - 1;
+  uint32_t bad = 0;
   for (int i = 0; i < X; i++) {
-    scalar_max_signed(&max, &a->v[i]);
+    for (int j = 0; j < kDegree; j++) {
+      uint32_t x = a->v[i].c[j];
+      declassify_assert(x < kPrime || (0u - x) < kPrime);
+      bad |= (limit - x) | (limit + x);
+    }
   }
-  return max;
+  return crypto_word_t{0} - (bad >> 31);
 }
 
 // The input vector contains only zeroes and ones.
@@ -2179,13 +2156,13 @@ inline int mldsa_sign_mu_no_self_test(
     // https://pq-crystals.org/dilithium/data/dilithium-specification-round3.pdf
     // describes this leak as OK. Note we leak less than what is described by
     // the paper; we do not reveal which coefficient violated the bound, and
-    // we hide which of the `z_max` or `r0_max` bound failed. See also
+    // we hide which of the `z` or `r0` bound failed. See also
     // https://boringssl-review.googlesource.com/c/boringssl/+/67747/comment/2bbab0fa_d241d35a/
-    uint32_t z_max = vector_max(&values->sign.z);
-    uint32_t r0_max = vector_max_signed(r0);
-    if (constant_time_declassify_w(
-            constant_time_ge_w(z_max, gamma1<K>() - beta<K>()) |
-            constant_time_ge_w(r0_max, gamma2<K>() - beta<K>()))) {
+    crypto_word_t z_bad =
+        vector_exceeds_norm(&values->sign.z, gamma1<K>() - beta<K>());
+    crypto_word_t r0_bad =
+        vector_exceeds_norm_signed(r0, gamma2<K>() - beta<K>());
+    if (constant_time_declassify_w(z_bad | r0_bad)) {
 #if defined(BORINGSSL_FIPS_BREAK_TESTS)
       // In order to show that our self-tests trigger both restart cases in
       // this loop, printf-logging is added when built in break-test mode.
@@ -2200,9 +2177,9 @@ inline int mldsa_sign_mu_no_self_test(
     vector_make_hint(&values->sign.h, ct0, &values->cs2, &values->w);
 
     // See above.
-    uint32_t ct0_max = vector_max(ct0);
+    crypto_word_t ct0_bad = vector_exceeds_norm(ct0, gamma2<K>());
     size_t h_ones = vector_count_ones(&values->sign.h);
-    if (constant_time_declassify_w(constant_time_ge_w(ct0_max, gamma2<K>()) |
+    if (constant_time_declassify_w(ct0_bad |
                                    constant_time_lt_w(omega<K>(), h_ones))) {
 #if defined(BORINGSSL_FIPS_BREAK_TESTS)
       // In order to show that our self-tests trigger both restart cases in
@@ -2367,8 +2344,7 @@ inline int mldsa_verify_mu_no_self_test(
   BORINGSSL_keccak_absorb(&keccak_ctx, w1_encoded, w1_bytes<K>());
   BORINGSSL_keccak_squeeze(&keccak_ctx, c_tilde, 2 * lambda_bytes<K>());
 
-  uint32_t z_max = vector_max(&values->sign.z);
-  return z_max < static_cast<uint32_t>(gamma1<K>() - beta<K>()) &&
+  return !vector_exceeds_norm(&values->sign.z, gamma1<K>() - beta<K>()) &&
          OPENSSL_memcmp(c_tilde, values->sign.c_tilde, 2 * lambda_bytes<K>()) ==
              0;
 }
