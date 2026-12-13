@@ -2091,6 +2091,8 @@ inline int mldsa_sign_mu_no_self_test(
   // limited amount of stack.
   struct Values {
     enum { kAllowUniquePtr = true };
+    Values() {}
+
     signature<K, L> sign;
     matrix<K, L> a_ntt;
     vector<L> y;
@@ -2289,6 +2291,8 @@ inline int mldsa_verify_mu_no_self_test(
   // limited amount of stack.
   struct Values {
     enum { kAllowUniquePtr = true };
+    Values() {}
+
     signature<K, L> sign;
     matrix<K, L> a_ntt;
     vector<L> z_ntt;
