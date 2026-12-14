@@ -347,10 +347,10 @@ bcm_infallible bssl::BCM_rand_bytes_with_additional_data(
   const uint64_t fork_generation = CRYPTO_get_fork_generation();
   const int fork_unsafe_buffering = rand_fork_unsafe_buffering_enabled();
 
-  // Additional data is mixed into every CTR-DRBG call to protect, as best we
-  // can, against forks & VM clones. We do not over-read this information and
-  // don't reseed with it so, from the point of view of FIPS, this doesn't
-  // provide “prediction resistance”. But, in practice, it does.
+  // Additional data is mixed into every CTR-DRBG call to protect against the
+  // application calling `fork`. We do not over-read this information and don't
+  // reseed with it so, from the point of view of FIPS, this doesn't provide
+  // “prediction resistance”. But, in practice, it does.
   uint8_t additional_data[32];
   // Intel chips have fast RDRAND instructions while, in other cases, RDRAND can
   // be _slower_ than a system call.
