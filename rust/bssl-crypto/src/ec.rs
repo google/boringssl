@@ -19,7 +19,7 @@
 // This module is substantially internal-only and is only public for the
 // [`Curve`] trait, which is shared by ECDH and ECDSA.
 
-use crate::{cbb_to_buffer, parse_with_cbs, scoped, sealed, Buffer, FfiSlice};
+use crate::{Buffer, FfiSlice, cbb_to_buffer, parse_with_cbs, scoped, sealed};
 use alloc::{fmt::Debug, vec::Vec};
 use core::ptr::{null, null_mut};
 

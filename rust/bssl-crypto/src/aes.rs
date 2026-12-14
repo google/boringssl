@@ -42,7 +42,7 @@
 //! in nearly every case. See the `aead` crate for usable encryption and
 //! decryption primitives.
 
-use crate::{initialized_struct_fallible, FfiMutSlice, FfiSlice};
+use crate::{FfiMutSlice, FfiSlice, initialized_struct_fallible};
 use core::ffi::c_uint;
 
 /// AES block size in bytes.

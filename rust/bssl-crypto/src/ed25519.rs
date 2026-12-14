@@ -35,7 +35,7 @@
 //! ```
 
 use crate::{
-    cbb_to_buffer, scoped, with_output_array, Buffer, FfiMutSlice, FfiSlice, InvalidSignatureError,
+    Buffer, FfiMutSlice, FfiSlice, InvalidSignatureError, cbb_to_buffer, scoped, with_output_array,
 };
 
 /// The length in bytes of an Ed25519 public key.
@@ -303,8 +303,7 @@ impl PublicKey {
 #[cfg(test)]
 mod test {
     use super::*;
-    use crate::digest::Sha512;
-    use crate::test_helpers;
+    use crate::{digest::Sha512, test_helpers};
 
     #[test]
     fn gen_roundtrip() {
@@ -330,10 +329,12 @@ mod test {
         assert_eq!(pub_key.as_bytes(), pub_key_from_der.as_bytes());
         assert!(pub_key_from_der.verify(&msg, &sig).is_ok());
 
-        assert!(PublicKey::from_der_subject_public_key_info(
-            &pub_key_from_der.as_bytes()[0..PUBLIC_KEY_LEN / 2]
-        )
-        .is_none());
+        assert!(
+            PublicKey::from_der_subject_public_key_info(
+                &pub_key_from_der.as_bytes()[0..PUBLIC_KEY_LEN / 2]
+            )
+            .is_none()
+        );
 
         assert!(PublicKey::from_der_subject_public_key_info(b"").is_none());
     }
@@ -341,7 +342,9 @@ mod test {
     #[test]
     fn der_subject_public_key_info_wrong_type() {
         // This is an X25519 key, not an Ed25519 key.
-        let spki = test_helpers::decode_hex_into_vec("302a300506032b656e032100e6db6867583030db3594c1a424b15f7c726624ec26b3353b10a903a6d0ab1c4c");
+        let spki = test_helpers::decode_hex_into_vec(
+            "302a300506032b656e032100e6db6867583030db3594c1a424b15f7c726624ec26b3353b10a903a6d0ab1c4c",
+        );
         // `from_der_subject_public_key_info` should reject it.
         assert!(PublicKey::from_der_subject_public_key_info(&spki).is_none());
     }
@@ -356,7 +359,9 @@ mod test {
             "9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60",
         );
         let msg = [0u8; 0];
-        let sig_expected  = test_helpers::decode_hex("e5564300c360ac729086e2cc806e828a84877f1eb8e5d974d873e065224901555fb8821590a33bacc61e39701cf9b46bd25bf5f0595bbe24655141438e7a100b");
+        let sig_expected = test_helpers::decode_hex(
+            "e5564300c360ac729086e2cc806e828a84877f1eb8e5d974d873e065224901555fb8821590a33bacc61e39701cf9b46bd25bf5f0595bbe24655141438e7a100b",
+        );
         let kp = PrivateKey::from_seed(&seed);
         let sig = kp.sign(&msg);
         assert_eq!(sig_expected, sig);
@@ -376,7 +381,9 @@ mod test {
             "9acad959d216212d789a119252ebfe0c96512a23c73bd9f3b202292d6916a738",
         );
         let msg: [u8; 14] = test_helpers::decode_hex("55c7fa434f5ed8cdec2b7aeac173");
-        let sig_expected  = test_helpers::decode_hex("6ee3fe81e23c60eb2312b2006b3b25e6838e02106623f844c44edb8dafd66ab0671087fd195df5b8f58a1d6e52af42908053d55c7321010092748795ef94cf06");
+        let sig_expected = test_helpers::decode_hex(
+            "6ee3fe81e23c60eb2312b2006b3b25e6838e02106623f844c44edb8dafd66ab0671087fd195df5b8f58a1d6e52af42908053d55c7321010092748795ef94cf06",
+        );
         let kp = PrivateKey::from_seed(&sk);
 
         let sig = kp.sign(&msg);
@@ -400,7 +407,9 @@ mod test {
         let mut ctx = Sha512::new();
         ctx.update(&msg);
         let sha512_digest = ctx.digest();
-        let sig_expected = test_helpers::decode_hex("98a70222f0b8121aa9d30f813d683f809e462b469c7ff87639499bb94e6dae4131f85042463c2a355a2003d062adf5aaa10b8c61e636062aaad11c2a26083406");
+        let sig_expected = test_helpers::decode_hex(
+            "98a70222f0b8121aa9d30f813d683f809e462b469c7ff87639499bb94e6dae4131f85042463c2a355a2003d062adf5aaa10b8c61e636062aaad11c2a26083406",
+        );
         let kp = PrivateKey::from_seed(&sk);
 
         let sig = kp.sign_prehashed(&[], &sha512_digest).unwrap();
@@ -421,16 +430,21 @@ mod test {
 
         let context = [0u8; 255]; // Maximum allowed context length.
         let sig = kp.sign_prehashed(&context, &sha512_digest).unwrap();
-        assert!(pub_key
-            .verify_prehashed(&context, &sha512_digest, &sig)
-            .is_ok());
+        assert!(
+            pub_key
+                .verify_prehashed(&context, &sha512_digest, &sig)
+                .is_ok()
+        );
 
         let too_long_context = [0u8; 256];
-        assert!(kp
-            .sign_prehashed(&too_long_context, &sha512_digest)
-            .is_none());
-        assert!(pub_key
-            .verify_prehashed(&too_long_context, &sha512_digest, &sig)
-            .is_err());
+        assert!(
+            kp.sign_prehashed(&too_long_context, &sha512_digest)
+                .is_none()
+        );
+        assert!(
+            pub_key
+                .verify_prehashed(&too_long_context, &sha512_digest, &sig)
+                .is_err()
+        );
     }
 }

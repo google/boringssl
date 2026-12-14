@@ -37,8 +37,12 @@
 //! ```
 
 use crate::{
-    ec::{self, Group},
-    with_output_vec, Buffer,
+    Buffer,
+    ec::{
+        self,
+        Group, //
+    },
+    with_output_vec, //
 };
 use alloc::vec::Vec;
 use core::marker::PhantomData;

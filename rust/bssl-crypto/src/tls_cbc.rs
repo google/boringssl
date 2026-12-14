@@ -36,7 +36,7 @@ use alloc::boxed::Box;
 use core::mem::MaybeUninit;
 
 use crate::{
-    aead::InvalidCiphertext, initialized_boxed_struct_fallible, FfiMutSlice, FfiSlice, FromFfiSlice,
+    FfiMutSlice, FfiSlice, FromFfiSlice, aead::InvalidCiphertext, initialized_boxed_struct_fallible,
 };
 
 /// Length in bytes of the TLS additional authenticated data (`8`-byte sequence
@@ -402,9 +402,11 @@ mod test {
         let mut opener128 = Aes128CbcSha1Opener::new(&key128);
 
         let mut short_buf = [MaybeUninit::uninit(); 8];
-        assert!(sealer128
-            .seal(&iv, plaintext, &ad, &mut short_buf)
-            .is_none());
+        assert!(
+            sealer128
+                .seal(&iv, plaintext, &ad, &mut short_buf)
+                .is_none()
+        );
 
         let mut uninit_buf = alloc::vec![MaybeUninit::uninit(); plaintext.len() + MAX_OVERHEAD];
         let mut buf = sealer128

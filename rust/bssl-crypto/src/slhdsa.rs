@@ -46,7 +46,7 @@
 //! assert!(public_key.verify_with_context(message, &signature2, context).is_ok());
 //! ```
 
-use crate::{with_output_vec_fallible, FfiSlice, InvalidSignatureError};
+use crate::{FfiSlice, InvalidSignatureError, with_output_vec_fallible};
 use alloc::vec::Vec;
 
 /// The number of bytes in an SLH-DSA-SHA2-128s public key.
@@ -217,9 +217,11 @@ mod tests {
 
         let sig = private_key.sign_with_context(msg, context).unwrap();
         assert!(public_key.verify_with_context(msg, &sig, context).is_ok());
-        assert!(public_key
-            .verify_with_context(msg, &sig, b"wrong context")
-            .is_err());
+        assert!(
+            public_key
+                .verify_with_context(msg, &sig, b"wrong context")
+                .is_err()
+        );
     }
 
     #[test]
@@ -250,8 +252,10 @@ mod tests {
         assert!(public_key.verify_with_context(msg, &sig, &context).is_ok());
 
         let too_long_context = vec![0u8; 256];
-        assert!(private_key
-            .sign_with_context(msg, &too_long_context)
-            .is_none());
+        assert!(
+            private_key
+                .sign_with_context(msg, &too_long_context)
+                .is_none()
+        );
     }
 }

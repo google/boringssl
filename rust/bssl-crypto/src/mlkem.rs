@@ -41,8 +41,8 @@
 //! ```
 
 use crate::{
-    as_cbs, cbb_to_vec, initialized_boxed_struct, initialized_boxed_struct_fallible,
-    with_output_array_fallible, FfiSlice,
+    FfiSlice, as_cbs, cbb_to_vec, initialized_boxed_struct, initialized_boxed_struct_fallible,
+    with_output_array_fallible,
 };
 use alloc::{boxed::Box, vec::Vec};
 use core::mem::MaybeUninit;

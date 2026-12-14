@@ -56,8 +56,8 @@
 use core::{
     mem::MaybeUninit,
     ptr::{
-        null_mut,
-        NonNull, //
+        NonNull,
+        null_mut, //
     }, //
 };
 

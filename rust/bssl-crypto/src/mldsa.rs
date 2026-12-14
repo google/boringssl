@@ -35,9 +35,9 @@
 //! ```
 
 use crate::{
-    as_cbs, cbb_to_vec, initialized_boxed_struct, initialized_boxed_struct_fallible,
-    initialized_struct, with_output_vec, with_output_vec_fallible, FfiMutSlice, FfiSlice,
-    InvalidSignatureError,
+    FfiMutSlice, FfiSlice, InvalidSignatureError, as_cbs, cbb_to_vec, initialized_boxed_struct,
+    initialized_boxed_struct_fallible, initialized_struct, with_output_vec,
+    with_output_vec_fallible,
 };
 use alloc::{boxed::Box, vec::Vec};
 use core::mem::MaybeUninit;
@@ -483,9 +483,11 @@ mod test {
                     let context = b"context";
                     let signature3 = private_key.sign_with_context(message, context).unwrap();
                     assert!(public_key.verify(message, &signature3).is_err());
-                    assert!(public_key
-                        .verify_with_context(message, &signature3, context)
-                        .is_ok());
+                    assert!(
+                        public_key
+                            .verify_with_context(message, &signature3, context)
+                            .is_ok()
+                    );
                 }
 
                 #[test]

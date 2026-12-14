@@ -26,8 +26,7 @@
 extern crate alloc;
 extern crate core;
 
-use alloc::boxed::Box;
-use alloc::vec::Vec;
+use alloc::{boxed::Box, vec::Vec};
 use core::{
     debug_assert,
     ffi::c_void,

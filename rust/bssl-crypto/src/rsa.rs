@@ -56,8 +56,8 @@
 //! ```
 
 use crate::{
-    cbb_to_buffer, digest, parse_with_cbs, scoped, sealed, with_output_vec, Buffer, FfiSlice,
-    ForeignTypeRef, InvalidSignatureError,
+    Buffer, FfiSlice, ForeignTypeRef, InvalidSignatureError, cbb_to_buffer, digest, parse_with_cbs,
+    scoped, sealed, with_output_vec,
 };
 use alloc::vec::Vec;
 use bssl_sys::RSA_up_ref;
@@ -392,10 +392,11 @@ mod test {
         let key = PrivateKey::from_der_private_key_info(TEST_PKCS8_BYTES).unwrap();
         let signed_msg = b"hello world";
         let sig = key.sign_pkcs1::<digest::Sha256>(signed_msg);
-        assert!(key
-            .as_public()
-            .verify_pkcs1::<digest::Sha256>(signed_msg, &sig)
-            .is_ok());
+        assert!(
+            key.as_public()
+                .verify_pkcs1::<digest::Sha256>(signed_msg, &sig)
+                .is_ok()
+        );
     }
 
     #[test]
@@ -403,10 +404,11 @@ mod test {
         let key = PrivateKey::from_der_private_key_info(TEST_PKCS8_BYTES).unwrap();
         let signed_msg = b"hello world";
         let sig = key.sign_pss::<digest::Sha384>(signed_msg);
-        assert!(key
-            .as_public()
-            .verify_pss::<digest::Sha384>(signed_msg, &sig)
-            .is_ok());
+        assert!(
+            key.as_public()
+                .verify_pss::<digest::Sha384>(signed_msg, &sig)
+                .is_ok()
+        );
     }
 
     #[test]

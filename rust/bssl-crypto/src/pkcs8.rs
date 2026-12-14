@@ -164,8 +164,7 @@ mod test {
     // PKCS#8 Ed25519 private key generated with:
     // openssl genpkey -algorithm ED25519 -outform DER | \
     //     openssl pkcs8 -topk8 -nocrypt -inform DER -outform DER
-    const ED25519_PKCS8: &str =
-        "302e020100300506032b6570042204200a00c1fdfaaaddc73579e00675c7cf573a2c91e66a45110ebddea9a783edbb86";
+    const ED25519_PKCS8: &str = "302e020100300506032b6570042204200a00c1fdfaaaddc73579e00675c7cf573a2c91e66a45110ebddea9a783edbb86";
 
     #[test]
     fn parse_rsa_pkcs8() {

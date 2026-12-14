@@ -34,8 +34,9 @@
 //! ```
 
 use crate::{
+    Buffer, FfiSlice, InvalidSignatureError,
     ec::{self, Group},
-    with_output_vec, Buffer, FfiSlice, InvalidSignatureError,
+    with_output_vec,
 };
 use alloc::vec::Vec;
 use core::marker::PhantomData;
@@ -394,23 +395,31 @@ mod test {
         .unwrap();
         assert!(public_key.verify(signed_message, sig.as_slice()).is_ok());
         let mut digest = C::hash(signed_message);
-        assert!(public_key
-            .verify_already_hashed(digest.as_slice(), sig.as_slice())
-            .is_ok());
-        assert!(public_key
-            .verify_p1363(signed_message, sig_p1363.as_slice())
-            .is_ok());
+        assert!(
+            public_key
+                .verify_already_hashed(digest.as_slice(), sig.as_slice())
+                .is_ok()
+        );
+        assert!(
+            public_key
+                .verify_p1363(signed_message, sig_p1363.as_slice())
+                .is_ok()
+        );
 
         digest[0] ^= 1;
-        assert!(public_key
-            .verify_already_hashed(digest.as_slice(), sig.as_slice())
-            .is_err());
+        assert!(
+            public_key
+                .verify_already_hashed(digest.as_slice(), sig.as_slice())
+                .is_err()
+        );
         sig[10] ^= 1;
         assert!(public_key.verify(signed_message, sig.as_slice()).is_err());
         sig_p1363[10] ^= 1;
-        assert!(public_key
-            .verify_p1363(signed_message, sig_p1363.as_slice())
-            .is_err());
+        assert!(
+            public_key
+                .verify_p1363(signed_message, sig_p1363.as_slice())
+                .is_err()
+        );
     }
 
     fn check_compressed<C: ec::Curve>() {
@@ -422,16 +431,20 @@ mod test {
         let public_key =
             PublicKey::<C>::from_x962_compressed(key.to_x962_compressed().as_ref()).unwrap();
         assert!(public_key.verify(signed_message, sig.as_slice()).is_ok());
-        assert!(public_key
-            .verify_p1363(signed_message, sig_p1363.as_slice())
-            .is_ok());
+        assert!(
+            public_key
+                .verify_p1363(signed_message, sig_p1363.as_slice())
+                .is_ok()
+        );
 
         sig[10] ^= 1;
         assert!(public_key.verify(signed_message, sig.as_slice()).is_err());
         sig_p1363[10] ^= 1;
-        assert!(public_key
-            .verify_p1363(signed_message, sig_p1363.as_slice())
-            .is_err());
+        assert!(
+            public_key
+                .verify_p1363(signed_message, sig_p1363.as_slice())
+                .is_err()
+        );
     }
 
     fn check_parsing<C: ec::Curve>() {

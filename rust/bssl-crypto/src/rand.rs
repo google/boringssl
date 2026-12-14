@@ -14,7 +14,7 @@
 
 //! Getting random bytes.
 
-use crate::{with_output_array, FfiMutSlice};
+use crate::{FfiMutSlice, with_output_array};
 
 /// Fills `buf` with random bytes.
 pub fn rand_bytes(buf: &mut [u8]) {

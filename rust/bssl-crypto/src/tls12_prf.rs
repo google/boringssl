@@ -22,7 +22,7 @@ use core::marker::PhantomData;
 
 use bssl_sys::CRYPTO_tls1_prf;
 
-use crate::{digest, sealed, FfiMutSlice, FfiSlice, ForeignTypeRef};
+use crate::{FfiMutSlice, FfiSlice, ForeignTypeRef, digest, sealed};
 
 /// The special pseudo-random function used by TLS 1.2
 pub struct Tls12Prf<A>(PhantomData<fn() -> A>);
@@ -64,10 +64,6 @@ impl<A: digest::Algorithm> Tls12Prf<A> {
                 seed2_len,
             )
         };
-        if ret == 1 {
-            Ok(())
-        } else {
-            Err(())
-        }
+        if ret == 1 { Ok(()) } else { Err(()) }
     }
 }

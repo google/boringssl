@@ -1,15 +1,15 @@
 [package]
 name = "bssl-crypto"
 version = "0.2.0"
-edition = "2021"
-publish = false
+edition = "2024"
 license = "Apache-2.0"
-
-[dependencies]
-bssl-sys = { path = "../bssl-sys" }
+publish = false
 
 [features]
 default = []
 # `std` depends on the Rust `std` crate, but adds some useful trait impls if
 # available.
 std = []
+
+[dependencies]
+bssl-sys = { path = "../bssl-sys" }

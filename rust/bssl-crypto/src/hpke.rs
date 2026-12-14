@@ -72,7 +72,7 @@
 //! assert_eq!(sender_export, recipient_export);
 //! ```
 
-use crate::{scoped, with_output_vec, with_output_vec_fallible, FfiSlice};
+use crate::{FfiSlice, scoped, with_output_vec, with_output_vec_fallible};
 use alloc::vec::Vec;
 
 use internal::HpkeKey;
@@ -347,11 +347,7 @@ impl SenderContext {
                     info.as_ffi_ptr(),
                     info.len(),
                 );
-                if ret == 1 {
-                    Some(enc_key_len)
-                } else {
-                    None
-                }
+                if ret == 1 { Some(enc_key_len) } else { None }
             })
         }
         .map(|enc_key| (Self(ctx), enc_key))
@@ -468,11 +464,7 @@ impl RecipientContext {
                 info.len(),
             )
         };
-        if result == 1 {
-            Some(Self(ctx))
-        } else {
-            None
-        }
+        if result == 1 { Some(Self(ctx)) } else { None }
     }
 
     /// Open authenticates `aad` and decrypts `ciphertext`. It returns an error on failure.
@@ -497,11 +489,7 @@ impl RecipientContext {
                     aad.as_ffi_ptr(),
                     aad.len(),
                 );
-                if result == 1 {
-                    Some(out_len)
-                } else {
-                    None
-                }
+                if result == 1 { Some(out_len) } else { None }
             })
         }
     }
@@ -557,15 +545,27 @@ mod test {
             kdf_id: 1,
             aead_id: 1,
             info: decode_hex("4f6465206f6e2061204772656369616e2055726e"),
-            seed_for_testing: decode_hex_into_vec("52c4a758a802cd8b936eceea314432798d5baf2d7e9235dc084ab1b9cfa2f736"),
-            recipient_pub_key: decode_hex_into_vec("3948cfe0ad1ddb695d780e59077195da6c56506b027329794ab02bca80815c4d"),
-            recipient_priv_key: decode_hex_into_vec("4612c550263fc8ad58375df3f557aac531d26850903e55a9f23f21d8534e8ac8"),
-            encapsulated_key: decode_hex_into_vec("37fda3567bdbd628e88668c3c8d7e97d1d1253b6d4ea6d44c150f741f1bf4431"),
+            seed_for_testing: decode_hex_into_vec(
+                "52c4a758a802cd8b936eceea314432798d5baf2d7e9235dc084ab1b9cfa2f736",
+            ),
+            recipient_pub_key: decode_hex_into_vec(
+                "3948cfe0ad1ddb695d780e59077195da6c56506b027329794ab02bca80815c4d",
+            ),
+            recipient_priv_key: decode_hex_into_vec(
+                "4612c550263fc8ad58375df3f557aac531d26850903e55a9f23f21d8534e8ac8",
+            ),
+            encapsulated_key: decode_hex_into_vec(
+                "37fda3567bdbd628e88668c3c8d7e97d1d1253b6d4ea6d44c150f741f1bf4431",
+            ),
             plaintext: decode_hex("4265617574792069732074727574682c20747275746820626561757479"),
             associated_data: decode_hex("436f756e742d30"),
-            ciphertext: decode_hex("f938558b5d72f1a23810b4be2ab4f84331acc02fc97babc53a52ae8218a355a96d8770ac83d07bea87e13c512a"),
+            ciphertext: decode_hex(
+                "f938558b5d72f1a23810b4be2ab4f84331acc02fc97babc53a52ae8218a355a96d8770ac83d07bea87e13c512a",
+            ),
             exporter_context: decode_hex("54657374436f6e74657874"),
-            exported_value: decode_hex("e9e43065102c3836401bed8c3c3c75ae46be1639869391d62c61f1ec7af54931"),
+            exported_value: decode_hex(
+                "e9e43065102c3836401bed8c3c3c75ae46be1639869391d62c61f1ec7af54931",
+            ),
         }
     }
 
@@ -576,15 +576,27 @@ mod test {
             kdf_id: 1,
             aead_id: 3,
             info: decode_hex("4f6465206f6e2061204772656369616e2055726e"),
-            seed_for_testing: decode_hex_into_vec("f4ec9b33b792c372c1d2c2063507b684ef925b8c75a42dbcbf57d63ccd381600"),
-            recipient_pub_key: decode_hex_into_vec("4310ee97d88cc1f088a5576c77ab0cf5c3ac797f3d95139c6c84b5429c59662a"),
-            recipient_priv_key: decode_hex_into_vec("8057991eef8f1f1af18f4a9491d16a1ce333f695d4db8e38da75975c4478e0fb"),
-            encapsulated_key: decode_hex_into_vec("1afa08d3dec047a643885163f1180476fa7ddb54c6a8029ea33f95796bf2ac4a"),
+            seed_for_testing: decode_hex_into_vec(
+                "f4ec9b33b792c372c1d2c2063507b684ef925b8c75a42dbcbf57d63ccd381600",
+            ),
+            recipient_pub_key: decode_hex_into_vec(
+                "4310ee97d88cc1f088a5576c77ab0cf5c3ac797f3d95139c6c84b5429c59662a",
+            ),
+            recipient_priv_key: decode_hex_into_vec(
+                "8057991eef8f1f1af18f4a9491d16a1ce333f695d4db8e38da75975c4478e0fb",
+            ),
+            encapsulated_key: decode_hex_into_vec(
+                "1afa08d3dec047a643885163f1180476fa7ddb54c6a8029ea33f95796bf2ac4a",
+            ),
             plaintext: decode_hex("4265617574792069732074727574682c20747275746820626561757479"),
             associated_data: decode_hex("436f756e742d30"),
-            ciphertext: decode_hex("1c5250d8034ec2b784ba2cfd69dbdb8af406cfe3ff938e131f0def8c8b60b4db21993c62ce81883d2dd1b51a28"),
+            ciphertext: decode_hex(
+                "1c5250d8034ec2b784ba2cfd69dbdb8af406cfe3ff938e131f0def8c8b60b4db21993c62ce81883d2dd1b51a28",
+            ),
             exporter_context: decode_hex("54657374436f6e74657874"),
-            exported_value: decode_hex("5acb09211139c43b3090489a9da433e8a30ee7188ba8b0a9a1ccf0c229283e53"),
+            exported_value: decode_hex(
+                "5acb09211139c43b3090489a9da433e8a30ee7188ba8b0a9a1ccf0c229283e53",
+            ),
         }
     }
 
@@ -595,15 +607,27 @@ mod test {
             kdf_id: 1,
             aead_id: 1,
             info: decode_hex("4f6465206f6e2061204772656369616e2055726e"),
-            seed_for_testing: decode_hex_into_vec("4270e54ffd08d79d5928020af4686d8f6b7d35dbe470265f1f5aa22816ce860e"),
-            recipient_pub_key: decode_hex_into_vec("04fe8c19ce0905191ebc298a9245792531f26f0cece2460639e8bc39cb7f706a826a779b4cf969b8a0e539c7f62fb3d30ad6aa8f80e30f1d128aafd68a2ce72ea0"),
-            recipient_priv_key: decode_hex_into_vec("f3ce7fdae57e1a310d87f1ebbde6f328be0a99cdbcadf4d6589cf29de4b8ffd2"),
-            encapsulated_key: decode_hex_into_vec("04a92719c6195d5085104f469a8b9814d5838ff72b60501e2c4466e5e67b325ac98536d7b61a1af4b78e5b7f951c0900be863c403ce65c9bfcb9382657222d18c4"),
+            seed_for_testing: decode_hex_into_vec(
+                "4270e54ffd08d79d5928020af4686d8f6b7d35dbe470265f1f5aa22816ce860e",
+            ),
+            recipient_pub_key: decode_hex_into_vec(
+                "04fe8c19ce0905191ebc298a9245792531f26f0cece2460639e8bc39cb7f706a826a779b4cf969b8a0e539c7f62fb3d30ad6aa8f80e30f1d128aafd68a2ce72ea0",
+            ),
+            recipient_priv_key: decode_hex_into_vec(
+                "f3ce7fdae57e1a310d87f1ebbde6f328be0a99cdbcadf4d6589cf29de4b8ffd2",
+            ),
+            encapsulated_key: decode_hex_into_vec(
+                "04a92719c6195d5085104f469a8b9814d5838ff72b60501e2c4466e5e67b325ac98536d7b61a1af4b78e5b7f951c0900be863c403ce65c9bfcb9382657222d18c4",
+            ),
             plaintext: decode_hex("4265617574792069732074727574682c20747275746820626561757479"),
             associated_data: decode_hex("436f756e742d30"),
-            ciphertext: decode_hex("5ad590bb8baa577f8619db35a36311226a896e7342a6d836d8b7bcd2f20b6c7f9076ac232e3ab2523f39513434"),
+            ciphertext: decode_hex(
+                "5ad590bb8baa577f8619db35a36311226a896e7342a6d836d8b7bcd2f20b6c7f9076ac232e3ab2523f39513434",
+            ),
             exporter_context: decode_hex("54657374436f6e74657874"),
-            exported_value: decode_hex("d8f1ea7942adbba7412c6d431c62d01371ea476b823eb697e1f6e6cae1dab85a"),
+            exported_value: decode_hex(
+                "d8f1ea7942adbba7412c6d431c62d01371ea476b823eb697e1f6e6cae1dab85a",
+            ),
         }
     }
 
@@ -615,15 +639,27 @@ mod test {
             kdf_id: 1,
             aead_id: 1,
             info: decode_hex("4f6465206f6e2061204772656369616e2055726e"),
-            seed_for_testing: decode_hex_into_vec("253bec4623463f09f36b496c419fd8830fa68cc2981e720becde042c865ae9b6348d1d2795be4e23d65c19523fb99f21"),
-            recipient_pub_key: decode_hex_into_vec("04a5f53da8564364255bc36850df793672782a5c9e4a7fb5fb2e2146eb12e4d8477ab1f326a361dfd1e41212109510e813380547c68c0964c1908f16f67b902a061be27b2f8b43f1fab1bf0dbf89f5167ce80aca2c210b8fc0f040699db9ee1229"),
-            recipient_priv_key: decode_hex_into_vec("679172205e04663f40fda1018cd46c18ebaa876ede6998ba86b051614ca4d5e4bfbea34b720617a4b958cc80f6305244"),
-            encapsulated_key: decode_hex_into_vec("049f1da943827d165268869c842962c1feba1fb46402fd3fac50c002cf44bb103c1aa8fb15a848f9908554624b0eac4573ec258788335421dcbfa625bfc9136cfa0e335f0de018e4f9517ae0a8863f1b3631343c49c67fd240213f86af1b235ba4"),
+            seed_for_testing: decode_hex_into_vec(
+                "253bec4623463f09f36b496c419fd8830fa68cc2981e720becde042c865ae9b6348d1d2795be4e23d65c19523fb99f21",
+            ),
+            recipient_pub_key: decode_hex_into_vec(
+                "04a5f53da8564364255bc36850df793672782a5c9e4a7fb5fb2e2146eb12e4d8477ab1f326a361dfd1e41212109510e813380547c68c0964c1908f16f67b902a061be27b2f8b43f1fab1bf0dbf89f5167ce80aca2c210b8fc0f040699db9ee1229",
+            ),
+            recipient_priv_key: decode_hex_into_vec(
+                "679172205e04663f40fda1018cd46c18ebaa876ede6998ba86b051614ca4d5e4bfbea34b720617a4b958cc80f6305244",
+            ),
+            encapsulated_key: decode_hex_into_vec(
+                "049f1da943827d165268869c842962c1feba1fb46402fd3fac50c002cf44bb103c1aa8fb15a848f9908554624b0eac4573ec258788335421dcbfa625bfc9136cfa0e335f0de018e4f9517ae0a8863f1b3631343c49c67fd240213f86af1b235ba4",
+            ),
             plaintext: decode_hex("4265617574792069732074727574682c20747275746820626561757479"),
             associated_data: decode_hex("436f756e742d30"),
-            ciphertext: decode_hex("364edce9438c0e809e505d771e501a7dde7763d16e1a9ee8521921f901ed6fe6f3882dd584f65aba03dbfffb28"),
+            ciphertext: decode_hex(
+                "364edce9438c0e809e505d771e501a7dde7763d16e1a9ee8521921f901ed6fe6f3882dd584f65aba03dbfffb28",
+            ),
             exporter_context: decode_hex("54657374436f6e74657874"),
-            exported_value: decode_hex("cdc7126a2de67d548967436ebb4cc1e6385a1f4801e0d1142430024674823fb8"),
+            exported_value: decode_hex(
+                "cdc7126a2de67d548967436ebb4cc1e6385a1f4801e0d1142430024674823fb8",
+            ),
         }
     }
 
@@ -720,11 +756,7 @@ mod test {
                     seed_for_testing.as_ffi_ptr(),
                     seed_for_testing.len(),
                 );
-                if result == 1 {
-                    Some(enc_key_len)
-                } else {
-                    None
-                }
+                if result == 1 { Some(enc_key_len) } else { None }
             })
         }
         .unwrap();

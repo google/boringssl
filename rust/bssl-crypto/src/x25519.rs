@@ -43,7 +43,7 @@
 //! // real protocols from a Diffie-Hellman primitive.
 //! ```
 
-use crate::{with_output_array, with_output_array_fallible, FfiSlice};
+use crate::{FfiSlice, with_output_array, with_output_array_fallible};
 
 /// Number of bytes in a private key in X25519
 pub const PRIVATE_KEY_LEN: usize = bssl_sys::X25519_PRIVATE_KEY_LEN as usize;
@@ -131,10 +131,12 @@ mod tests {
 
     #[test]
     fn all_zero_public_key() {
-        assert!(PrivateKey::generate()
-            .1
-            .compute_shared_key(&[0u8; 32])
-            .is_none());
+        assert!(
+            PrivateKey::generate()
+                .1
+                .compute_shared_key(&[0u8; 32])
+                .is_none()
+        );
     }
 
     #[test]

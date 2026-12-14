@@ -14,7 +14,7 @@
 
 //! Helpers to ensure that some temporary objects are always freed.
 
-use crate::{initialized_struct, FfiSlice};
+use crate::{FfiSlice, initialized_struct};
 
 /// A scoped `EC_KEY`.
 pub struct EvpPkey(*mut bssl_sys::EVP_PKEY);

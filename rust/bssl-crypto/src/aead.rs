@@ -44,7 +44,7 @@
 //! assert_eq!(plaintext, decrypted.unwrap().as_slice());
 //! ```
 
-use crate::{with_output_array, with_output_vec, with_output_vec_fallible, FfiMutSlice, FfiSlice};
+use crate::{FfiMutSlice, FfiSlice, with_output_array, with_output_vec, with_output_vec_fallible};
 use alloc::vec::Vec;
 
 /// The error type returned when a fallible, in-place operation fails.

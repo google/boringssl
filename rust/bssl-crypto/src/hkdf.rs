@@ -77,7 +77,7 @@
 //! # Ok::<(), hkdf::TooLong>(())
 //! ```
 
-use crate::{digest, sealed, with_output_array, FfiMutSlice, FfiSlice, ForeignTypeRef};
+use crate::{FfiMutSlice, FfiSlice, ForeignTypeRef, digest, sealed, with_output_array};
 use core::marker::PhantomData;
 
 /// Implementation of HKDF-SHA-256
@@ -276,11 +276,7 @@ impl Prk {
                 info.len(),
             )
         };
-        if result == 1 {
-            Ok(())
-        } else {
-            Err(TooLong)
-        }
+        if result == 1 { Ok(()) } else { Err(TooLong) }
     }
 }
 
@@ -344,7 +340,9 @@ mod tests {
                     "077709362c2e32df0ddc3f0dc47bba63\
                     90b6c73bb50f9c3122ec844ad7c2b3e5",
                 ),
-                okm: decode_hex_into_vec("3cb25f25faacd57a90434f64d0362f2a2d2d0a90cf1a5a4c5db02d56ecc4c5bf34007208d5b887185865")
+                okm: decode_hex_into_vec(
+                    "3cb25f25faacd57a90434f64d0362f2a2d2d0a90cf1a5a4c5db02d56ecc4c5bf34007208d5b887185865",
+                ),
             },
             Test {
                 // Test Case 2
@@ -380,7 +378,7 @@ mod tests {
                     da3275600c2f09b8367793a9aca3db71\
                     cc30c58179ec3e87c14c01d5c1f3434f\
                     1d87",
-                )
+                ),
             },
             Test {
                 // Test Case 3
@@ -392,7 +390,8 @@ mod tests {
                     96596776afdb6377ac434c1c293ccb04",
                 ),
                 okm: decode_hex_into_vec(
-                    "8da4e775a563c18f715f802a063c5a31b8a11f5c5ee1879ec3454e5f3c738d2d9d201395faa4b61a96c8"),
+                    "8da4e775a563c18f715f802a063c5a31b8a11f5c5ee1879ec3454e5f3c738d2d9d201395faa4b61a96c8",
+                ),
             },
         ];
 
@@ -435,10 +434,10 @@ mod tests {
 
     #[test]
     fn wrong_prk_len() {
-        assert!(Prk::new::<Sha256>(
-            decode_hex_into_vec("077709362c2e32df0ddc3f0dc47bba63").as_slice()
-        )
-        .is_none());
+        assert!(
+            Prk::new::<Sha256>(decode_hex_into_vec("077709362c2e32df0ddc3f0dc47bba63").as_slice())
+                .is_none()
+        );
         assert!(Prk::new::<Sha256>(
             decode_hex_into_vec("077709362c2e32df0ddc3f0dc47bba6390b6c73bb50f9c3122ec844ad7c2b3e590b6c73bb50f9c3122ec844ad7c2b3e5").as_slice())
             .is_none()

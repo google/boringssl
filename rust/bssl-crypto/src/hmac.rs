@@ -56,9 +56,9 @@
 //! ```
 
 use crate::{
-    digest,
+    FfiMutSlice, FfiSlice, ForeignTypeRef as _, InvalidSignatureError, digest,
     digest::{Sha256, Sha384, Sha512},
-    initialized_struct, sealed, FfiMutSlice, FfiSlice, ForeignTypeRef as _, InvalidSignatureError,
+    initialized_struct, sealed,
 };
 use core::{ffi::c_uint, marker::PhantomData, ptr};
 

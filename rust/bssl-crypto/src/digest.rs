@@ -42,7 +42,7 @@
 //! }
 //! ```
 
-use crate::{sealed, FfiSlice, ForeignTypeRef};
+use crate::{FfiSlice, ForeignTypeRef, sealed};
 use alloc::vec::Vec;
 
 #[non_exhaustive]
@@ -221,7 +221,9 @@ mod test {
     #[test]
     fn sha384() {
         assert_eq!(
-            decode_hex("cb00753f45a35e8bb5a03d699ac65007272c32ab0eded1631a8b605a43ff5bed8086072ba1e7cc2358baeca134c825a7"),
+            decode_hex(
+                "cb00753f45a35e8bb5a03d699ac65007272c32ab0eded1631a8b605a43ff5bed8086072ba1e7cc2358baeca134c825a7"
+            ),
             Sha384::hash(b"abc")
         );
     }
