@@ -299,13 +299,14 @@ impl<T> Clone for AesCmac<T> {
             bssl_sys::CMAC_CTX_new()
         };
         let ptr = NonNull::new(ptr).expect("CMAC_CTX_new allocation failed");
+        let this = Self(ptr, PhantomData);
         let result = unsafe {
             // Safety: `ptr` is a freshly allocated `CMAC_CTX` and `self.0` is a distinct
             // initialized `CMAC_CTX`.
             bssl_sys::CMAC_CTX_copy(ptr.as_ptr(), self.0.as_ptr())
         };
         assert_eq!(result, 1, "CMAC_CTX_copy failed");
-        Self(ptr, PhantomData)
+        this
     }
 }
 
