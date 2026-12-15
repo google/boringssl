@@ -39,7 +39,6 @@
 #include <openssl/hkdf.h>
 #include <openssl/hmac.h>
 #include <openssl/hpke.h>
-#include <openssl/hrss.h>
 #include <openssl/is_boringssl.h>
 #include <openssl/kdf.h>
 #include <openssl/lhash.h>

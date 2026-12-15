@@ -313,7 +313,6 @@
 %define openssl_poly1305_neon2_addmulmod BORINGSSL_PREFIX %+ _openssl_poly1305_neon2_addmulmod
 %define openssl_poly1305_neon2_blocks BORINGSSL_PREFIX %+ _openssl_poly1305_neon2_blocks
 %define p_thread_callback_boringssl BORINGSSL_PREFIX %+ _p_thread_callback_boringssl
-%define poly_Rq_mul BORINGSSL_PREFIX %+ _poly_Rq_mul
 %define rsaz_1024_gather5_avx2 BORINGSSL_PREFIX %+ _rsaz_1024_gather5_avx2
 %define rsaz_1024_mul_avx2 BORINGSSL_PREFIX %+ _rsaz_1024_mul_avx2
 %define rsaz_1024_norm2red_avx2 BORINGSSL_PREFIX %+ _rsaz_1024_norm2red_avx2

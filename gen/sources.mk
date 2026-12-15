@@ -247,7 +247,6 @@ boringssl_bench_sources := \
   bench/ecdsa.cc \
   bench/hash.cc \
   bench/hash_to_curve.cc \
-  bench/hrss.cc \
   bench/main.cc \
   bench/mldsa.cc \
   bench/mlkem.cc \
@@ -407,7 +406,6 @@ boringssl_crypto_sources := \
   crypto/fipsmodule/fips_shared_support.cc \
   crypto/fuzzer_mode.cc \
   crypto/hpke/hpke.cc \
-  crypto/hrss/hrss.cc \
   crypto/lhash/lhash.cc \
   crypto/md4/md4.cc \
   crypto/md5/md5.cc \
@@ -677,7 +675,6 @@ boringssl_crypto_internal_headers := \
   crypto/fipsmodule/slhdsa/thash.h \
   crypto/fipsmodule/slhdsa/wots.h \
   crypto/fipsmodule/tls/internal.h \
-  crypto/hrss/internal.h \
   crypto/internal.h \
   crypto/lhash/internal.h \
   crypto/md5/internal.h \
@@ -714,7 +711,6 @@ boringssl_crypto_internal_headers := \
 
 boringssl_crypto_sources_asm := \
   crypto/curve25519/asm/x25519-asm-arm.S \
-  crypto/hrss/asm/poly_rq_mul.S \
   crypto/poly1305/poly1305_arm_asm.S \
   gen/crypto/aes128gcmsiv-x86_64-apple.S \
   gen/crypto/aes128gcmsiv-x86_64-linux.S \
@@ -795,7 +791,6 @@ boringssl_crypto_test_sources := \
   crypto/fipsmodule/sha/sha_test.cc \
   crypto/hmac/hmac_test.cc \
   crypto/hpke/hpke_test.cc \
-  crypto/hrss/hrss_test.cc \
   crypto/impl_dispatch_test.cc \
   crypto/lhash/lhash_test.cc \
   crypto/md5/md5_test.cc \

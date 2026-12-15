@@ -25,7 +25,6 @@
 #include <openssl/curve25519.h>
 #include <openssl/ec.h>
 #include <openssl/err.h>
-#include <openssl/hrss.h>
 #include <openssl/mem.h>
 #include <openssl/mlkem.h>
 #include <openssl/nid.h>
