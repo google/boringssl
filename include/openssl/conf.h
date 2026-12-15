@@ -70,8 +70,7 @@ OPENSSL_EXPORT int NCONF_load(CONF *conf, const char *filename,
 OPENSSL_EXPORT int NCONF_load_bio(CONF *conf, BIO *bio, long *out_error_line);
 
 // NCONF_get_section returns a stack of values for a given section in `conf`.
-// If `section` is NULL, the default section is returned. It returns NULL on
-// error.
+// It returns NULL on error.
 OPENSSL_EXPORT const STACK_OF(CONF_VALUE) *NCONF_get_section(
     const CONF *conf, const char *section);
 
