@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 296" width="860" height="296" role="img" aria-labelledby="title desc">
+  <title id="title">NIST P-256 Generalized Mersenne Prime 32-Bit Word Layout</title>
+  <desc id="desc">Eight 32-bit words of p256_p = 0xffffffff_00000001_00000000_00000000_00000000_ffffffff_ffffffff_ffffffff aligned directly beneath the signed powers +2^256 − 2^224 + 2^192 + 2^96 − 1, showing how 2^256 − 2^224 fills w[7] with 0xffffffff, +2^192 sets w[6] to 0x00000001, w[5..3] stay 0x00000000, and 2^96 − 1 borrows across w[2..0] to fill them with 0xffffffff.</desc>
+
+  <defs>
+    <style>
+      .bg { fill: #ffffff; }
+      .panel { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.2; rx: 8; }
+      .heading { font: 600 13.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #0f172a; }
+      .subhead { font: 400 10.8px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #475569; }
+      .guide { stroke: #cbd5e1; stroke-width: 0.9; stroke-dasharray: 2 2; }
+      .guide-term { stroke: #94a3b8; stroke-width: 1.15; stroke-dasharray: 4 3; }
+      .bit-lbl { font: 500 9.2px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #475569; paint-order: stroke; stroke: #f8fafc; stroke-width: 3px; }
+      .pill-pos { fill: #ecfdf5; stroke: #059669; stroke-width: 1.25; rx: 11; }
+      .pill-pos-txt { font: 600 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #047857; }
+      .pill-neg { fill: #fef2f2; stroke: #dc2626; stroke-width: 1.25; rx: 11; }
+      .pill-neg-txt { font: 600 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #b91c1c; }
+      .pill-spec { fill: #f5f3ff; stroke: #7c3aed; stroke-width: 1.25; rx: 11; }
+      .pill-spec-txt { font: 600 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #6d28d9; }
+      .borrow-bar { fill: #eff6ff; stroke: #1d4ed8; stroke-width: 1.15; rx: 4; }
+      .borrow-txt { font: 600 9.6px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #1e3a8a; }
+      .spec-txt { font: 600 9.4px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #6d28d9; }
+      .zero-txt { font: 400 9.6px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #64748b; }
+      .arr-b { fill: none; stroke: #1d4ed8; stroke-width: 1.3; }
+      .arr-p { fill: none; stroke: #7c3aed; stroke-width: 1.35; }
+      .w-ones { fill: #dbeafe; stroke: #1d4ed8; stroke-width: 1.3; }
+      .w-spec { fill: #ede9fe; stroke: #7c3aed; stroke-width: 1.3; }
+      .w-zero { fill: #ffffff; stroke: #94a3b8; stroke-width: 1.15; }
+      .w-txt-ones { font: 600 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #1e3a8a; }
+      .w-txt-spec { font: 600 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #6d28d9; }
+      .w-txt-zero { font: 500 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #64748b; }
+      .w-idx { font: 500 9.8px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #334155; }
+      .limb-br { fill: none; stroke: #94a3b8; stroke-width: 1.1; }
+      .limb-lbl { font: 400 9.3px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #64748b; }
+      .leg-txt { font: 400 9.8px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #334155; }
+      .caption { font: 400 10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #64748b; }
+    </style>
+    <marker id="arr-p" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto">
+      <path d="M 0 1 L 7 4 L 0 7 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-b" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M 0 1 L 7 4 L 0 7 z" fill="#1d4ed8"/>
+    </marker>
+  </defs>
+
+  <rect width="860" height="296" class="bg"/>
+
+  <rect x="14" y="12" width="832" height="252" class="panel"/>
+  <text x="30" y="34" class="heading">NIST P-256 Generalized Mersenne Prime — 8 × 32-Bit Word Layout</text>
+  <text x="830" y="34" text-anchor="end" class="subhead">p256_p = 2²⁵⁶ − 2²²⁴ + 2¹⁹² + 2⁹⁶ − 1</text>
+
+  <!-- Vertical bit-boundary guides & bit indices -->
+    <line x1="78.0" y1="80.0" x2="78.0" y2="148.0" class="guide-term"/>
+  <text x="78.0" y="143.0" text-anchor="middle" class="bit-lbl">256</text>
+  <line x1="166.0" y1="80.0" x2="166.0" y2="148.0" class="guide-term"/>
+  <text x="166.0" y="143.0" text-anchor="middle" class="bit-lbl">224</text>
+  <line x1="254.0" y1="80.0" x2="254.0" y2="148.0" class="guide-term"/>
+  <text x="254.0" y="143.0" text-anchor="middle" class="bit-lbl">192</text>
+  <line x1="342.0" y1="132.0" x2="342.0" y2="148.0" class="guide"/>
+  <text x="342.0" y="143.0" text-anchor="middle" class="bit-lbl">160</text>
+  <line x1="430.0" y1="132.0" x2="430.0" y2="148.0" class="guide"/>
+  <text x="430.0" y="143.0" text-anchor="middle" class="bit-lbl">128</text>
+  <line x1="518.0" y1="80.0" x2="518.0" y2="148.0" class="guide-term"/>
+  <text x="518.0" y="143.0" text-anchor="middle" class="bit-lbl">96</text>
+  <line x1="606.0" y1="132.0" x2="606.0" y2="148.0" class="guide"/>
+  <text x="606.0" y="143.0" text-anchor="middle" class="bit-lbl">64</text>
+  <line x1="694.0" y1="132.0" x2="694.0" y2="148.0" class="guide"/>
+  <text x="694.0" y="143.0" text-anchor="middle" class="bit-lbl">32</text>
+  <line x1="782.0" y1="80.0" x2="782.0" y2="148.0" class="guide-term"/>
+  <text x="782.0" y="143.0" text-anchor="middle" class="bit-lbl">0</text>
+
+  <!-- Signed power pills -->
+    <rect x="50.0" y="58" width="56" height="22" class="pill-pos"/>
+  <text x="78.0" y="73" text-anchor="middle" class="pill-pos-txt">+2²⁵⁶</text>
+  <rect x="138.0" y="58" width="56" height="22" class="pill-neg"/>
+  <text x="166.0" y="73" text-anchor="middle" class="pill-neg-txt">−2²²⁴</text>
+  <rect x="226.0" y="58" width="56" height="22" class="pill-spec"/>
+  <text x="254.0" y="73" text-anchor="middle" class="pill-spec-txt">+2¹⁹²</text>
+  <rect x="493.0" y="58" width="50" height="22" class="pill-pos"/>
+  <text x="518.0" y="73" text-anchor="middle" class="pill-pos-txt">+2⁹⁶</text>
+  <rect x="763.0" y="58" width="38" height="22" class="pill-neg"/>
+  <text x="782.0" y="73" text-anchor="middle" class="pill-neg-txt">−1</text>
+
+  <!-- Borrow / effect explanation row (y = 94..122) -->
+  <!-- 2^256 - 2^224 fills w[7] -->
+  <rect x="82.0" y="94" width="80.0" height="24" class="borrow-bar"/>
+  <text x="122.0" y="109.5" text-anchor="middle" class="borrow-txt">2²⁵⁶ − 2²²⁴</text>
+  <line x1="122.0" y1="118" x2="122.0" y2="145" class="arr-b" marker-end="url(#arr-b)"/>
+
+  <!-- +2^192 sets LSB of w[6] -->
+  <text x="210.0" y="108" text-anchor="middle" class="spec-txt">+1 in w[6]</text>
+  <path d="M 254.0 80 L 254.0 116 L 234.0 126 L 234.0 145" class="arr-p" marker-end="url(#arr-p)"/>
+
+  <!-- w[5..3] untouched zeros -->
+  <text x="386.0" y="109.5" text-anchor="middle" class="zero-txt">no terms → all 0s (3 words)</text>
+
+  <!-- 2^96 - 1 borrows across w[2..0] -->
+  <rect x="522.0" y="94" width="256.0" height="24" class="borrow-bar"/>
+  <text x="650.0" y="109.5" text-anchor="middle" class="borrow-txt">2⁹⁶ − 1  (borrow fills 3 words with 1s)</text>
+  <line x1="650.0" y1="118" x2="650.0" y2="145" class="arr-b" marker-end="url(#arr-b)"/>
+
+  <!-- 8 × 32-bit word boxes -->
+    <rect x="78.0" y="148.0" width="88.0" height="40.0" class="w-ones"/>
+  <text x="122.0" y="172.0" text-anchor="middle" class="w-txt-ones">ffffffff</text>
+  <text x="122.0" y="202.0" text-anchor="middle" class="w-idx">w[7]</text>
+  <rect x="166.0" y="148.0" width="88.0" height="40.0" class="w-spec"/>
+  <text x="210.0" y="172.0" text-anchor="middle" class="w-txt-spec">00000001</text>
+  <text x="210.0" y="202.0" text-anchor="middle" class="w-idx">w[6]</text>
+  <rect x="254.0" y="148.0" width="88.0" height="40.0" class="w-zero"/>
+  <text x="298.0" y="172.0" text-anchor="middle" class="w-txt-zero">00000000</text>
+  <text x="298.0" y="202.0" text-anchor="middle" class="w-idx">w[5]</text>
+  <rect x="342.0" y="148.0" width="88.0" height="40.0" class="w-zero"/>
+  <text x="386.0" y="172.0" text-anchor="middle" class="w-txt-zero">00000000</text>
+  <text x="386.0" y="202.0" text-anchor="middle" class="w-idx">w[4]</text>
+  <rect x="430.0" y="148.0" width="88.0" height="40.0" class="w-zero"/>
+  <text x="474.0" y="172.0" text-anchor="middle" class="w-txt-zero">00000000</text>
+  <text x="474.0" y="202.0" text-anchor="middle" class="w-idx">w[3]</text>
+  <rect x="518.0" y="148.0" width="88.0" height="40.0" class="w-ones"/>
+  <text x="562.0" y="172.0" text-anchor="middle" class="w-txt-ones">ffffffff</text>
+  <text x="562.0" y="202.0" text-anchor="middle" class="w-idx">w[2]</text>
+  <rect x="606.0" y="148.0" width="88.0" height="40.0" class="w-ones"/>
+  <text x="650.0" y="172.0" text-anchor="middle" class="w-txt-ones">ffffffff</text>
+  <text x="650.0" y="202.0" text-anchor="middle" class="w-idx">w[1]</text>
+  <rect x="694.0" y="148.0" width="88.0" height="40.0" class="w-ones"/>
+  <text x="738.0" y="172.0" text-anchor="middle" class="w-txt-ones">ffffffff</text>
+  <text x="738.0" y="202.0" text-anchor="middle" class="w-idx">w[0]</text>
+
+  <!-- 64-bit limb grouping brackets -->
+    <path d="M 81.0 209.0 L 81.0 214.0 L 251.0 214.0 L 251.0 209.0" class="limb-br"/>
+  <text x="166.0" y="225.0" text-anchor="middle" class="limb-lbl">64-bit limb 3</text>
+  <path d="M 257.0 209.0 L 257.0 214.0 L 427.0 214.0 L 427.0 209.0" class="limb-br"/>
+  <text x="342.0" y="225.0" text-anchor="middle" class="limb-lbl">64-bit limb 2</text>
+  <path d="M 433.0 209.0 L 433.0 214.0 L 603.0 214.0 L 603.0 209.0" class="limb-br"/>
+  <text x="518.0" y="225.0" text-anchor="middle" class="limb-lbl">64-bit limb 1</text>
+  <path d="M 609.0 209.0 L 609.0 214.0 L 779.0 214.0 L 779.0 209.0" class="limb-br"/>
+  <text x="694.0" y="225.0" text-anchor="middle" class="limb-lbl">64-bit limb 0</text>
+
+  <!-- Compact legend at bottom of panel -->
+  <rect x="173" y="238" width="12" height="12" class="w-ones"/>
+  <text x="190" y="248" class="leg-txt">all-1s word from borrow (ffffffff)</text>
+  <rect x="383" y="238" width="12" height="12" class="w-spec"/>
+  <text x="400" y="248" class="leg-txt">single bit +2¹⁹² (00000001)</text>
+  <rect x="563" y="238" width="12" height="12" class="w-zero"/>
+  <text x="580" y="248" class="leg-txt">zero word (00000000)</text>
+
+  <text x="430" y="283" text-anchor="middle" class="caption">
+    Five signed powers of 2 aligned to 32-bit word boundaries (p256_p ≡ 3 mod 4; 256 bits = 8 × 32-bit words = 4 × 64-bit limbs, NIST SP 800-186 §4.2.1.3).
+  </text>
+</svg>

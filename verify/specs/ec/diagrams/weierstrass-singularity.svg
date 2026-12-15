@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 322" width="860" height="322" role="img" aria-labelledby="title desc">
+  <title id="title">Smooth Versus Singular Short Weierstrass Curves</title>
+  <desc id="desc">Three-panel comparison of real-plane short Weierstrass curves y² = x³ + ax + b: (1) smooth curve y² = x³ − 3x + 3 with 4a³ + 27b² = 135 ≠ 0 and a unique tangent at every point, (2) nodal curve y² = x³ − 3x + 2 with 4a³ + 27b² = 0 and a self-intersection at (1, 0) having two distinct tangents of slopes ±√3, and (3) cuspidal curve y² = x³ with 4a³ + 27b² = 0 and a sharp cusp at (0, 0) where the tangent slope is 0/0.</desc>
+
+  <defs>
+    <style>
+      .bg { fill: #ffffff; }
+      .panel { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.2; rx: 8; }
+      .panel-bad { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.2; rx: 8; }
+      .heading { font: 600 13.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #0f172a; }
+      .subhead { font: 400 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #475569; }
+      .axis { stroke: #94a3b8; stroke-width: 1; }
+      .tick { stroke: #94a3b8; stroke-width: 0.9; }
+      .curve { fill: none; stroke: #1d4ed8; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+      .curve-sing { fill: none; stroke: #1d4ed8; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+      .tan-ok { stroke: #059669; stroke-width: 1.6; }
+      .tan-bad { stroke: #dc2626; stroke-width: 1.45; stroke-dasharray: 4 3; }
+      .pt-ok { fill: #059669; stroke: #ffffff; stroke-width: 1.4; }
+      .pt-root { fill: #7c3aed; stroke: #ffffff; stroke-width: 1.3; }
+      .pt-sing { fill: #dc2626; stroke: #ffffff; stroke-width: 1.6; }
+      .lbl-ok { font: 600 11.2px Georgia, "Times New Roman", serif; font-style: italic; fill: #047857; paint-order: stroke; stroke: #f8fafc; stroke-width: 3px; }
+      .lbl-bad { font: 600 11.2px Georgia, "Times New Roman", serif; font-style: italic; fill: #b91c1c; paint-order: stroke; stroke: #f8fafc; stroke-width: 3px; }
+      .lbl-note { font: 500 10.2px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #b91c1c; paint-order: stroke; stroke: #f8fafc; stroke-width: 3px; }
+      .lbl-note-ok { font: 500 10.2px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #047857; paint-order: stroke; stroke: #f8fafc; stroke-width: 3px; }
+      .formula { font: 500 11.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #1e293b; }
+      .disc-ok { font: 600 10.8px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #047857; }
+      .disc-bad { font: 600 10.8px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #b91c1c; }
+      .badge-ok { fill: #ecfdf5; stroke: #059669; stroke-width: 1; rx: 4; }
+      .badge-bad { fill: #fef2f2; stroke: #dc2626; stroke-width: 1; rx: 4; }
+      .caption { font: 400 10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #64748b; }
+      .axis-lbl { font: italic 10px Georgia, serif; fill: #64748b; }
+      .tick-lbl { font: 400 8.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #64748b; }
+    </style>
+
+    <clipPath id="plot-clip">
+      <rect x="13.0" y="14.0" width="234.0" height="182.0"/>
+    </clipPath>
+
+    <g id="axes">
+      <line x1="15.0" y1="105.0" x2="245.0" y2="105.0" class="axis"/>
+      <line x1="125.7" y1="16.0" x2="125.7" y2="194.0" class="axis"/>
+      <line x1="38.9" y1="102.5" x2="38.9" y2="107.5" class="tick"/>
+      <line x1="82.3" y1="102.5" x2="82.3" y2="107.5" class="tick"/>
+      <line x1="169.1" y1="102.5" x2="169.1" y2="107.5" class="tick"/>
+      <line x1="212.5" y1="102.5" x2="212.5" y2="107.5" class="tick"/>
+      <line x1="123.2" y1="172.6" x2="128.2" y2="172.6" class="tick"/>
+      <line x1="123.2" y1="150.1" x2="128.2" y2="150.1" class="tick"/>
+      <line x1="123.2" y1="127.5" x2="128.2" y2="127.5" class="tick"/>
+      <line x1="123.2" y1="82.5" x2="128.2" y2="82.5" class="tick"/>
+      <line x1="123.2" y1="59.9" x2="128.2" y2="59.9" class="tick"/>
+      <line x1="123.2" y1="37.4" x2="128.2" y2="37.4" class="tick"/>
+      <text x="243.0" y="100.0" text-anchor="end" class="axis-lbl">x</text>
+      <text x="130.7" y="24.0" class="axis-lbl">y</text>
+    </g>
+  </defs>
+
+  <rect width="860" height="322" class="bg"/>
+
+  <!-- Panel 1: Smooth -->
+  <g transform="translate(14, 12)">
+    <rect width="266" height="280" class="panel"/>
+    <text x="133" y="22" text-anchor="middle" class="heading">1. Smooth Curve (Valid)</text>
+    <text x="133" y="37" text-anchor="middle" class="subhead">Distinct cubic roots • unique tangent everywhere</text>
+    <g transform="translate(3, 38)">
+      <use href="#axes"/>
+      <g clip-path="url(#plot-clip)">
+        <path d="M 241.1,188.8 L 237.0,183.6 L 232.9,178.6 L 228.9,173.8 L 224.9,169.1 L 220.9,164.5 L 217.0,160.2 L 213.1,156.0 L 209.2,152.0 L 205.4,148.3 L 201.6,144.7 L 197.9,141.4 L 194.1,138.4 L 190.5,135.7 L 186.9,133.3 L 183.3,131.2 L 179.7,129.6 L 176.2,128.5 L 172.7,127.8 L 169.3,127.5 L 165.9,127.7 L 162.5,128.3 L 159.2,129.1 L 155.9,130.2 L 152.7,131.4 L 149.4,132.8 L 146.3,134.2 L 143.2,135.7 L 140.1,137.2 L 137.0,138.7 L 134.0,140.1 L 131.0,141.5 L 128.1,142.9 L 125.2,144.2 L 122.4,145.5 L 119.6,146.7 L 116.8,147.8 L 114.1,148.8 L 111.4,149.8 L 108.7,150.7 L 106.1,151.5 L 103.6,152.2 L 101.0,152.9 L 98.6,153.5 L 96.1,154.0 L 93.7,154.4 L 91.4,154.8 L 89.1,155.0 L 86.8,155.2 L 84.6,155.3 L 82.4,155.4 L 80.2,155.3 L 78.2,155.2 L 76.1,155.1 L 74.1,154.8 L 72.1,154.5 L 70.2,154.1 L 68.3,153.6 L 66.5,153.1 L 64.7,152.5 L 63.0,151.8 L 61.3,151.1 L 59.6,150.3 L 58.0,149.4 L 56.5,148.5 L 55.0,147.5 L 53.5,146.5 L 52.1,145.4 L 50.7,144.2 L 49.4,143.0 L 48.2,141.8 L 46.9,140.4 L 45.8,139.1 L 44.7,137.6 L 43.6,136.1 L 42.6,134.6 L 41.6,133.0 L 40.7,131.4 L 39.9,129.7 L 39.1,128.0 L 38.3,126.2 L 37.6,124.4 L 37.0,122.5 L 36.4,120.6 L 35.9,118.6 L 35.5,116.6 L 35.1,114.5 L 34.8,112.4 L 34.6,110.1 L 34.4,107.7 L 34.4,105.0 L 34.4,102.3 L 34.6,99.9 L 34.8,97.6 L 35.1,95.5 L 35.5,93.4 L 35.9,91.4 L 36.4,89.4 L 37.0,87.5 L 37.6,85.6 L 38.3,83.8 L 39.1,82.0 L 39.9,80.3 L 40.7,78.6 L 41.6,77.0 L 42.6,75.4 L 43.6,73.9 L 44.7,72.4 L 45.8,70.9 L 46.9,69.6 L 48.2,68.2 L 49.4,67.0 L 50.7,65.8 L 52.1,64.6 L 53.5,63.5 L 55.0,62.5 L 56.5,61.5 L 58.0,60.6 L 59.6,59.7 L 61.3,58.9 L 63.0,58.2 L 64.7,57.5 L 66.5,56.9 L 68.3,56.4 L 70.2,55.9 L 72.1,55.5 L 74.1,55.2 L 76.1,54.9 L 78.2,54.8 L 80.2,54.7 L 82.4,54.6 L 84.6,54.7 L 86.8,54.8 L 89.1,55.0 L 91.4,55.2 L 93.7,55.6 L 96.1,56.0 L 98.6,56.5 L 101.0,57.1 L 103.6,57.8 L 106.1,58.5 L 108.7,59.3 L 111.4,60.2 L 114.1,61.2 L 116.8,62.2 L 119.6,63.3 L 122.4,64.5 L 125.2,65.8 L 128.1,67.1 L 131.0,68.5 L 134.0,69.9 L 137.0,71.3 L 140.1,72.8 L 143.2,74.3 L 146.3,75.8 L 149.4,77.2 L 152.7,78.6 L 155.9,79.8 L 159.2,80.9 L 162.5,81.7 L 165.9,82.3 L 169.3,82.5 L 172.7,82.2 L 176.2,81.5 L 179.7,80.4 L 183.3,78.8 L 186.9,76.7 L 190.5,74.3 L 194.1,71.6 L 197.9,68.6 L 201.6,65.3 L 205.4,61.7 L 209.2,58.0 L 213.1,54.0 L 217.0,49.8 L 220.9,45.5 L 224.9,40.9 L 228.9,36.2 L 232.9,31.4 L 237.0,26.4 L 241.1,21.2" class="curve"/>
+        <line x1="54.1" y1="33.8" x2="205.9" y2="102.1" class="tan-ok"/>
+      </g>
+      <circle cx="125.7" cy="66.0" r="4.3" class="pt-ok"/>
+      <text x="136.5" y="49.8" class="lbl-ok">P</text>
+      <text x="133.5" y="34.0" class="lbl-note-ok">unique tangent</text>
+      <text x="82.3" y="117.0" text-anchor="middle" class="tick-lbl">−1</text>
+      <text x="169.1" y="117.0" text-anchor="middle" class="tick-lbl">1</text>
+    </g>
+    <text x="133" y="246" text-anchor="middle" class="formula">y² = x³ − 3x + 3</text>
+    <rect x="44" y="253" width="178" height="19" class="badge-ok"/>
+    <text x="133" y="266" text-anchor="middle" class="disc-ok">4a³ + 27b² = 135 ≠ 0</text>
+  </g>
+
+  <!-- Panel 2: Nodal -->
+  <g transform="translate(297, 12)">
+    <rect width="266" height="280" class="panel-bad"/>
+    <text x="133" y="22" text-anchor="middle" class="heading">2. Nodal Curve (Singular)</text>
+    <text x="133" y="37" text-anchor="middle" class="subhead">Double root at x = 1 • self-intersection</text>
+    <g transform="translate(3, 38)">
+      <use href="#axes"/>
+      <g clip-path="url(#plot-clip)">
+        <path d="M 242.0,186.9 L 237.9,181.6 L 233.9,176.4 L 230.0,171.4 L 226.0,166.4 L 222.2,161.7 L 218.3,157.0 L 214.5,152.5 L 210.8,148.1 L 207.1,143.8 L 203.4,139.7 L 199.7,135.7 L 196.1,131.8 L 192.6,128.0 L 189.1,124.3 L 185.6,120.8 L 182.2,117.4 L 178.8,114.1 L 175.4,110.9 L 172.1,107.8 L 168.8,104.8 L 165.6,101.9 L 162.4,99.2 L 159.3,96.5 L 156.2,94.0 L 153.1,91.6 L 150.1,89.2 L 147.1,87.0 L 144.2,84.9 L 141.2,82.8 L 138.4,80.9 L 135.6,79.0 L 132.8,77.3 L 130.0,75.6 L 127.3,74.1 L 124.7,72.6 L 122.1,71.2 L 119.5,69.9 L 116.9,68.7 L 114.4,67.6 L 112.0,66.5 L 109.6,65.6 L 107.2,64.7 L 104.9,63.9 L 102.6,63.2 L 100.3,62.5 L 98.1,62.0 L 95.9,61.5 L 93.8,61.0 L 91.7,60.7 L 89.6,60.4 L 87.6,60.2 L 85.7,60.0 L 83.7,60.0 L 81.8,59.9 L 80.0,60.0 L 78.2,60.1 L 76.4,60.3 L 74.7,60.5 L 73.0,60.8 L 71.4,61.1 L 69.8,61.5 L 68.2,61.9 L 66.7,62.4 L 65.2,63.0 L 63.7,63.6 L 62.3,64.2 L 61.0,64.9 L 59.7,65.7 L 58.4,66.5 L 57.1,67.3 L 55.9,68.2 L 54.8,69.1 L 53.7,70.0 L 52.6,71.0 L 51.6,72.0 L 50.6,73.1 L 49.6,74.1 L 48.7,75.3 L 47.8,76.4 L 47.0,77.6 L 46.2,78.8 L 45.4,80.0 L 44.7,81.3 L 44.1,82.5 L 43.4,83.8 L 42.8,85.2 L 42.3,86.5 L 41.8,87.8 L 41.3,89.2 L 40.9,90.6 L 40.5,92.0 L 40.2,93.4 L 39.9,94.8 L 39.6,96.3 L 39.4,97.7 L 39.2,99.2 L 39.1,100.6 L 38.9,102.1 L 38.9,103.5 L 38.9,105.0 L 38.9,106.5 L 38.9,107.9 L 39.1,109.4 L 39.2,110.8 L 39.4,112.3 L 39.6,113.7 L 39.9,115.2 L 40.2,116.6 L 40.5,118.0 L 40.9,119.4 L 41.3,120.8 L 41.8,122.2 L 42.3,123.5 L 42.8,124.8 L 43.4,126.2 L 44.1,127.5 L 44.7,128.7 L 45.4,130.0 L 46.2,131.2 L 47.0,132.4 L 47.8,133.6 L 48.7,134.7 L 49.6,135.9 L 50.6,136.9 L 51.6,138.0 L 52.6,139.0 L 53.7,140.0 L 54.8,140.9 L 55.9,141.8 L 57.1,142.7 L 58.4,143.5 L 59.7,144.3 L 61.0,145.1 L 62.3,145.8 L 63.7,146.4 L 65.2,147.0 L 66.7,147.6 L 68.2,148.1 L 69.8,148.5 L 71.4,148.9 L 73.0,149.2 L 74.7,149.5 L 76.4,149.7 L 78.2,149.9 L 80.0,150.0 L 81.8,150.1 L 83.7,150.0 L 85.7,150.0 L 87.6,149.8 L 89.6,149.6 L 91.7,149.3 L 93.8,149.0 L 95.9,148.5 L 98.1,148.0 L 100.3,147.5 L 102.6,146.8 L 104.9,146.1 L 107.2,145.3 L 109.6,144.4 L 112.0,143.5 L 114.4,142.4 L 116.9,141.3 L 119.5,140.1 L 122.1,138.8 L 124.7,137.4 L 127.3,135.9 L 130.0,134.4 L 132.8,132.7 L 135.6,131.0 L 138.4,129.1 L 141.2,127.2 L 144.2,125.1 L 147.1,123.0 L 150.1,120.8 L 153.1,118.4 L 156.2,116.0 L 159.3,113.5 L 162.4,110.8 L 165.6,108.1 L 168.8,105.2 L 172.1,102.2 L 175.4,99.1 L 178.8,95.9 L 182.2,92.6 L 185.6,89.2 L 189.1,85.7 L 192.6,82.0 L 196.1,78.2 L 199.7,74.3 L 203.4,70.3 L 207.1,66.2 L 210.8,61.9 L 214.5,57.5 L 218.3,53.0 L 222.2,48.3 L 226.0,43.6 L 230.0,38.6 L 233.9,33.6 L 237.9,28.4 L 242.0,23.1" class="curve-sing"/>
+        <line x1="101.8" y1="165.5" x2="236.3" y2="44.5" class="tan-bad"/>
+        <line x1="101.8" y1="44.5" x2="236.3" y2="165.5" class="tan-bad"/>
+      </g>
+      <circle cx="169.1" cy="105.0" r="4.8" class="pt-sing"/>
+      <text x="195.1" y="102.0" text-anchor="middle" class="lbl-bad">node</text>
+      <text x="195.1" y="115.5" text-anchor="middle" class="lbl-bad" style="font-size:10px">(1, 0)</text>
+      <text x="75.8" y="34.0" text-anchor="middle" class="lbl-note">2 tangents (±√3)</text>
+      <text x="33.9" y="117.0" text-anchor="end" class="tick-lbl">−2</text>
+    </g>
+    <text x="133" y="246" text-anchor="middle" class="formula">y² = x³ − 3x + 2</text>
+    <rect x="44" y="253" width="178" height="19" class="badge-bad"/>
+    <text x="133" y="266" text-anchor="middle" class="disc-bad">4a³ + 27b² = 0  (node)</text>
+  </g>
+
+  <!-- Panel 3: Cuspidal -->
+  <g transform="translate(580, 12)">
+    <rect width="266" height="280" class="panel-bad"/>
+    <text x="133" y="22" text-anchor="middle" class="heading">3. Cuspidal Curve (Singular)</text>
+    <text x="133" y="37" text-anchor="middle" class="subhead">Triple root at x = 0 • sharp cusp</text>
+    <g transform="translate(3, 38)">
+      <use href="#axes"/>
+      <g clip-path="url(#plot-clip)">
+        <path d="M 231.3,190.5 L 228.9,187.7 L 226.6,185.0 L 224.3,182.3 L 222.1,179.6 L 219.9,177.1 L 217.7,174.5 L 215.5,172.1 L 213.3,169.7 L 211.2,167.4 L 209.1,165.1 L 207.0,162.9 L 205.0,160.7 L 203.0,158.6 L 201.0,156.5 L 199.0,154.5 L 197.1,152.5 L 195.1,150.6 L 193.3,148.8 L 191.4,147.0 L 189.5,145.2 L 187.7,143.5 L 185.9,141.9 L 184.2,140.3 L 182.5,138.7 L 180.7,137.2 L 179.1,135.8 L 177.4,134.3 L 175.8,133.0 L 174.2,131.6 L 172.6,130.3 L 171.0,129.1 L 169.5,127.9 L 168.0,126.7 L 166.5,125.6 L 165.1,124.5 L 163.7,123.5 L 162.3,122.5 L 160.9,121.5 L 159.6,120.6 L 158.3,119.7 L 157.0,118.8 L 155.7,118.0 L 154.5,117.2 L 153.2,116.4 L 152.1,115.7 L 150.9,115.0 L 149.8,114.3 L 148.7,113.7 L 147.6,113.1 L 146.5,112.5 L 145.5,112.0 L 144.5,111.4 L 143.5,110.9 L 142.6,110.5 L 141.6,110.0 L 140.7,109.6 L 139.9,109.2 L 139.0,108.8 L 138.2,108.5 L 137.4,108.2 L 136.6,107.9 L 135.9,107.6 L 135.2,107.3 L 134.5,107.1 L 133.8,106.8 L 133.2,106.6 L 132.6,106.4 L 132.0,106.2 L 131.4,106.1 L 130.9,105.9 L 130.4,105.8 L 129.9,105.7 L 129.4,105.6 L 129.0,105.5 L 128.6,105.4 L 128.2,105.3 L 127.9,105.3 L 127.5,105.2 L 127.2,105.2 L 127.0,105.1 L 126.7,105.1 L 126.5,105.1 L 126.3,105.0 L 126.1,105.0 L 126.0,105.0 L 125.9,105.0 L 125.8,105.0 L 125.7,105.0 L 125.7,105.0 L 125.7,105.0 L 125.7,105.0 L 125.7,105.0 L 125.8,105.0 L 125.9,105.0 L 126.0,105.0 L 126.1,105.0 L 126.3,105.0 L 126.5,104.9 L 126.7,104.9 L 127.0,104.9 L 127.2,104.8 L 127.5,104.8 L 127.9,104.7 L 128.2,104.7 L 128.6,104.6 L 129.0,104.5 L 129.4,104.4 L 129.9,104.3 L 130.4,104.2 L 130.9,104.1 L 131.4,103.9 L 132.0,103.8 L 132.6,103.6 L 133.2,103.4 L 133.8,103.2 L 134.5,102.9 L 135.2,102.7 L 135.9,102.4 L 136.6,102.1 L 137.4,101.8 L 138.2,101.5 L 139.0,101.2 L 139.9,100.8 L 140.7,100.4 L 141.6,100.0 L 142.6,99.5 L 143.5,99.1 L 144.5,98.6 L 145.5,98.0 L 146.5,97.5 L 147.6,96.9 L 148.7,96.3 L 149.8,95.7 L 150.9,95.0 L 152.1,94.3 L 153.2,93.6 L 154.5,92.8 L 155.7,92.0 L 157.0,91.2 L 158.3,90.3 L 159.6,89.4 L 160.9,88.5 L 162.3,87.5 L 163.7,86.5 L 165.1,85.5 L 166.5,84.4 L 168.0,83.3 L 169.5,82.1 L 171.0,80.9 L 172.6,79.7 L 174.2,78.4 L 175.8,77.0 L 177.4,75.7 L 179.1,74.2 L 180.7,72.8 L 182.5,71.3 L 184.2,69.7 L 185.9,68.1 L 187.7,66.5 L 189.5,64.8 L 191.4,63.0 L 193.3,61.2 L 195.1,59.4 L 197.1,57.5 L 199.0,55.5 L 201.0,53.5 L 203.0,51.4 L 205.0,49.3 L 207.0,47.1 L 209.1,44.9 L 211.2,42.6 L 213.3,40.3 L 215.5,37.9 L 217.7,35.5 L 219.9,32.9 L 222.1,30.4 L 224.3,27.7 L 226.6,25.0 L 228.9,22.3 L 231.3,19.5" class="curve-sing"/>
+        <line x1="56.2" y1="105.0" x2="212.5" y2="105.0" class="tan-bad"/>
+      </g>
+      <circle cx="125.7" cy="105.0" r="4.8" class="pt-sing"/>
+      <text x="117.8" y="88.1" text-anchor="end" class="lbl-bad">cusp (0, 0)</text>
+      <text x="71.4" y="130.9" text-anchor="middle" class="lbl-note">λ = (3x²+a)/(2y)</text>
+      <text x="71.4" y="146.0" text-anchor="middle" class="lbl-note">= 0 / 0</text>
+      <text x="169.1" y="117.0" text-anchor="middle" class="tick-lbl">1</text>
+      <text x="212.5" y="117.0" text-anchor="middle" class="tick-lbl">2</text>
+    </g>
+    <text x="133" y="246" text-anchor="middle" class="formula">y² = x³</text>
+    <rect x="44" y="253" width="178" height="19" class="badge-bad"/>
+    <text x="133" y="266" text-anchor="middle" class="disc-bad">4a³ + 27b² = 0  (cusp)</text>
+  </g>
+
+  <text x="430" y="310" text-anchor="middle" class="caption">
+    Non-singularity requires 4a³ + 27b² ≠ 0 (discriminant Δ = −16(4a³ + 27b²) ≠ 0), ruling out repeated roots of x³ + ax + b so the group law is well-defined.
+  </text>
+</svg>

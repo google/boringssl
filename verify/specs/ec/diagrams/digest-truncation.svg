@@ -1,0 +1,163 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 454" width="860" height="454" role="img" aria-labelledby="title desc">
+  <title id="title">ECDSA Digest-to-Scalar Truncation Cases (digestToNat)</title>
+  <desc id="desc">Four-row visual diagram of digestToNat n digest extracting the leftmost min(8L, N) bits where N = bitLen n and L = |digest| bytes: (1) short digest 8L &lt; N left-zero-extended, (2) exact width 8L = N kept verbatim, (3) longer byte-aligned digest 8L &gt; N taking leftmost N bits, and (4) non-byte-aligned order N such as 521 bits taking ceil(N/8) = 66 bytes and right-shifting by 7 excess bits, plus a bottom range bar showing 0 ≤ e &lt; 2^N &lt; 2n (at most one subtraction of n).</desc>
+
+  <defs>
+    <style>
+      .bg { fill: #ffffff; }
+      .panel { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.2; rx: 8; }
+      .heading { font: 600 13.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #0f172a; }
+      .subhead { font: 400 10.8px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #475569; }
+      .row-title { font: 600 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #0f172a; }
+      .row-sub { font: 400 9.8px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #475569; }
+      .guide { stroke: #94a3b8; stroke-width: 1.1; stroke-dasharray: 4 3; }
+      .guide-lbl { font: 600 9.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #475569; }
+      .box-keep { fill: #dbeafe; stroke: #1d4ed8; stroke-width: 1.3; rx: 4; }
+      .box-pad { fill: #f1f5f9; stroke: #94a3b8; stroke-width: 1.15; stroke-dasharray: 4 2.5; rx: 4; }
+      .box-drop { fill: #fef2f2; stroke: #dc2626; stroke-width: 1.2; stroke-dasharray: 4 2.5; rx: 4; }
+      .box-shift { fill: #ede9fe; stroke: #7c3aed; stroke-width: 1.3; rx: 4; }
+      .box-txt-blue { font: 600 10.3px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #1e3a8a; }
+      .box-txt-pad { font: 500 9.8px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #475569; }
+      .box-txt-drop { font: 600 9.8px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #b91c1c; }
+      .box-txt-shift { font: 600 9.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #6d28d9; }
+      .formula { font: 600 10.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #0f172a; }
+      .formula-sub { font: 400 9.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #475569; }
+      .sep { stroke: #e2e8f0; stroke-width: 1; }
+      .bracket-p { fill: none; stroke: #7c3aed; stroke-width: 1.25; }
+      .brace-lbl-p { font: 600 9.3px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #6d28d9; }
+      .axis { stroke: #334155; stroke-width: 1.4; }
+      .seg-ok { fill: #d1fae5; stroke: #059669; stroke-width: 1.25; }
+      .seg-sub { fill: #ede9fe; stroke: #7c3aed; stroke-width: 1.25; }
+      .seg-lbl-ok { font: 600 10.2px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #047857; }
+      .seg-lbl-sub { font: 600 10.2px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #6d28d9; }
+      .math-tick { font: 600 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #0f172a; }
+      .math-tick-sub { font: 400 9.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #64748b; }
+      .arc-p { fill: none; stroke: #7c3aed; stroke-width: 1.4; stroke-dasharray: 4 2.5; }
+      .caption { font: 400 10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #64748b; }
+    </style>
+
+    <marker id="arr-p" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto">
+      <path d="M 0 1 L 7 4 L 0 7 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-d" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto">
+      <path d="M 0 1 L 7 4 L 0 7 z" fill="#334155"/>
+    </marker>
+    <pattern id="hatch-red" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="7" stroke="#fca5a5" stroke-width="1.4"/>
+    </pattern>
+  </defs>
+
+  <rect width="860" height="454" class="bg"/>
+
+  <!-- Top Panel: 4 rows of digestToNat -->
+  <rect x="14" y="12" width="832" height="310" class="panel"/>
+  <text x="30" y="34" class="heading">digestToNat n digest — Extracting the Leftmost min(8L, N) Bits</text>
+  <text x="30" y="50" class="subhead">N = bitLen n  •  L = |digest| bytes (8L bits)  •  w = ⌈N / 8⌉ bytes  •  h = fromBigEndian digest</text>
+
+  <!-- Column reference header for N-bit window: x = 230..546 (316 px) -->
+  <line x1="230" y1="66" x2="230" y2="282" class="guide"/>
+  <line x1="546" y1="66" x2="546" y2="282" class="guide"/>
+  <text x="234" y="73" class="guide-lbl">MSB</text>
+  <text x="388" y="73" text-anchor="middle" class="guide-lbl">←  N-bit target integer e  →</text>
+  <text x="542" y="73" text-anchor="end" class="guide-lbl">bit N</text>
+  <text x="615" y="73" text-anchor="middle" class="guide-lbl">discarded</text>
+  <text x="763" y="73" text-anchor="middle" class="guide-lbl">output e</text>
+
+  <!-- Row 1: Short digest (8L < N) -->
+  <g transform="translate(0, 82)">
+    <text x="30" y="16" class="row-title">1. Short digest (8L &lt; N)</text>
+    <text x="30" y="31" class="row-sub">e.g. 32 B digest → 48 B order</text>
+    <rect x="230" y="5" width="106" height="32" class="box-pad"/>
+    <text x="283" y="19" text-anchor="middle" class="box-txt-pad">00…0</text>
+    <text x="283" y="30" text-anchor="middle" class="box-txt-pad" style="font-size:8.6px">left-zero-pad</text>
+    <rect x="338" y="5" width="208" height="32" class="box-keep"/>
+    <text x="442" y="25" text-anchor="middle" class="box-txt-blue">all 8L digest bits kept</text>
+    <text x="763" y="18" text-anchor="middle" class="formula">e = h</text>
+    <text x="763" y="31" text-anchor="middle" class="formula-sub">no shift (8L ≤ N)</text>
+    <line x1="28" y1="47" x2="832" y2="47" class="sep"/>
+  </g>
+
+  <!-- Row 2: Exact width (8L = N) -->
+  <g transform="translate(0, 136)">
+    <text x="30" y="16" class="row-title">2. Exact width (8L = N)</text>
+    <text x="30" y="31" class="row-sub">e.g. 32 B → 256 b, 48 B → 384 b</text>
+    <rect x="230" y="5" width="316" height="32" class="box-keep"/>
+    <text x="388" y="25" text-anchor="middle" class="box-txt-blue">all 8L = N digest bits kept verbatim</text>
+    <text x="763" y="18" text-anchor="middle" class="formula">e = h</text>
+    <text x="763" y="31" text-anchor="middle" class="formula-sub">exact fit</text>
+    <line x1="28" y1="47" x2="832" y2="47" class="sep"/>
+  </g>
+
+  <!-- Row 3: Longer byte-aligned digest (8L > N) -->
+  <g transform="translate(0, 190)">
+    <text x="30" y="16" class="row-title">3. Longer, byte-aligned</text>
+    <text x="30" y="31" class="row-sub">8L &gt; N, e.g. 64 B → 32 B / 48 B</text>
+    <rect x="230" y="5" width="316" height="32" class="box-keep"/>
+    <text x="388" y="25" text-anchor="middle" class="box-txt-blue">leftmost N bits kept (first w bytes)</text>
+    <rect x="548" y="5" width="134" height="32" class="box-drop"/>
+    <rect x="548" y="5" width="134" height="32" fill="url(#hatch-red)" rx="4" opacity="0.55"/>
+    <text x="615" y="25" text-anchor="middle" class="box-txt-drop">8L − N bits dropped</text>
+    <text x="763" y="18" text-anchor="middle" class="formula">h / 2^(8L−N)</text>
+    <text x="763" y="31" text-anchor="middle" class="formula-sub">take first w B</text>
+    <line x1="28" y1="47" x2="832" y2="47" class="sep"/>
+  </g>
+
+  <!-- Row 4: Non-byte-aligned order N (e.g. N = 521) -->
+  <g transform="translate(0, 244)">
+    <text x="30" y="17" class="row-title">4. Non-byte-aligned N</text>
+    <text x="30" y="32" class="row-sub">e.g. N = 521, w = 66 B (528 b)</text>
+    <rect x="230" y="5" width="316" height="32" class="box-keep"/>
+    <text x="388" y="25" text-anchor="middle" class="box-txt-blue">leftmost N = 521 bits kept</text>
+    <rect x="548" y="5" width="38" height="32" class="box-shift"/>
+    <text x="567" y="19" text-anchor="middle" class="box-txt-shift">≫ 7</text>
+    <text x="567" y="30" text-anchor="middle" class="box-txt-shift" style="font-size:8.2px">bits</text>
+    <rect x="588" y="5" width="94" height="32" class="box-drop"/>
+    <rect x="588" y="5" width="94" height="32" fill="url(#hatch-red)" rx="4" opacity="0.55"/>
+    <text x="635" y="25" text-anchor="middle" class="box-txt-drop">extra bytes</text>
+    <!-- Bracket showing take ceil(N/8) bytes = 528 bits -->
+    <path d="M 230 41 L 230 47 L 586 47 L 586 41" class="bracket-p"/>
+    <text x="408" y="59" text-anchor="middle" class="brace-lbl-p">take ⌈N/8⌉ = 66 bytes (528 bits), then right-shift by 8w − N = 7 excess bits</text>
+    <text x="763" y="18" text-anchor="middle" class="formula">take w B, ≫(8w−N)</text>
+    <text x="763" y="31" text-anchor="middle" class="formula-sub">= h / 2^(8L−N)</text>
+  </g>
+
+  <!-- Bottom Panel: Compact range bar 0 <= e < 2^N < 2n -->
+  <g transform="translate(0, 18)">
+  <rect x="14" y="316" width="832" height="90" class="panel"/>
+  <text x="30" y="335" class="row-title">Output Range &amp; Modular Reduction:  z = e mod n</text>
+  <text x="830" y="335" text-anchor="end" class="row-sub">For odd prime order n &gt; 2:  2^(N−1) &lt; n &lt; 2^N &lt; 2n  ⇒  at most one subtraction of n</text>
+
+  <!-- Number line: 0=56, 2^(N-1)=316, n=426, 2^N=576, 2n=796 (note 426-56 = 370 = 796-426, 576-56 = 520 = 2*(316-56)!) -->
+  <rect x="56" y="365" width="370" height="15" class="seg-ok" rx="2"/>
+  <rect x="426" y="365" width="150" height="15" class="seg-sub" rx="2"/>
+  <line x1="576" y1="372.5" x2="808" y2="372.5" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#arr-d)"/>
+
+  <!-- Ticks -->
+  <line x1="56" y1="360" x2="56" y2="384" class="axis"/>
+  <line x1="316" y1="362" x2="316" y2="383" stroke="#059669" stroke-width="1.1"/>
+  <line x1="426" y1="360" x2="426" y2="384" class="axis"/>
+  <line x1="576" y1="360" x2="576" y2="384" class="axis"/>
+  <line x1="796" y1="360" x2="796" y2="384" class="axis"/>
+
+  <!-- Segment labels -->
+  <text x="190" y="376" text-anchor="middle" class="seg-lbl-ok">z = e  (unchanged)</text>
+  <text x="501" y="376" text-anchor="middle" class="seg-lbl-sub">z = e − n</text>
+  <text x="686" y="365" text-anchor="middle" class="math-tick-sub">never reached by e</text>
+
+  <!-- Curved subtraction arrow from [n, 2^N) into [0, 2^N - n) -->
+  <path d="M 480 364 Q 305 341 130 363" class="arc-p" marker-end="url(#arr-p)"/>
+  <rect x="287" y="344" width="36" height="14" fill="#f5f3ff" stroke="#c4b5fd" stroke-width="0.9" rx="7"/>
+  <text x="305" y="354" text-anchor="middle" class="brace-lbl-p">− n</text>
+
+  <!-- Tick labels -->
+  <text x="56" y="397" text-anchor="middle" class="math-tick">0</text>
+  <text x="316" y="397" text-anchor="middle" class="math-tick-sub">2^(N−1)</text>
+  <text x="426" y="397" text-anchor="middle" class="math-tick">n</text>
+  <text x="576" y="397" text-anchor="middle" class="math-tick">2^N</text>
+  <text x="796" y="397" text-anchor="middle" class="math-tick">2n</text>
+  </g>
+
+  <text x="430" y="441" text-anchor="middle" class="caption">
+    FIPS 186-5 §6.4 digest truncation (digestToNat / digestToScalar): e always satisfies 0 ≤ e &lt; 2ᴺ ≤ 2n (strictly &lt; 2n for prime n &gt; 2).
+  </text>
+</svg>

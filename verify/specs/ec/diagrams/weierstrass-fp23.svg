@@ -1,0 +1,236 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 448" width="860" height="448" role="img" aria-labelledby="title desc">
+  <title id="title">Points of y² = x³ − 3x + 3 over the Finite Field 𝔽₂₃</title>
+  <desc id="desc">Exact scatter plot of all 24 finite points (12 vertical negation pairs, plus the point at infinity 𝒪 for 25 total points) of the elliptic curve y² ≡ x³ − 3x + 3 (mod 23). Shows the horizontal symmetry line y = 11.5 (y ↦ 23 − y), the negation pair P = (1, 1) and −P = (1, 22), and the concrete chord addition P(1, 1) + Q(7, 7) = R(16, 7) via the line y ≡ x intersecting at −R(16, 16) and reflecting across y = 11.5.</desc>
+
+  <defs>
+    <style>
+      .bg { fill: #ffffff; }
+      .panel { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.2; rx: 8; }
+      .plot-bg { fill: #ffffff; stroke: #94a3b8; stroke-width: 1.05; }
+      .card { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1; rx: 6; }
+      .card-blue { fill: #eff6ff; stroke: #93c5fd; stroke-width: 1.1; rx: 6; }
+      .heading { font: 600 13.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #0f172a; }
+      .subhead { font: 400 10.8px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #475569; }
+      .sec-title { font: 600 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #0f172a; }
+      .grid { stroke: #e2e8f0; stroke-width: 0.75; }
+      .sym-line { stroke: #64748b; stroke-width: 1.3; stroke-dasharray: 6 4; }
+      .neg-line { stroke: #7c3aed; stroke-width: 1.5; stroke-dasharray: 4 3; }
+      .secant { stroke: #dc2626; stroke-width: 1.65; }
+      .reflect { stroke: #059669; stroke-width: 1.55; stroke-dasharray: 4 3; }
+      .pt-base { fill: #1d4ed8; stroke: #ffffff; stroke-width: 1.15; }
+      .pt-in { fill: #1e3a8a; stroke: #ffffff; stroke-width: 1.5; }
+      .pt-neg { fill: #7c3aed; stroke: #ffffff; stroke-width: 1.5; }
+      .pt-mid { fill: #ffffff; stroke: #dc2626; stroke-width: 2.0; }
+      .pt-out { fill: #059669; stroke: #ffffff; stroke-width: 1.5; }
+      .lbl-in { font: 600 11.2px Georgia, "Times New Roman", serif; font-style: italic; fill: #0f172a; paint-order: stroke; stroke: #ffffff; stroke-width: 3.2px; }
+      .lbl-neg { font: 600 11.2px Georgia, "Times New Roman", serif; font-style: italic; fill: #6d28d9; paint-order: stroke; stroke: #ffffff; stroke-width: 3.2px; }
+      .lbl-mid { font: 600 11.2px Georgia, "Times New Roman", serif; font-style: italic; fill: #b91c1c; paint-order: stroke; stroke: #ffffff; stroke-width: 3.2px; }
+      .lbl-out { font: 600 11.2px Georgia, "Times New Roman", serif; font-style: italic; fill: #047857; paint-order: stroke; stroke: #ffffff; stroke-width: 3.2px; }
+      .lbl-sym { font: 500 9.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #475569; }
+      .lbl-line { font: 600 10.5px Georgia, "Times New Roman", serif; font-style: italic; fill: #b91c1c; paint-order: stroke; stroke: #ffffff; stroke-width: 3px; }
+      .tick-lbl { font: 400 9.2px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #475569; }
+      .axis-lbl { font: 600 11px Georgia, "Times New Roman", serif; font-style: italic; fill: #334155; }
+      .mono { font: 500 10.6px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #1e293b; }
+      .mono-sm { font: 400 9.8px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #475569; }
+      .mono-bold { font: 600 11.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #1e3a8a; }
+      .note { font: 400 9.7px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #475569; }
+      .leg-txt { font: 400 10.2px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #1e293b; }
+      .caption { font: 400 10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #64748b; }
+    </style>
+
+    <marker id="arr-green" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 7 4 L 0 7 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-purple" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto">
+      <path d="M 0 1 L 7 4 L 0 7 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-purple-start" viewBox="0 0 8 8" refX="1.5" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto">
+      <path d="M 8 1 L 1 4 L 8 7 z" fill="#7c3aed"/>
+    </marker>
+  </defs>
+
+  <rect width="860" height="448" class="bg"/>
+
+  <!-- Left Panel: Exact scatter plot -->
+  <g transform="translate(14, 12)">
+    <rect width="456" height="404" class="panel"/>
+    <text x="228" y="23" text-anchor="middle" class="heading">Discrete Points of y² = x³ − 3x + 3 over 𝔽₂₃</text>
+    <text x="228" y="38" text-anchor="middle" class="subhead">24 finite points in {0, …, 22}² (plus 𝒪 at infinity)</text>
+
+    <g transform="translate(-8, -10)">
+      <rect x="68.0" y="64.0" width="319.0" height="319.0" class="plot-bg"/>
+      <line x1="68.0" y1="64.0" x2="68.0" y2="383.0" class="grid"/>
+      <line x1="68.0" y1="383.0" x2="387.0" y2="383.0" class="grid"/>
+      <line x1="82.5" y1="64.0" x2="82.5" y2="383.0" class="grid"/>
+      <line x1="68.0" y1="368.5" x2="387.0" y2="368.5" class="grid"/>
+      <line x1="97.0" y1="64.0" x2="97.0" y2="383.0" class="grid"/>
+      <line x1="68.0" y1="354.0" x2="387.0" y2="354.0" class="grid"/>
+      <line x1="111.5" y1="64.0" x2="111.5" y2="383.0" class="grid"/>
+      <line x1="68.0" y1="339.5" x2="387.0" y2="339.5" class="grid"/>
+      <line x1="126.0" y1="64.0" x2="126.0" y2="383.0" class="grid"/>
+      <line x1="68.0" y1="325.0" x2="387.0" y2="325.0" class="grid"/>
+      <line x1="140.5" y1="64.0" x2="140.5" y2="383.0" class="grid"/>
+      <line x1="68.0" y1="310.5" x2="387.0" y2="310.5" class="grid"/>
+      <line x1="155.0" y1="64.0" x2="155.0" y2="383.0" class="grid"/>
+      <line x1="68.0" y1="296.0" x2="387.0" y2="296.0" class="grid"/>
+      <line x1="169.5" y1="64.0" x2="169.5" y2="383.0" class="grid"/>
+      <line x1="68.0" y1="281.5" x2="387.0" y2="281.5" class="grid"/>
+      <line x1="184.0" y1="64.0" x2="184.0" y2="383.0" class="grid"/>
+      <line x1="68.0" y1="267.0" x2="387.0" y2="267.0" class="grid"/>
+      <line x1="198.5" y1="64.0" x2="198.5" y2="383.0" class="grid"/>
+      <line x1="68.0" y1="252.5" x2="387.0" y2="252.5" class="grid"/>
+      <line x1="213.0" y1="64.0" x2="213.0" y2="383.0" class="grid"/>
+      <line x1="68.0" y1="238.0" x2="387.0" y2="238.0" class="grid"/>
+      <line x1="227.5" y1="64.0" x2="227.5" y2="383.0" class="grid"/>
+      <line x1="68.0" y1="223.5" x2="387.0" y2="223.5" class="grid"/>
+      <line x1="242.0" y1="64.0" x2="242.0" y2="383.0" class="grid"/>
+      <line x1="68.0" y1="209.0" x2="387.0" y2="209.0" class="grid"/>
+      <line x1="256.5" y1="64.0" x2="256.5" y2="383.0" class="grid"/>
+      <line x1="68.0" y1="194.5" x2="387.0" y2="194.5" class="grid"/>
+      <line x1="271.0" y1="64.0" x2="271.0" y2="383.0" class="grid"/>
+      <line x1="68.0" y1="180.0" x2="387.0" y2="180.0" class="grid"/>
+      <line x1="285.5" y1="64.0" x2="285.5" y2="383.0" class="grid"/>
+      <line x1="68.0" y1="165.5" x2="387.0" y2="165.5" class="grid"/>
+      <line x1="300.0" y1="64.0" x2="300.0" y2="383.0" class="grid"/>
+      <line x1="68.0" y1="151.0" x2="387.0" y2="151.0" class="grid"/>
+      <line x1="314.5" y1="64.0" x2="314.5" y2="383.0" class="grid"/>
+      <line x1="68.0" y1="136.5" x2="387.0" y2="136.5" class="grid"/>
+      <line x1="329.0" y1="64.0" x2="329.0" y2="383.0" class="grid"/>
+      <line x1="68.0" y1="122.0" x2="387.0" y2="122.0" class="grid"/>
+      <line x1="343.5" y1="64.0" x2="343.5" y2="383.0" class="grid"/>
+      <line x1="68.0" y1="107.5" x2="387.0" y2="107.5" class="grid"/>
+      <line x1="358.0" y1="64.0" x2="358.0" y2="383.0" class="grid"/>
+      <line x1="68.0" y1="93.0" x2="387.0" y2="93.0" class="grid"/>
+      <line x1="372.5" y1="64.0" x2="372.5" y2="383.0" class="grid"/>
+      <line x1="68.0" y1="78.5" x2="387.0" y2="78.5" class="grid"/>
+      <line x1="387.0" y1="64.0" x2="387.0" y2="383.0" class="grid"/>
+      <line x1="68.0" y1="64.0" x2="387.0" y2="64.0" class="grid"/>
+
+      <!-- Horizontal symmetry line y = 11.5 (y -> 23 - y) -->
+      <line x1="64.0" y1="216.2" x2="391.0" y2="216.2" class="sym-line"/>
+      <rect x="394.0" y="204.2" width="64" height="24" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="0.9" rx="3"/>
+      <text x="426.0" y="214.8" text-anchor="middle" class="lbl-sym">y = 11.5</text>
+      <text x="426.0" y="224.8" text-anchor="middle" class="lbl-sym" style="font-size:8.4px">y ↦ 23−y</text>
+
+      <!-- Negation pair P=(1,1) <-> -P=(1,22) -->
+      <line x1="82.5" y1="360.5" x2="82.5" y2="72.0" class="neg-line" marker-start="url(#arr-purple-start)" marker-end="url(#arr-purple)"/>
+
+      <!-- Secant line y = x (mod 23) through P=(1,1), Q=(7,7), -R=(16,16) -->
+      <line x1="68.0" y1="383.0" x2="387.0" y2="64.0" class="secant"/>
+      <text x="336.2" y="98.8" class="lbl-line" transform="rotate(-45 336.2 98.8)">y ≡ x</text>
+
+      <!-- Vertical reflection -R=(16,16) -> R=(16,7) across y = 11.5 -->
+      <line x1="300.0" y1="157.5" x2="300.0" y2="273.5" class="reflect" marker-end="url(#arr-green)"/>
+
+      <!-- All 19 other finite points -->
+      <circle cx="68.0" cy="281.5" r="3.9" class="pt-base"/>
+      <circle cx="68.0" cy="151.0" r="3.9" class="pt-base"/>
+      <circle cx="126.0" cy="339.5" r="3.9" class="pt-base"/>
+      <circle cx="126.0" cy="93.0" r="3.9" class="pt-base"/>
+      <circle cx="169.5" cy="151.0" r="3.9" class="pt-base"/>
+      <circle cx="184.0" cy="238.0" r="3.9" class="pt-base"/>
+      <circle cx="184.0" cy="194.5" r="3.9" class="pt-base"/>
+      <circle cx="227.5" cy="296.0" r="3.9" class="pt-base"/>
+      <circle cx="227.5" cy="136.5" r="3.9" class="pt-base"/>
+      <circle cx="242.0" cy="325.0" r="3.9" class="pt-base"/>
+      <circle cx="242.0" cy="107.5" r="3.9" class="pt-base"/>
+      <circle cx="314.5" cy="252.5" r="3.9" class="pt-base"/>
+      <circle cx="314.5" cy="180.0" r="3.9" class="pt-base"/>
+      <circle cx="329.0" cy="238.0" r="3.9" class="pt-base"/>
+      <circle cx="329.0" cy="194.5" r="3.9" class="pt-base"/>
+      <circle cx="358.0" cy="238.0" r="3.9" class="pt-base"/>
+      <circle cx="358.0" cy="194.5" r="3.9" class="pt-base"/>
+      <circle cx="372.5" cy="368.5" r="3.9" class="pt-base"/>
+      <circle cx="372.5" cy="64.0" r="3.9" class="pt-base"/>
+
+      <!-- 5 highlighted points (total 19 + 5 = 24 finite points) -->
+      <circle cx="82.5" cy="368.5" r="4.9" class="pt-in"/>
+      <circle cx="82.5" cy="64.0" r="4.8" class="pt-neg"/>
+      <circle cx="169.5" cy="281.5" r="4.9" class="pt-in"/>
+      <circle cx="300.0" cy="151.0" r="4.6" class="pt-mid"/>
+      <circle cx="300.0" cy="281.5" r="5.1" class="pt-out"/>
+
+      <!-- Crisp non-overlapping point labels -->
+      <text x="91.9" y="373.6" class="lbl-in">P (1, 1)</text>
+      <text x="91.9" y="70.5" class="lbl-neg">−P (1, 22)</text>
+      <text x="160.1" y="276.4" text-anchor="end" class="lbl-in">Q (7, 7)</text>
+      <text x="309.4" y="156.1" class="lbl-mid">−R (16, 16)</text>
+      <text x="309.4" y="288.0" class="lbl-out">R (16, 7)</text>
+
+      <!-- Axis ticks and labels -->
+      <text x="68.0" y="397.0" text-anchor="middle" class="tick-lbl">0</text>
+      <text x="61.0" y="386.2" text-anchor="end" class="tick-lbl">0</text>
+      <text x="97.0" y="397.0" text-anchor="middle" class="tick-lbl">2</text>
+      <text x="61.0" y="357.2" text-anchor="end" class="tick-lbl">2</text>
+      <text x="126.0" y="397.0" text-anchor="middle" class="tick-lbl">4</text>
+      <text x="61.0" y="328.2" text-anchor="end" class="tick-lbl">4</text>
+      <text x="155.0" y="397.0" text-anchor="middle" class="tick-lbl">6</text>
+      <text x="61.0" y="299.2" text-anchor="end" class="tick-lbl">6</text>
+      <text x="184.0" y="397.0" text-anchor="middle" class="tick-lbl">8</text>
+      <text x="61.0" y="270.2" text-anchor="end" class="tick-lbl">8</text>
+      <text x="213.0" y="397.0" text-anchor="middle" class="tick-lbl">10</text>
+      <text x="61.0" y="241.2" text-anchor="end" class="tick-lbl">10</text>
+      <text x="242.0" y="397.0" text-anchor="middle" class="tick-lbl">12</text>
+      <text x="61.0" y="212.2" text-anchor="end" class="tick-lbl">12</text>
+      <text x="271.0" y="397.0" text-anchor="middle" class="tick-lbl">14</text>
+      <text x="61.0" y="183.2" text-anchor="end" class="tick-lbl">14</text>
+      <text x="300.0" y="397.0" text-anchor="middle" class="tick-lbl">16</text>
+      <text x="61.0" y="154.2" text-anchor="end" class="tick-lbl">16</text>
+      <text x="329.0" y="397.0" text-anchor="middle" class="tick-lbl">18</text>
+      <text x="61.0" y="125.2" text-anchor="end" class="tick-lbl">18</text>
+      <text x="358.0" y="397.0" text-anchor="middle" class="tick-lbl">20</text>
+      <text x="61.0" y="96.2" text-anchor="end" class="tick-lbl">20</text>
+      <text x="387.0" y="397.0" text-anchor="middle" class="tick-lbl">22</text>
+      <text x="61.0" y="67.2" text-anchor="end" class="tick-lbl">22</text>
+      <text x="227.5" y="411.0" text-anchor="middle" class="axis-lbl">x ∈ 𝔽₂₃</text>
+      <text x="40.0" y="223.5" text-anchor="middle" class="axis-lbl" transform="rotate(-90 40.0 223.5)">y ∈ 𝔽₂₃</text>
+    </g>
+  </g>
+
+  <!-- Right Panel: Summary, Worked Addition & Legend -->
+  <g transform="translate(484, 12)">
+    <rect width="362" height="404" class="panel"/>
+    <text x="18" y="24" class="heading">Group Summary &amp; Worked Example</text>
+
+    <!-- Card 1: Point Count -->
+    <rect x="16" y="36" width="330" height="80" class="card-blue"/>
+    <text x="28" y="54" class="sec-title">Curve &amp; Point Count</text>
+    <text x="28" y="71" class="mono">y² ≡ x³ − 3x + 3 (mod 23)  •  4a³+27b² ≡ 20 ≠ 0</text>
+    <text x="28" y="89" class="mono-bold">|E(𝔽₂₃)| = 24 finite points + 𝒪 = 25</text>
+    <text x="28" y="105" class="mono-sm">12 pairs • no y = 0 roots • |25 − 24| ≤ 2√23</text>
+
+    <!-- Card 2: Negation Pair -->
+    <rect x="16" y="128" width="330" height="66" class="card"/>
+    <text x="28" y="146" class="sec-title">Symmetry &amp; Negation Pair</text>
+    <text x="28" y="163" class="mono">−(x, y) = (x, −y mod 23) = (x, 23 − y)</text>
+    <text x="28" y="180" class="mono-sm">P = (1, 1)  ↔  −P = (1, 22),   P + (−P) = 𝒪</text>
+
+    <!-- Card 3: Worked Addition -->
+    <rect x="16" y="206" width="330" height="118" class="card"/>
+    <text x="28" y="224" class="sec-title">Concrete Addition: P + Q = R</text>
+    <text x="28" y="241" class="mono">P = (1, 1),   Q = (7, 7)</text>
+    <text x="28" y="257" class="mono">λ  = (7 − 1) / (7 − 1) ≡ 1       (mod 23)</text>
+    <text x="28" y="273" class="mono">x₃ = 1² − 1 − 7 = −7 ≡ 16        (mod 23)</text>
+    <text x="28" y="289" class="mono">y₃ = 1·(1 − 16) − 1 = −16 ≡ 7    (mod 23)</text>
+    <text x="28" y="305" class="mono" style="fill:#047857;font-weight:600">−R = (16, 16)  →  R = P + Q = (16, 7)</text>
+    <text x="28" y="318" class="note">Chords generally wrap mod 23; y ≡ x hits all three directly.</text>
+
+    <!-- Card 4: Legend -->
+    <rect x="16" y="336" width="330" height="54" class="card"/>
+    <circle cx="34" cy="353" r="3.9" class="pt-base"/>
+    <text x="44" y="356.5" class="leg-txt">Finite point (19 others)</text>
+    <circle cx="192" cy="353" r="4.6" class="pt-in"/>
+    <text x="202" y="356.5" class="leg-txt">Addends P, Q</text>
+
+    <circle cx="34" cy="374" r="4.5" class="pt-neg"/>
+    <text x="44" y="377.5" class="leg-txt">Negation −P</text>
+    <circle cx="144" cy="374" r="4.2" class="pt-mid"/>
+    <text x="154" y="377.5" class="leg-txt">3rd hit −R</text>
+    <circle cx="242" cy="374" r="4.7" class="pt-out"/>
+    <text x="252" y="377.5" class="leg-txt">Sum R = P + Q</text>
+  </g>
+
+  <text x="430" y="435" text-anchor="middle" class="caption">
+    Same curve equation y² = x³ − 3x + 3 as the real-plane diagram, now evaluated over 𝔽₂₃: at most two points share any x-coordinate (since y² ≡ c has ≤ 2 roots).
+  </text>
+</svg>

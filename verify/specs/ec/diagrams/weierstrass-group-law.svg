@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 315" width="860" height="315" role="img" aria-labelledby="title desc">
+  <title id="title">Short Weierstrass Elliptic Curve Group Law</title>
+  <desc id="desc">Three-panel geometric illustration of the chord-and-tangent group law on y² = x³ - 3x + 3 over the reals: (1) chord addition P + Q = R for distinct x-coordinates, (2) tangent doubling 2P for y₁ ≠ 0, and (3) vertical-line negation P + (-P) = 𝒪 and vertical tangent 2P₀ = 𝒪 when y = 0.</desc>
+
+  <defs>
+    <style>
+      .bg { fill: #ffffff; }
+      .panel { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.2; rx: 8; }
+      .heading { font: 600 13.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #0f172a; }
+      .subhead { font: 400 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #475569; }
+      .axis { stroke: #94a3b8; stroke-width: 1; }
+      .curve { fill: none; stroke: #1d4ed8; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+      .secant { stroke: #dc2626; stroke-width: 1.6; }
+      .reflect { stroke: #059669; stroke-width: 1.4; stroke-dasharray: 4 3; }
+      .vtan { stroke: #7c3aed; stroke-width: 1.4; stroke-dasharray: 3 3; }
+      .pt-in { fill: #1e3a8a; stroke: #ffffff; stroke-width: 1.4; }
+      .pt-mid { fill: #ffffff; stroke: #dc2626; stroke-width: 1.8; }
+      .pt-out { fill: #059669; stroke: #ffffff; stroke-width: 1.4; }
+      .pt-root { fill: #7c3aed; stroke: #ffffff; stroke-width: 1.4; }
+      .label { font: 600 12px Georgia, "Times New Roman", serif; font-style: italic; fill: #0f172a; }
+      .label-out { font: 600 12px Georgia, "Times New Roman", serif; font-style: italic; fill: #047857; }
+      .label-mid { font: 600 11.5px Georgia, "Times New Roman", serif; font-style: italic; fill: #b91c1c; }
+      .label-inf { font: 600 12.5px Georgia, "Times New Roman", serif; fill: #b91c1c; }
+      .label-root { font: 600 11px Georgia, "Times New Roman", serif; fill: #6d28d9; }
+      .formula { font: 500 11.2px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #1e293b; }
+      .formula-sub { font: 400 10.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #475569; }
+      .caption { font: 400 10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #64748b; }
+      .axis-lbl { font: italic 10px Georgia, serif; fill: #64748b; }
+    </style>
+
+    <marker id="arrow-green" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 7 4 L 0 7 z" fill="#059669"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 7 4 L 0 7 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arrow-purple" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 7 4 L 0 7 z" fill="#7c3aed"/>
+    </marker>
+
+    <!-- Exact plot of y² = x³ - 3x + 3 over x ∈ [-2.104, 2.68], y ∈ [-3.77, 3.77] -->
+    <path id="ec-curve" class="curve" d="M 239.9,185.8 L 234.7,179.4 L 229.5,173.3 L 224.4,167.4 L 219.3,161.7 L 214.3,156.4 L 209.3,151.3 L 204.4,146.6 L 199.6,142.2 L 194.8,138.2 L 190.1,134.7 L 185.4,131.6 L 180.8,129.3 L 176.2,127.6 L 171.7,126.6 L 167.3,126.4 L 162.9,126.9 L 158.6,127.9 L 154.3,129.3 L 150.1,131.0 L 145.9,132.8 L 141.8,134.7 L 137.8,136.6 L 133.9,138.4 L 130.0,140.2 L 126.1,142.0 L 122.3,143.6 L 118.6,145.1 L 115.0,146.4 L 111.4,147.7 L 107.9,148.8 L 104.4,149.8 L 101.1,150.7 L 97.7,151.4 L 94.5,152.0 L 91.3,152.4 L 88.2,152.7 L 85.2,152.9 L 82.2,152.9 L 79.3,152.8 L 76.5,152.5 L 73.8,152.2 L 71.1,151.6 L 68.5,151.0 L 66.0,150.2 L 63.6,149.3 L 61.3,148.2 L 59.0,147.1 L 56.8,145.8 L 54.7,144.3 L 52.7,142.8 L 50.8,141.1 L 49.0,139.3 L 47.3,137.3 L 45.7,135.3 L 44.1,133.1 L 42.7,130.7 L 41.4,128.3 L 40.2,125.7 L 39.2,122.9 L 38.2,120.0 L 37.4,116.9 L 36.8,113.6 L 36.3,109.9 L 36.1,105.0 L 36.3,100.1 L 36.8,96.4 L 37.4,93.1 L 38.2,90.0 L 39.2,87.1 L 40.2,84.3 L 41.4,81.7 L 42.7,79.3 L 44.1,76.9 L 45.7,74.7 L 47.3,72.7 L 49.0,70.7 L 50.8,68.9 L 52.7,67.2 L 54.7,65.7 L 56.8,64.2 L 59.0,62.9 L 61.3,61.8 L 63.6,60.7 L 66.0,59.8 L 68.5,59.0 L 71.1,58.4 L 73.8,57.8 L 76.5,57.5 L 79.3,57.2 L 82.2,57.1 L 85.2,57.1 L 88.2,57.3 L 91.3,57.6 L 94.5,58.0 L 97.7,58.6 L 101.1,59.3 L 104.4,60.2 L 107.9,61.2 L 111.4,62.3 L 115.0,63.6 L 118.6,64.9 L 122.3,66.4 L 126.1,68.0 L 130.0,69.8 L 133.9,71.6 L 137.8,73.4 L 141.8,75.3 L 145.9,77.2 L 150.1,79.0 L 154.3,80.7 L 158.6,82.1 L 162.9,83.1 L 167.3,83.6 L 171.7,83.4 L 176.2,82.4 L 180.8,80.7 L 185.4,78.4 L 190.1,75.3 L 194.8,71.8 L 199.6,67.8 L 204.4,63.4 L 209.3,58.7 L 214.3,53.6 L 219.3,48.3 L 224.4,42.6 L 229.5,36.7 L 234.7,30.6 L 239.9,24.2"/>
+
+    <g id="axes">
+      <line x1="15" y1="105.0" x2="245" y2="105.0" class="axis"/>
+      <line x1="125.7" y1="16" x2="125.7" y2="194" class="axis"/>
+      <text x="242" y="100" class="axis-lbl">x</text>
+      <text x="130" y="23" class="axis-lbl">y</text>
+    </g>
+  </defs>
+
+  <rect width="860" height="315" class="bg"/>
+
+  <!-- Panel 1: Chord Addition -->
+  <g transform="translate(14, 12)">
+    <rect width="266" height="274" class="panel"/>
+    <text x="133" y="22" text-anchor="middle" class="heading">1. Chord Addition (x₁ ≠ x₂)</text>
+    <text x="133" y="37" text-anchor="middle" class="subhead">Secant through P, Q → reflect across x-axis</text>
+    <g transform="translate(3, 38)">
+      <use href="#axes"/>
+      <use href="#ec-curve"/>
+      <!-- Secant line through P=(-1.95, 1.198), Q=(-0.15, 1.857), -R=(2.234, 2.729) -->
+      <line x1="22.7" y1="83.0" x2="235.6" y2="43.8" class="secant"/>
+      <!-- Vertical reflection -R -> R -->
+      <line x1="220.9" y1="51.0" x2="220.9" y2="157.5" class="reflect" marker-end="url(#arrow-green)"/>
+      <circle cx="42.7" cy="79.3" r="4.3" class="pt-in"/>
+      <circle cx="119.4" cy="65.2" r="4.3" class="pt-in"/>
+      <circle cx="220.9" cy="46.5" r="4.0" class="pt-mid"/>
+      <circle cx="220.9" cy="163.5" r="4.5" class="pt-out"/>
+      <text x="29" y="72" class="label">P</text>
+      <text x="108" y="55" class="label">Q</text>
+      <text x="196" y="40" class="label-mid">−R</text>
+      <text x="158" y="177" class="label-out">R = P + Q</text>
+    </g>
+    <text x="133" y="246" text-anchor="middle" class="formula">λ = (y₂ − y₁) / (x₂ − x₁)</text>
+    <text x="133" y="262" text-anchor="middle" class="formula-sub">x₃ = λ² − x₁ − x₂,  y₃ = λ(x₁ − x₃) − y₁</text>
+  </g>
+
+  <!-- Panel 2: Tangent Doubling -->
+  <g transform="translate(297, 12)">
+    <rect width="266" height="274" class="panel"/>
+    <text x="133" y="22" text-anchor="middle" class="heading">2. Tangent Doubling (P = Q, y₁ ≠ 0)</text>
+    <text x="133" y="37" text-anchor="middle" class="subhead">Tangent at P → reflect third intersection</text>
+    <g transform="translate(3, 38)">
+      <use href="#axes"/>
+      <use href="#ec-curve"/>
+      <!-- Tangent line at P=(-1.15, 2.220) intersecting at -2P=(2.350, 2.985) -->
+      <line x1="23.5" y1="63.3" x2="238.6" y2="39.7" class="secant"/>
+      <!-- Vertical reflection -2P -> 2P -->
+      <line x1="225.7" y1="45.6" x2="225.7" y2="163.0" class="reflect" marker-end="url(#arrow-green)"/>
+      <circle cx="76.8" cy="57.4" r="4.5" class="pt-in"/>
+      <circle cx="225.7" cy="41.1" r="4.0" class="pt-mid"/>
+      <circle cx="225.7" cy="168.9" r="4.5" class="pt-out"/>
+      <text x="69" y="47" class="label">P</text>
+      <text x="195" y="35" class="label-mid">−2P</text>
+      <text x="172" y="182" class="label-out">R = 2P</text>
+    </g>
+    <text x="133" y="246" text-anchor="middle" class="formula">λ = (3x₁² + a) / (2y₁)</text>
+    <text x="133" y="262" text-anchor="middle" class="formula-sub">x₃ = λ² − 2x₁,  y₃ = λ(x₁ − x₃) − y₁</text>
+  </g>
+
+  <!-- Panel 3: Vertical Line / Negation / Point at Infinity -->
+  <g transform="translate(580, 12)">
+    <rect width="266" height="274" class="panel"/>
+    <text x="133" y="22" text-anchor="middle" class="heading">3. Negation &amp; Infinity (x₁ = x₂)</text>
+    <text x="133" y="37" text-anchor="middle" class="subhead">Vertical chord or tangent meets curve at 𝒪</text>
+    <g transform="translate(3, 38)">
+      <use href="#axes"/>
+      <use href="#ec-curve"/>
+      <!-- Vertical line through P=(-0.7, 2.181) and -P=(-0.7, -2.181) up to 𝒪 -->
+      <line x1="95.9" y1="178" x2="95.9" y2="23" class="secant" marker-end="url(#arrow-red)"/>
+      <!-- Vertical tangent at root P₀=(-2.104, 0) -->
+      <line x1="36.1" y1="168" x2="36.1" y2="28" class="vtan" marker-end="url(#arrow-purple)"/>
+      <circle cx="95.9" cy="58.3" r="4.3" class="pt-in"/>
+      <circle cx="95.9" cy="151.7" r="4.3" class="pt-in"/>
+      <circle cx="36.1" cy="105.0" r="4.0" class="pt-root"/>
+      <text x="103" y="54" class="label">P = (x, y)</text>
+      <text x="103" y="164" class="label">−P = (x, −y)</text>
+      <text x="95.9" y="16" text-anchor="middle" class="label-inf">𝒪</text>
+      <text x="36.1" y="21" text-anchor="middle" class="label-root">𝒪</text>
+      <text x="43" y="101" class="label-root">P₀ (y = 0)</text>
+    </g>
+    <text x="133" y="246" text-anchor="middle" class="formula">P + (−P) = 𝒪,  2P₀ = 𝒪</text>
+    <text x="133" y="262" text-anchor="middle" class="formula-sub">𝒪 + Q = Q,  P + 𝒪 = P</text>
+  </g>
+
+  <text x="430" y="303" text-anchor="middle" class="caption">
+    Real-plane intuition for y² = x³ + ax + b (shown with a = −3, b = 3); the same algebraic formulas define the group law on E(𝔽ₚ) (NIST SP 800-186 §3.1).
+  </text>
+</svg>
