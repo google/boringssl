@@ -1213,6 +1213,7 @@ int hpke_setup_auth_sender_impl(
     const EVP_HPKE_KEY *key, const EVP_HPKE_KDF *kdf, const EVP_HPKE_AEAD *aead,
     Span<const uint8_t> peer_public_key, Span<const uint8_t> info,
     std::optional<Span<const uint8_t>> entropy) {
+  EVP_HPKE_CTX_zero(ctx);
   if (entropy.has_value() ? key->kem->auth_encap_external_entropy == nullptr
                           : key->kem->auth_encap == nullptr) {
     // Not all HPKE KEMs support AuthEncap.
@@ -1221,7 +1222,6 @@ int hpke_setup_auth_sender_impl(
   }
 
   const EVP_KEM *kem = key->kem->evp_kem_func();
-  EVP_HPKE_CTX_zero(ctx);
   ctx->is_sender = 1;
   ctx->kem = key->kem;
   ctx->kdf = kdf;
@@ -1403,13 +1403,13 @@ int EVP_HPKE_CTX_setup_auth_recipient(
     const EVP_HPKE_AEAD *aead, const uint8_t *enc, size_t enc_len,
     const uint8_t *info, size_t info_len, const uint8_t *peer_public_key,
     size_t peer_public_key_len) {
+  EVP_HPKE_CTX_zero(ctx);
   if (key->kem->auth_decap == nullptr) {
     // Not all HPKE KEMs support AuthDecap.
     OPENSSL_PUT_ERROR(EVP, EVP_R_OPERATION_NOT_SUPPORTED_FOR_THIS_KEYTYPE);
     return 0;
   }
 
-  EVP_HPKE_CTX_zero(ctx);
   ctx->is_sender = 0;
   ctx->kem = key->kem;
   ctx->kdf = kdf;

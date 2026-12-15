@@ -987,4 +987,54 @@ TEST(HPKETest, SetupRecipientWithSharedSecret) {
   }
 }
 
+TEST(HPKETest, UnsupportedAuthMode) {
+  const EVP_HPKE_KDF *kdf = EVP_hpke_hkdf_sha256();
+  const EVP_HPKE_AEAD *aead = EVP_hpke_aes_128_gcm();
+  // Test KEMs that do not support auth mode.
+  for (const auto kem_func :
+       {&EVP_hpke_xwing, &EVP_hpke_mlkem768, &EVP_hpke_mlkem1024}) {
+    const EVP_HPKE_KEM *kem = kem_func();
+    SCOPED_TRACE(EVP_HPKE_KEM_id(kem));
+
+    ScopedEVP_HPKE_KEY key;
+    ASSERT_TRUE(EVP_HPKE_KEY_generate(key.get(), kem));
+    uint8_t pub[EVP_HPKE_MAX_PUBLIC_KEY_LENGTH];
+    size_t pub_len;
+    ASSERT_TRUE(EVP_HPKE_KEY_public_key(key.get(), pub, &pub_len, sizeof(pub)));
+
+    uint8_t enc[EVP_HPKE_MAX_ENC_LENGTH] = {0};
+    size_t enc_len = 0;
+    const uint8_t seed[32] = {0};
+
+    // Calling cleanup after a failed setup must be safe even if `ctx` was
+    // uninitialized.
+    auto check_unsupported = [](const char *name, auto setup_fn) {
+      SCOPED_TRACE(name);
+      EVP_HPKE_CTX ctx;
+      OPENSSL_memset(&ctx, 0xaa, sizeof(ctx));
+      EXPECT_FALSE(setup_fn(&ctx));
+      EXPECT_TRUE(ErrorsAreAndClear(
+          {{ERR_LIB_EVP, EVP_R_OPERATION_NOT_SUPPORTED_FOR_THIS_KEYTYPE}}));
+      EXPECT_EQ(EVP_HPKE_CTX_kem(&ctx), nullptr);
+      EVP_HPKE_CTX_cleanup(&ctx);
+    };
+
+    check_unsupported("auth_sender", [&](EVP_HPKE_CTX *ctx) {
+      return EVP_HPKE_CTX_setup_auth_sender(ctx, enc, &enc_len, sizeof(enc),
+                                            key.get(), kdf, aead, pub, pub_len,
+                                            nullptr, 0);
+    });
+    check_unsupported("auth_sender_with_seed", [&](EVP_HPKE_CTX *ctx) {
+      return EVP_HPKE_CTX_setup_auth_sender_with_seed_for_testing(
+          ctx, enc, &enc_len, sizeof(enc), key.get(), kdf, aead, pub, pub_len,
+          nullptr, 0, seed, sizeof(seed));
+    });
+    check_unsupported("auth_recipient", [&](EVP_HPKE_CTX *ctx) {
+      return EVP_HPKE_CTX_setup_auth_recipient(ctx, key.get(), kdf, aead, enc,
+                                               EVP_HPKE_KEM_enc_len(kem),
+                                               nullptr, 0, pub, pub_len);
+    });
+  }
+}
+
 BSSL_NAMESPACE_END
