@@ -179,16 +179,9 @@ unsigned char *generic_asn1(const char *value, const X509V3_CTX *ctx,
 }
 
 // Create a generic extension: for now just handle DER type
-X509_EXTENSION *v3_generic_extension(const char *ext, const char *value,
+X509_EXTENSION *v3_generic_extension(const ASN1_OBJECT *obj, const char *value,
                                      int crit, int gen_type,
                                      const X509V3_CTX *ctx) {
-  UniquePtr<ASN1_OBJECT> obj(OBJ_txt2obj(ext, 0));
-  if (obj == nullptr) {
-    OPENSSL_PUT_ERROR(X509V3, X509V3_R_EXTENSION_NAME_ERROR);
-    ERR_add_error_data(2, "name=", ext);
-    return nullptr;
-  }
-
   UniquePtr<unsigned char> ext_der;
   size_t ext_len = 0;
   if (gen_type == 1) {
@@ -216,7 +209,7 @@ X509_EXTENSION *v3_generic_extension(const char *ext, const char *value,
   ASN1_STRING_set0(oct.get(), ext_der.get(), (int)ext_len);
   ext_der.release();  // ASN1_STRING_set0 took ownership.
 
-  return X509_EXTENSION_create_by_OBJ(nullptr, obj.get(), crit, oct.get());
+  return X509_EXTENSION_create_by_OBJ(nullptr, obj, crit, oct.get());
 }
 
 }  // namespace
@@ -234,7 +227,13 @@ X509_EXTENSION *X509V3_EXT_nconf(const CONF *conf, const X509V3_CTX *ctx,
   int crit = v3_check_critical(&value);
   int ext_type = v3_check_generic(&value);
   if (ext_type != 0) {
-    return v3_generic_extension(name, value, crit, ext_type, ctx);
+    UniquePtr<ASN1_OBJECT> obj(OBJ_txt2obj(name, 0));
+    if (obj == nullptr) {
+      OPENSSL_PUT_ERROR(X509V3, X509V3_R_EXTENSION_NAME_ERROR);
+      ERR_add_error_data(2, "name=", name);
+      return nullptr;
+    }
+    return v3_generic_extension(obj.get(), value, crit, ext_type, ctx);
   }
   X509_EXTENSION *ret = do_ext_nconf(conf, ctx, OBJ_sn2nid(name), crit, value);
   if (!ret) {
@@ -257,8 +256,13 @@ X509_EXTENSION *X509V3_EXT_nconf_nid(const CONF *conf, const X509V3_CTX *ctx,
   int crit = v3_check_critical(&value);
   int ext_type = v3_check_generic(&value);
   if (ext_type != 0) {
-    return v3_generic_extension(OBJ_nid2sn(ext_nid), value, crit, ext_type,
-                                ctx);
+    const ASN1_OBJECT *obj =
+        ext_nid == NID_undef ? nullptr : OBJ_nid2obj(ext_nid);
+    if (obj == nullptr) {
+      OPENSSL_PUT_ERROR(X509V3, X509V3_R_EXTENSION_NAME_ERROR);
+      return nullptr;
+    }
+    return v3_generic_extension(obj, value, crit, ext_type, ctx);
   }
   return do_ext_nconf(conf, ctx, ext_nid, crit, value);
 }

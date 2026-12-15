@@ -8981,6 +8981,48 @@ noticeNumbers = 1,2,3
   }
 }
 
+TEST(X509Test, ExtensionFromConfNID) {
+  // Invalid or unknown NIDs with generic DER:/ASN1: values must fail cleanly
+  // rather than dereferencing a NULL short name.
+  for (int nid : {NID_undef, -1, INT_MAX}) {
+    SCOPED_TRACE(nid);
+    EXPECT_FALSE(X509V3_EXT_nconf_nid(nullptr, nullptr, nid, "DER:0102"));
+    ERR_clear_error();
+    EXPECT_FALSE(X509V3_EXT_nconf_nid(nullptr, nullptr, nid, "ASN1:NULL"));
+    ERR_clear_error();
+  }
+
+  // Known NIDs work with generic DER:/ASN1: syntax.
+  UniquePtr<X509_EXTENSION> ext(X509V3_EXT_nconf_nid(
+      nullptr, nullptr, NID_basic_constraints, "critical,DER:30030101ff"));
+  ASSERT_TRUE(ext);
+  uint8_t *der = nullptr;
+  int len = i2d_X509_EXTENSION(ext.get(), &der);
+  ASSERT_GE(len, 0);
+  UniquePtr<uint8_t> free_der(der);
+  static const uint8_t kExpectedBasicConstraints[] = {
+      0x30, 0x0f, 0x06, 0x03, 0x55, 0x1d, 0x13, 0x01, 0x01,
+      0xff, 0x04, 0x05, 0x30, 0x03, 0x01, 0x01, 0xff};
+  EXPECT_EQ(Bytes(kExpectedBasicConstraints), Bytes(der, len));
+
+  // A dynamically registered NID without a short name should also work rather
+  // than crashing when `OBJ_nid2sn` returns nullptr. Note this impacts global
+  // state.
+  int nameless_nid = OBJ_create("1.2.840.113554.4.1.72585.4", nullptr, nullptr);
+  ASSERT_NE(nameless_nid, NID_undef);
+  ext.reset(
+      X509V3_EXT_nconf_nid(nullptr, nullptr, nameless_nid, "DER:0001020304"));
+  ASSERT_TRUE(ext);
+  der = nullptr;
+  len = i2d_X509_EXTENSION(ext.get(), &der);
+  ASSERT_GE(len, 0);
+  free_der.reset(der);
+  static const uint8_t kExpectedNameless[] = {
+      0x30, 0x15, 0x06, 0x0c, 0x2a, 0x86, 0x48, 0x86, 0xf7, 0x12, 0x04, 0x01,
+      0x84, 0xb7, 0x09, 0x04, 0x04, 0x05, 0x00, 0x01, 0x02, 0x03, 0x04};
+  EXPECT_EQ(Bytes(kExpectedNameless), Bytes(der, len));
+}
+
 TEST(X509Test, AddUnserializableExtension) {
   UniquePtr<EVP_PKEY> key = PrivateKeyFromPEM(kP256Key);
   ASSERT_TRUE(key);
