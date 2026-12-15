@@ -63,6 +63,7 @@ use crate::{
 use core::{ffi::c_uint, marker::PhantomData, ptr};
 
 /// HMAC-SHA256.
+#[derive(Clone)]
 pub struct HmacSha256(Hmac<32, Sha256>);
 
 impl HmacSha256 {
@@ -123,13 +124,8 @@ impl std::io::Write for HmacSha256 {
     }
 }
 
-impl Clone for HmacSha256 {
-    fn clone(&self) -> Self {
-        HmacSha256(self.0.clone())
-    }
-}
-
 /// HMAC-SHA384.
+#[derive(Clone)]
 pub struct HmacSha384(Hmac<48, Sha384>);
 
 impl HmacSha384 {
@@ -190,13 +186,8 @@ impl std::io::Write for HmacSha384 {
     }
 }
 
-impl Clone for HmacSha384 {
-    fn clone(&self) -> Self {
-        HmacSha384(self.0.clone())
-    }
-}
-
 /// HMAC-SHA512.
+#[derive(Clone)]
 pub struct HmacSha512(Hmac<64, Sha512>);
 
 impl HmacSha512 {
@@ -257,12 +248,6 @@ impl std::io::Write for HmacSha512 {
     }
 }
 
-impl Clone for HmacSha512 {
-    fn clone(&self) -> Self {
-        HmacSha512(self.0.clone())
-    }
-}
-
 /// Private generically implemented function for computing HMAC as a oneshot operation.
 /// This should only be exposed publicly by types with the correct output size `N` which corresponds
 /// to the output size of the provided generic hash function. Ideally `N` would just come from `MD`,
@@ -299,14 +284,25 @@ fn hmac<const N: usize, MD: digest::Algorithm>(key: &[u8], data: &[u8]) -> [u8; 
 /// provided generic hash function. Ideally `N` would just come from `MD`, but this is not possible
 /// until the Rust language can support the `min_const_generics` feature. Until then we will have to
 /// pass both separately: https://github.com/rust-lang/rust/issues/60551
-struct Hmac<const N: usize, MD: digest::Algorithm> {
-    // Safety: this relies on HMAC_CTX being relocatable via `memcpy`, which is
-    // not generally true of BoringSSL types. This is fine to rely on only
-    // because we do not allow any version skew between bssl-crypto and
-    // BoringSSL. It is *not* safe to copy this code in any other project.
+struct Hmac<const N: usize, MD> {
+    // Invariant: constructors initialize `ctx` via `HMAC_CTX_init` and either `HMAC_Init_ex` or
+    // `HMAC_CTX_copy_ex`. The context remains valid until `Drop` calls `HMAC_CTX_cleanup`.
+    //
+    // Inline storage requires `HMAC_CTX` and its embedded `EVP_MD_CTX` fields to remain movable via
+    // `memcpy` when Rust moves `Hmac`. BoringSSL types do not generally guarantee bitwise
+    // relocation. This crate assumes so only because `bssl-crypto` and BoringSSL allow no version
+    // skew.
+    //
+    // Still this is not true in general. Do not copy this pattern into another project.
     ctx: bssl_sys::HMAC_CTX,
-    _marker: PhantomData<MD>,
+    _marker: PhantomData<fn() -> MD>,
 }
+
+// Safety: `HMAC_CTX` owns its digest state with no thread-local pointers.
+unsafe impl<const N: usize, MD> Send for Hmac<N, MD> {}
+
+// Safety: `Hmac` has no interior mutability and `HMAC_CTX` has no thread-local state.
+unsafe impl<const N: usize, MD> Sync for Hmac<N, MD> {}
 
 impl<const N: usize, MD: digest::Algorithm> Hmac<N, MD> {
     /// Creates a new HMAC operation from a fixed-length key.
@@ -411,25 +407,34 @@ impl<const N: usize, MD: digest::Algorithm> Hmac<N, MD> {
             Err(InvalidSignatureError)
         }
     }
+}
 
+impl<const N: usize, MD> Clone for Hmac<N, MD> {
     fn clone(&self) -> Self {
         let mut ret = Self {
-            // Safety: type checking will ensure that |ctx| is the correct size
-            // for `HMAC_CTX_init`.
-            ctx: unsafe { initialized_struct(|ctx| bssl_sys::HMAC_CTX_init(ctx)) },
-            _marker: Default::default(),
+            ctx: unsafe {
+                // Safety: `HMAC_CTX_init` initializes all non-union fields of `HMAC_CTX` through a
+                // correctly typed pointer.
+                initialized_struct(|ctx| bssl_sys::HMAC_CTX_init(ctx))
+            },
+            _marker: PhantomData,
         };
-        // Safety: `ret.ctx` is initialized and `self.ctx` is valid by
-        // construction.
-        let result = unsafe { bssl_sys::HMAC_CTX_copy(&mut ret.ctx, &self.ctx) };
+        let result = unsafe {
+            // Safety: `HMAC_CTX_init` initializes `ret.ctx`, and `self.ctx` obeys the `Hmac` type
+            // invariant.
+            bssl_sys::HMAC_CTX_copy_ex(&mut ret.ctx, &self.ctx)
+        };
         assert_eq!(result, 1);
         ret
     }
 }
 
-impl<const N: usize, MD: digest::Algorithm> Drop for Hmac<N, MD> {
+impl<const N: usize, MD> Drop for Hmac<N, MD> {
     fn drop(&mut self) {
-        unsafe { bssl_sys::HMAC_CTX_cleanup(&mut self.ctx) }
+        unsafe {
+            // Safety: `self.ctx` obeys the `Hmac` type invariant.
+            bssl_sys::HMAC_CTX_cleanup(&mut self.ctx)
+        }
     }
 }
 
