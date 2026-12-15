@@ -60,7 +60,7 @@
 //! ```
 //!
 //! **WARNING** Direct byte comparison of tags leaks timing information. Use
-//! [`AesCmac::verify`] or [`AesCmac::verify_truncated_left`] for constant-time
+//! [`AesCmac::verify`] or [`AesCmac::verify_truncated_tag`] for constant-time
 //! checks.
 //!
 //! [RFC 4493]: <https://datatracker.ietf.org/doc/html/rfc4493>
