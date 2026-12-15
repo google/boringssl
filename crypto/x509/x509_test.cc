@@ -6618,6 +6618,11 @@ TEST(X509Test, NamePrint) {
   //       PrintableString { "Some State" }
   //     }
   //     SEQUENCE {
+  //       # A custom OID
+  //       OBJECT_IDENTIFIER { 1.2.840.113554.4.1.72585.2 }
+  //       UniversalString { U"\u2603" }
+  //     }
+  //     SEQUENCE {
   //       # stateOrProvinceName
   //       OBJECT_IDENTIFIER { 2.5.4.8 }
   //       UTF8String { "Some Other State \xe2\x98\x83" }
@@ -6626,11 +6631,6 @@ TEST(X509Test, NamePrint) {
   //       # stateOrProvinceName
   //       OBJECT_IDENTIFIER { 2.5.4.8 }
   //       BMPString { u"Another State \u2603" }
-  //     }
-  //     SEQUENCE {
-  //       # A custom OID
-  //       OBJECT_IDENTIFIER { 1.2.840.113554.4.1.72585.2 }
-  //       UniversalString { U"\u2603" }
   //     }
   //   }
   //   # Custom OIDs may have non-string values.
@@ -6668,14 +6668,14 @@ TEST(X509Test, NamePrint) {
       0x30, 0x82, 0x01, 0x00, 0x31, 0x0b, 0x30, 0x09, 0x06, 0x03, 0x55, 0x04,
       0x06, 0x13, 0x02, 0x55, 0x53, 0x31, 0x6d, 0x30, 0x11, 0x06, 0x03, 0x55,
       0x04, 0x08, 0x13, 0x0a, 0x53, 0x6f, 0x6d, 0x65, 0x20, 0x53, 0x74, 0x61,
-      0x74, 0x65, 0x30, 0x1b, 0x06, 0x03, 0x55, 0x04, 0x08, 0x0c, 0x14, 0x53,
-      0x6f, 0x6d, 0x65, 0x20, 0x4f, 0x74, 0x68, 0x65, 0x72, 0x20, 0x53, 0x74,
-      0x61, 0x74, 0x65, 0x20, 0xe2, 0x98, 0x83, 0x30, 0x25, 0x06, 0x03, 0x55,
-      0x04, 0x08, 0x1e, 0x1e, 0x00, 0x41, 0x00, 0x6e, 0x00, 0x6f, 0x00, 0x74,
-      0x00, 0x68, 0x00, 0x65, 0x00, 0x72, 0x00, 0x20, 0x00, 0x53, 0x00, 0x74,
-      0x00, 0x61, 0x00, 0x74, 0x00, 0x65, 0x00, 0x20, 0x26, 0x03, 0x30, 0x14,
-      0x06, 0x0c, 0x2a, 0x86, 0x48, 0x86, 0xf7, 0x12, 0x04, 0x01, 0x84, 0xb7,
-      0x09, 0x02, 0x1c, 0x04, 0x00, 0x00, 0x26, 0x03, 0x31, 0x18, 0x30, 0x16,
+      0x74, 0x65, 0x30, 0x14, 0x06, 0x0c, 0x2a, 0x86, 0x48, 0x86, 0xf7, 0x12,
+      0x04, 0x01, 0x84, 0xb7, 0x09, 0x02, 0x1c, 0x04, 0x00, 0x00, 0x26, 0x03,
+      0x30, 0x1b, 0x06, 0x03, 0x55, 0x04, 0x08, 0x0c, 0x14, 0x53, 0x6f, 0x6d,
+      0x65, 0x20, 0x4f, 0x74, 0x68, 0x65, 0x72, 0x20, 0x53, 0x74, 0x61, 0x74,
+      0x65, 0x20, 0xe2, 0x98, 0x83, 0x30, 0x25, 0x06, 0x03, 0x55, 0x04, 0x08,
+      0x1e, 0x1e, 0x00, 0x41, 0x00, 0x6e, 0x00, 0x6f, 0x00, 0x74, 0x00, 0x68,
+      0x00, 0x65, 0x00, 0x72, 0x00, 0x20, 0x00, 0x53, 0x00, 0x74, 0x00, 0x61,
+      0x00, 0x74, 0x00, 0x65, 0x00, 0x20, 0x26, 0x03, 0x31, 0x18, 0x30, 0x16,
       0x06, 0x0c, 0x2a, 0x86, 0x48, 0x86, 0xf7, 0x12, 0x04, 0x01, 0x84, 0xb7,
       0x09, 0x03, 0x30, 0x06, 0x02, 0x01, 0x01, 0x02, 0x01, 0x02, 0x31, 0x11,
       0x30, 0x0f, 0x06, 0x03, 0x55, 0x04, 0x0a, 0x13, 0x08, 0x4f, 0x72, 0x67,
@@ -6708,9 +6708,9 @@ TEST(X509Test, NamePrint) {
        "Name/CN=A/CN=B\\,CN=A\\,CN=B\\+CN=A\\+CN=B\\;CN=A\\;CN=B\\0ACN=A\\0A,"
        "O=Org Name,"
        "1.2.840.113554.4.1.72585.3=#3006020101020102,"
-       "1.2.840.113554.4.1.72585.2=#1C0400002603+"
        "ST=Another State \\E2\\98\\83+"
        "ST=Some Other State \\E2\\98\\83+"
+       "1.2.840.113554.4.1.72585.2=#1C0400002603+"
        "ST=Some State,"
        "C=US"},
       {/*indent=*/2,
@@ -6721,9 +6721,9 @@ TEST(X509Test, NamePrint) {
        "Name/CN=A/CN=B\\,CN=A\\,CN=B\\+CN=A\\+CN=B\\;CN=A\\;CN=B\\0ACN=A\\0A,"
        "O=Org Name,"
        "1.2.840.113554.4.1.72585.3=#3006020101020102,"
-       "1.2.840.113554.4.1.72585.2=#1C0400002603+"
        "ST=Another State \\E2\\98\\83+"
        "ST=Some Other State \\E2\\98\\83+"
+       "1.2.840.113554.4.1.72585.2=#1C0400002603+"
        "ST=Some State,"
        "C=US"},
       // `XN_FLAG_ONELINE` is an OpenSSL-specific single-line format. It also
@@ -6735,9 +6735,9 @@ TEST(X509Test, NamePrint) {
        /*flags=*/XN_FLAG_ONELINE,
        "C = US, "
        "ST = Some State + "
+       "1.2.840.113554.4.1.72585.2 = \\E2\\98\\83 + "
        "ST = Some Other State \\E2\\98\\83 + "
-       "ST = Another State \\E2\\98\\83 + "
-       "1.2.840.113554.4.1.72585.2 = \\E2\\98\\83, "
+       "ST = Another State \\E2\\98\\83, "
        "1.2.840.113554.4.1.72585.3 = #3006020101020102, "
        "O = Org Name, "
        "CN = \"Common "
@@ -6750,9 +6750,9 @@ TEST(X509Test, NamePrint) {
            ASN1_STRFLGS_ESC_QUOTE,
        "C=US; "
        "ST=Some State + "
+       "1.2.840.113554.4.1.72585.2=\\E2\\98\\83 + "
        "ST=Some Other State \\E2\\98\\83 + "
-       "ST=Another State \\E2\\98\\83 + "
-       "1.2.840.113554.4.1.72585.2=\\E2\\98\\83; "
+       "ST=Another State \\E2\\98\\83; "
        "1.2.840.113554.4.1.72585.3=#3006020101020102; "
        "O=Org Name; "
        "CN=\"Common "
@@ -6764,9 +6764,9 @@ TEST(X509Test, NamePrint) {
            ASN1_STRFLGS_UTF8_CONVERT | XN_FLAG_SEP_MULTILINE | XN_FLAG_FN_SN,
        "C=US\n"
        "ST=Some State + "
+       "1.2.840.113554.4.1.72585.2=\xE2\x98\x83 + "
        "ST=Some Other State \xE2\x98\x83 + "
-       "ST=Another State \xE2\x98\x83 + "
-       "1.2.840.113554.4.1.72585.2=\xE2\x98\x83\n"
+       "ST=Another State \xE2\x98\x83\n"
        "1.2.840.113554.4.1.72585.3=0\\06\\02\\01\\01\\02\\01\\02\n"
        "O=Org Name\n"
        "CN=Common "
@@ -6783,11 +6783,11 @@ TEST(X509Test, NamePrint) {
       {/*indent=*/0,
        /*flags=*/XN_FLAG_COMPAT,
        "C=US, "
-       "ST=Some State, "
+       "ST=Some State/"
+       "1.2.840.113554.4.1.72585.2=\\x00\\x00&\\x03, "
        "ST=Some Other State \\xE2\\x98\\x83, "
        "ST=\\x00A\\x00n\\x00o\\x00t\\x00h\\x00e\\x00r\\x00 "
        "\\x00S\\x00t\\x00a\\x00t\\x00e\\x00 &\\x03/"
-       "1.2.840.113554.4.1.72585.2=\\x00\\x00&\\x03/"
        "1.2.840.113554.4.1.72585.3=0\\x06\\x02\\x01\\x01\\x02\\x01\\x02, "
        "O=Org Name, "
        "CN=Common Name, "
@@ -6822,10 +6822,10 @@ TEST(X509Test, NamePrint) {
   static const char *kOnelineComponents[] = {
       "/C=US",
       "/ST=Some State",
+      "/1.2.840.113554.4.1.72585.2=\\x00\\x00&\\x03",
       "/ST=Some Other State \\xE2\\x98\\x83",
       ("/ST=\\x00A\\x00n\\x00o\\x00t\\x00h\\x00e\\x00r\\x00 "
        "\\x00S\\x00t\\x00a\\x00t\\x00e\\x00 &\\x03"),
-      "/1.2.840.113554.4.1.72585.2=\\x00\\x00&\\x03",
       "/1.2.840.113554.4.1.72585.3=0\\x06\\x02\\x01\\x01\\x02\\x01\\x02",
       "/O=Org Name",
       "/CN=Common Name/CN=A/CN=B,CN=A,CN=B+CN=A+CN=B;CN=A;CN=B\\x0ACN=A\\x0A",
