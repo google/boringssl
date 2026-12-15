@@ -194,7 +194,7 @@ int check_chain_extensions(X509_STORE_CTX *ctx) {
     //
     // Note that path lengths of self-issued certificates still have to be
     // considered - they are just not counted as part of the path length!
-    if (i > 1 && x->ex_pathlen != -1 && plen > x->ex_pathlen + 1) {
+    if (i > 1 && x->ex_pathlen != -1 && plen - 1 > x->ex_pathlen) {
       ctx->error = X509_V_ERR_PATH_LENGTH_EXCEEDED;
       if (!call_verify_cb_at_depth(0, ctx, i)) {
         return 0;

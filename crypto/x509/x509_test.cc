@@ -12148,6 +12148,15 @@ TEST_P(X509VerifyTest, PathLenConstraint) {
                           {/*self_issued=*/true, /*pathlen=*/1},
                           {/*self_issued=*/false, /*pathlen=*/1},
                           {/*self_issued=*/true, /*pathlen=*/1}}));
+
+  // Large path length constraints (including LONG_MAX) must not overflow when
+  // checked.
+  EXPECT_EQ(X509_V_OK, verify_chain({{/*self_issued=*/false, /*pathlen=*/0},
+                                     {/*self_issued=*/false, /*pathlen=*/0},
+                                     {/*self_issued=*/false,
+                                      /*pathlen=*/LONG_MAX},
+                                     {/*self_issued=*/true,
+                                      /*pathlen=*/LONG_MAX}}));
 }
 
 // Non-DER UTCTimes with timezone offsets are rejected in CRLs.
