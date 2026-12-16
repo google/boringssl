@@ -37,10 +37,17 @@ extern "C" {
 // #12, and PBES2, are supported.  PBES2 is selected by setting `cipher` and
 // passing -1 for `pbe_nid`.  Otherwise, PBES1 is used and `cipher` is ignored.
 //
-// `pass` is used as the password. If a PBES1 scheme from PKCS #12 is used, this
-// will be converted to a raw byte string as specified in B.1 of PKCS #12. If
-// `pass` is NULL, it will be encoded as the empty byte string rather than two
-// zero bytes, the PKCS #12 encoding of the empty string.
+// `pass` and `pass_len` specify the password, which may be a byte string or "no
+// password". If `pass` is NULL, `pass_len` is ignored and no password is used.
+// Otherwise, `pass_len` bytes from `pass` are used. If `pass_len` is -1, `pass`
+// is treated as a NUL-terminated C string with length `strlen(pass)`.
+//
+// The no password and zero-length password cases are identical for PBES2
+// schemes. They differ for PBES1 schemes from PKCS #12. There, `pass` is
+// interpreted as a UTF-8 string and converted to a byte string as specified in
+// B.1 of PKCS #12. If no password is specified, it will be encoded as the empty
+// byte string instead. (The PKCS #12 encoding of the empty string is two zero
+// bytes.)
 //
 // If `salt` is NULL, a random salt of `salt_len` bytes is generated. If
 // `salt_len` is zero, a default salt length is used instead.
@@ -55,7 +62,8 @@ OPENSSL_EXPORT X509_SIG *PKCS8_encrypt(int pbe_nid, const EVP_CIPHER *cipher,
 
 // PKCS8_marshal_encrypted_private_key behaves like `PKCS8_encrypt` but encrypts
 // an `EVP_PKEY` and writes the serialized EncryptedPrivateKeyInfo to `out`. It
-// returns one on success and zero on error.
+// returns one on success and zero on error. `pass_len` cannot be -1, so there
+// is no `strlen` case as in `PKCS8_encrypt`.
 OPENSSL_EXPORT int PKCS8_marshal_encrypted_private_key(
     CBB *out, int pbe_nid, const EVP_CIPHER *cipher, const char *pass,
     size_t pass_len, const uint8_t *salt, size_t salt_len, int iterations,
@@ -66,10 +74,7 @@ OPENSSL_EXPORT int PKCS8_marshal_encrypted_private_key(
 // pbeWithSHAAnd3-KeyTripleDES-CBC and pbeWithSHA1And40BitRC2, and PBES2,
 // defined in PKCS #12, are supported.
 //
-// `pass` is used as the password. If a PBES1 scheme from PKCS #12 is used, this
-// will be converted to a raw byte string as specified in B.1 of PKCS #12. If
-// `pass` is NULL, it will be encoded as the empty byte string rather than two
-// zero bytes, the PKCS #12 encoding of the empty string.
+// `pass` and `pass_len` specify the password as in `PKCS8_encrypt`.
 //
 // The resulting structure must be freed by the caller.
 OPENSSL_EXPORT PKCS8_PRIV_KEY_INFO *PKCS8_decrypt(X509_SIG *pkcs8,
@@ -78,7 +83,8 @@ OPENSSL_EXPORT PKCS8_PRIV_KEY_INFO *PKCS8_decrypt(X509_SIG *pkcs8,
 
 // PKCS8_parse_encrypted_private_key behaves like `PKCS8_decrypt` but it parses
 // the EncryptedPrivateKeyInfo structure from `cbs` and advances `cbs`. It
-// returns a newly-allocated `EVP_PKEY` on success and zero on error.
+// returns a newly-allocated `EVP_PKEY` on success and zero on error. `pass_len`
+// cannot be -1, so there is no `strlen` case as in `PKCS8_encrypt`.
 OPENSSL_EXPORT EVP_PKEY *PKCS8_parse_encrypted_private_key(CBS *cbs,
                                                            const char *pass,
                                                            size_t pass_len);
@@ -89,9 +95,12 @@ OPENSSL_EXPORT EVP_PKEY *PKCS8_parse_encrypted_private_key(CBS *cbs,
 // success and zero on error. The caller takes ownership of the outputs.
 // Any friendlyName attributes (RFC 2985) in the PKCS#12 structure will be
 // returned on the `X509` objects as aliases. See also `X509_alias_get0`.
+//
+// If `password` is NULL, it indicates there is no password. See `PKCS8_encrypt`
+// for a discussion on the no password and empty password cases.
 OPENSSL_EXPORT int PKCS12_get_key_and_certs(EVP_PKEY **out_key,
-                                            STACK_OF(X509) *out_certs,
-                                            CBS *in, const char *password);
+                                            STACK_OF(X509) *out_certs, CBS *in,
+                                            const char *password);
 
 
 // Deprecated functions.
@@ -203,6 +212,9 @@ OPENSSL_EXPORT int PKCS12_verify_mac(const PKCS12 *p12, const char *password,
 // will be included in the output as friendlyName attributes (RFC 2985). It is
 // an error to specify both an alias on `cert` and a non-NULL `name`
 // parameter.
+//
+// If `password` is NULL, it indicates there is no password. See `PKCS8_encrypt`
+// for a discussion on the no password and empty password cases.
 OPENSSL_EXPORT PKCS12 *PKCS12_create(const char *password, const char *name,
                                      const EVP_PKEY *pkey, const X509 *cert,
                                      const STACK_OF(X509) *chain, int key_nid,

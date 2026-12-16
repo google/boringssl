@@ -113,6 +113,12 @@ int pkcs5_pbe2_cipher_init(EVP_CIPHER_CTX *ctx, const EVP_CIPHER *cipher,
     return 0;
   }
 
+  // No password is denoted with (nullptr, *). Unlike PBES1, PBES2 does not
+  // distinguish no vs empty password, so map that to the empty password.
+  if (pass == nullptr) {
+    pass_len = 0;
+  }
+
   uint8_t key[EVP_MAX_KEY_LENGTH];
   int ret = PKCS5_PBKDF2_HMAC(pass, pass_len, salt, salt_len, iterations,
                               pbkdf2_md, EVP_CIPHER_key_length(cipher), key) &&

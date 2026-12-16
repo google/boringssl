@@ -308,12 +308,50 @@ TEST(PKCS8Test, RoundTripPBEWithSHA1And128BitRC4) {
 }
 
 TEST(PKCS8Test, RoundTripPBES2) {
-  TestRoundTrip(-1, EVP_aes_128_cbc(), "password", nullptr, 0, 10);
-  TestRoundTrip(-1, EVP_aes_128_cbc(), "password", nullptr, 4, 10);
-  TestRoundTrip(-1, EVP_aes_128_cbc(), "password", (const uint8_t *)"salt", 4,
-                10);
-  TestRoundTrip(-1, EVP_aes_128_cbc(), "password", nullptr, 0, 1);
-  TestRoundTrip(-1, EVP_rc2_cbc(), "password", nullptr, 0, 10);
+  TestRoundTrip(-1, EVP_aes_128_cbc(), "password", /*salt=*/nullptr,
+                /*salt_len=*/0, /*iterations=*/10);
+  TestRoundTrip(-1, EVP_aes_128_cbc(), "password", /*salt=*/nullptr,
+                /*salt_len=*/4, /*iterations=*/10);
+  TestRoundTrip(-1, EVP_aes_128_cbc(), "password", (const uint8_t *)"salt",
+                /*salt_len=*/4, /*iterations=*/10);
+  TestRoundTrip(-1, EVP_aes_128_cbc(), "password", /*salt=*/nullptr,
+                /*salt_len=*/0, /*iterations=*/1);
+  TestRoundTrip(-1, EVP_rc2_cbc(), "password", /*salt=*/nullptr, /*salt_len=*/0,
+                /*iterations=*/10);
+
+  // Both empty password and no password should work with PBES2. (They're the
+  // same. Only PBES1 distinguishes them.)
+  TestRoundTrip(-1, EVP_aes_128_cbc(), /*password=*/"", /*salt=*/nullptr,
+                /*salt_len=*/0, /*iterations=*/10);
+  TestRoundTrip(-1, EVP_aes_128_cbc(), /*password=*/nullptr, /*salt=*/nullptr,
+                /*salt_len=*/0, /*iterations=*/10);
+}
+
+TEST(PKCS8Test, PBES2EmptyAndNoPasswordAreTheSame) {
+  // Encrypt with no password.
+  const uint8_t *ptr = kSampleKey;
+  UniquePtr<PKCS8_PRIV_KEY_INFO> key(
+      d2i_PKCS8_PRIV_KEY_INFO(nullptr, &ptr, sizeof(kSampleKey)));
+  ASSERT_TRUE(key);
+  UniquePtr<X509_SIG> encrypted(
+      PKCS8_encrypt(/*pbe_nid=*/-1, EVP_aes_128_cbc(), /*pass=*/nullptr,
+                    /*pass_len=*/-1, /*salt=*/nullptr, /*salt_len=*/0,
+                    /*iterations=*/1, key.get()));
+  ASSERT_TRUE(encrypted);
+
+  // Decrypt with no password. `pass_len` is ignored.
+  EXPECT_TRUE(UniquePtr<PKCS8_PRIV_KEY_INFO>(
+      PKCS8_decrypt(encrypted.get(), /*pass=*/nullptr, /*pass_len=*/0)));
+  EXPECT_TRUE(UniquePtr<PKCS8_PRIV_KEY_INFO>(
+      PKCS8_decrypt(encrypted.get(), /*pass=*/nullptr, /*pass_len=*/-1)));
+  EXPECT_TRUE(UniquePtr<PKCS8_PRIV_KEY_INFO>(
+      PKCS8_decrypt(encrypted.get(), /*pass=*/nullptr, /*pass_len=*/42)));
+
+  // Decrypt with empty password, with explicit and implicit length.
+  EXPECT_TRUE(UniquePtr<PKCS8_PRIV_KEY_INFO>(
+      PKCS8_decrypt(encrypted.get(), /*pass=*/"", /*pass_len=*/0)));
+  EXPECT_TRUE(UniquePtr<PKCS8_PRIV_KEY_INFO>(
+      PKCS8_decrypt(encrypted.get(), /*pass=*/"", /*pass_len=*/-1)));
 }
 
 TEST(PKCS8Test, InvalidPBES1NIDs) {
