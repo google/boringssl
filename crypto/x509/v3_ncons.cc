@@ -734,6 +734,10 @@ IMPLEMENT_ASN1_ALLOC_FUNCTIONS(NAME_CONSTRAINTS)
 //     syntax.
 //   X509_V_ERR_UNSUPPORTED_NAME_SYNTAX: Bad or unsupported syntax of name.
 int NAME_CONSTRAINTS_check(const X509 *x, const NAME_CONSTRAINTS *nc) {
+  if (!x509v3_cache_extensions(x)) {
+    return X509_V_ERR_UNSPECIFIED;
+  }
+
   const X509_NAME *nm = X509_get_subject_name(x);
 
   // Guard against certificates with an excessive number of names or

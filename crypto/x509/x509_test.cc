@@ -1374,6 +1374,73 @@ bssl::UniquePtr<STACK_OF(X509_CRL)> CRLsToStack(
   return stack;
 }
 
+bssl::UniquePtr<X509> ReencodeCertificate(X509 *cert) {
+  uint8_t *der = nullptr;
+  int len = i2d_X509(cert, &der);
+  UniquePtr<uint8_t> free_der(der);
+  if (len <= 0) {
+    return nullptr;
+  }
+
+  const uint8_t *inp = der;
+  return UniquePtr<X509>(d2i_X509(nullptr, &inp, len));
+}
+
+bssl::UniquePtr<X509> ReencodeCertificateWithAlgorithms(
+    X509 *cert, Span<const EVP_PKEY_ALG *const> algs) {
+  uint8_t *der = nullptr;
+  int len = i2d_X509(cert, &der);
+  UniquePtr<uint8_t> free_der(der);
+  if (len <= 0) {
+    return nullptr;
+  }
+
+  UniquePtr<CRYPTO_BUFFER> buf(CRYPTO_BUFFER_new(der, len, nullptr));
+  if (buf == nullptr) {
+    return nullptr;
+  }
+  return UniquePtr<X509>(
+      X509_parse_with_algorithms(buf.get(), algs.data(), algs.size()));
+}
+
+bssl::UniquePtr<X509_CRL> ReencodeCRL(X509_CRL *crl) {
+  uint8_t *der = nullptr;
+  int len = i2d_X509_CRL(crl, &der);
+  UniquePtr<uint8_t> free_der(der);
+  if (len <= 0) {
+    return nullptr;
+  }
+
+  const uint8_t *inp = der;
+  return UniquePtr<X509_CRL>(d2i_X509_CRL(nullptr, &inp, len));
+}
+
+// SignAndReencodeCRL signs `crl` with `key` and `md`, then returns a re-encoded
+// copy of it, or nullptr on error.
+//
+// TODO(crbug.com/443261873): Some state in CRLs does not get correctly set up
+// unless it is parsed from data. `X509_CRL_sign` should reset it internally,
+// after which callers can sign the CRL in place.
+bssl::UniquePtr<X509_CRL> SignAndReencodeCRL(X509_CRL *crl, EVP_PKEY *key,
+                                             const EVP_MD *md) {
+  if (!X509_CRL_sign(crl, key, md)) {
+    return nullptr;
+  }
+  return ReencodeCRL(crl);
+}
+
+bssl::UniquePtr<X509_REQ> ReencodeCSR(X509_REQ *req) {
+  uint8_t *der = nullptr;
+  int len = i2d_X509_REQ(req, &der);
+  UniquePtr<uint8_t> free_der(der);
+  if (len <= 0) {
+    return nullptr;
+  }
+
+  const uint8_t *inp = der;
+  return UniquePtr<X509_REQ>(d2i_X509_REQ(nullptr, &inp, len));
+}
+
 // Timestamp to use with X509VerifyMTCTest.
 const int64_t kVerifyMtcReferenceTime = 1735689600 /* Jan 1st, 2025 */;
 // Timestamp that works with the rest of the tests.
@@ -2731,6 +2798,17 @@ TEST_P(X509VerifyTest, NameConstraints) {
             << "got \"" << X509_verify_cert_error_string(got_result)
             << "\", want \"" << X509_verify_cert_error_string(want_result)
             << "\"";
+
+        // Test the low-level API.
+        EXPECT_EQ(want_result, NAME_CONSTRAINTS_check(leaf.get(), nc.get()));
+
+        // Reparse `leaf` to clear any cached fields that `X509_verify_cert` may
+        // have filled in.
+        leaf = ReencodeCertificate(leaf.get());
+        ASSERT_TRUE(leaf);
+
+        // The low-level API should work on a freshly parsed certificate.
+        EXPECT_EQ(want_result, NAME_CONSTRAINTS_check(leaf.get(), nc.get()));
       }
     }
   }
@@ -2873,73 +2951,6 @@ TEST(X509Test, TestMLDSA65BadParameters) {
   EXPECT_TRUE(
       ErrorEquals(ERR_get_error(), ERR_LIB_X509, X509_R_INVALID_PARAMETER));
   ERR_clear_error();
-}
-
-bssl::UniquePtr<X509> ReencodeCertificate(X509 *cert) {
-  uint8_t *der = nullptr;
-  int len = i2d_X509(cert, &der);
-  UniquePtr<uint8_t> free_der(der);
-  if (len <= 0) {
-    return nullptr;
-  }
-
-  const uint8_t *inp = der;
-  return UniquePtr<X509>(d2i_X509(nullptr, &inp, len));
-}
-
-bssl::UniquePtr<X509> ReencodeCertificateWithAlgorithms(
-    X509 *cert, Span<const EVP_PKEY_ALG *const> algs) {
-  uint8_t *der = nullptr;
-  int len = i2d_X509(cert, &der);
-  UniquePtr<uint8_t> free_der(der);
-  if (len <= 0) {
-    return nullptr;
-  }
-
-  UniquePtr<CRYPTO_BUFFER> buf(CRYPTO_BUFFER_new(der, len, nullptr));
-  if (buf == nullptr) {
-    return nullptr;
-  }
-  return UniquePtr<X509>(
-      X509_parse_with_algorithms(buf.get(), algs.data(), algs.size()));
-}
-
-bssl::UniquePtr<X509_CRL> ReencodeCRL(X509_CRL *crl) {
-  uint8_t *der = nullptr;
-  int len = i2d_X509_CRL(crl, &der);
-  UniquePtr<uint8_t> free_der(der);
-  if (len <= 0) {
-    return nullptr;
-  }
-
-  const uint8_t *inp = der;
-  return UniquePtr<X509_CRL>(d2i_X509_CRL(nullptr, &inp, len));
-}
-
-// SignAndReencodeCRL signs `crl` with `key` and `md`, then returns a re-encoded
-// copy of it, or nullptr on error.
-//
-// TODO(crbug.com/443261873): Some state in CRLs does not get correctly set up
-// unless it is parsed from data. `X509_CRL_sign` should reset it internally,
-// after which callers can sign the CRL in place.
-bssl::UniquePtr<X509_CRL> SignAndReencodeCRL(X509_CRL *crl, EVP_PKEY *key,
-                                             const EVP_MD *md) {
-  if (!X509_CRL_sign(crl, key, md)) {
-    return nullptr;
-  }
-  return ReencodeCRL(crl);
-}
-
-bssl::UniquePtr<X509_REQ> ReencodeCSR(X509_REQ *req) {
-  uint8_t *der = nullptr;
-  int len = i2d_X509_REQ(req, &der);
-  UniquePtr<uint8_t> free_der(der);
-  if (len <= 0) {
-    return nullptr;
-  }
-
-  const uint8_t *inp = der;
-  return UniquePtr<X509_REQ>(d2i_X509_REQ(nullptr, &inp, len));
 }
 
 bool SignatureRoundTrips(EVP_MD_CTX *md_ctx, EVP_PKEY *pkey) {
