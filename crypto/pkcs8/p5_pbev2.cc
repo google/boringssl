@@ -15,7 +15,8 @@
 #include <openssl/pkcs8.h>
 
 #include <limits.h>
-#include <string.h>
+#include <optional>
+#include <string_view>
 
 #include <openssl/bytestring.h>
 #include <openssl/cipher.h>
@@ -24,7 +25,9 @@
 #include <openssl/mem.h>
 #include <openssl/nid.h>
 #include <openssl/rand.h>
+#include <openssl/span.h>
 
+#include "../mem_internal.h"
 #include "internal.h"
 
 
@@ -105,24 +108,23 @@ int add_cipher_oid(CBB *out, int nid) {
 
 int pkcs5_pbe2_cipher_init(EVP_CIPHER_CTX *ctx, const EVP_CIPHER *cipher,
                            const EVP_MD *pbkdf2_md, uint32_t iterations,
-                           const char *pass, size_t pass_len,
-                           const uint8_t *salt, size_t salt_len,
-                           const uint8_t *iv, size_t iv_len, int enc) {
-  if (iv_len != EVP_CIPHER_iv_length(cipher)) {
+                           std::optional<std::string_view> pass,
+                           Span<const uint8_t> salt, Span<const uint8_t> iv,
+                           int enc) {
+  if (iv.size() != EVP_CIPHER_iv_length(cipher)) {
     OPENSSL_PUT_ERROR(PKCS8, PKCS8_R_ERROR_SETTING_CIPHER_PARAMS);
     return 0;
   }
 
-  // No password is denoted with (nullptr, *). Unlike PBES1, PBES2 does not
-  // distinguish no vs empty password, so map that to the empty password.
-  if (pass == nullptr) {
-    pass_len = 0;
-  }
+  // Unlike PBES1, PBES2 does not distinguish no vs empty password.
+  std::string_view pass_sv = pass.value_or(std::string_view());
 
   uint8_t key[EVP_MAX_KEY_LENGTH];
-  int ret = PKCS5_PBKDF2_HMAC(pass, pass_len, salt, salt_len, iterations,
-                              pbkdf2_md, EVP_CIPHER_key_length(cipher), key) &&
-            EVP_CipherInit_ex(ctx, cipher, nullptr /* engine */, key, iv, enc);
+  int ret =
+      PKCS5_PBKDF2_HMAC(pass_sv.data(), pass_sv.size(), salt.data(),
+                        salt.size(), iterations, pbkdf2_md,
+                        EVP_CIPHER_key_length(cipher), key) &&
+      EVP_CipherInit_ex(ctx, cipher, nullptr /* engine */, key, iv.data(), enc);
   OPENSSL_cleanse(key, EVP_MAX_KEY_LENGTH);
   return ret;
 }
@@ -140,8 +142,8 @@ const EVP_CIPHER *bssl::pkcs5_pbe2_nid_to_cipher(int nid) {
 
 int bssl::PKCS5_pbe2_encrypt_init(CBB *out, EVP_CIPHER_CTX *ctx,
                                   const EVP_CIPHER *cipher, uint32_t iterations,
-                                  const char *pass, size_t pass_len,
-                                  const uint8_t *salt, size_t salt_len) {
+                                  std::optional<std::string_view> pass,
+                                  Span<const uint8_t> salt) {
   int cipher_nid = EVP_CIPHER_nid(cipher);
   if (cipher_nid == NID_undef) {
     OPENSSL_PUT_ERROR(PKCS8, PKCS8_R_CIPHER_HAS_NO_OBJECT_IDENTIFIER);
@@ -149,8 +151,9 @@ int bssl::PKCS5_pbe2_encrypt_init(CBB *out, EVP_CIPHER_CTX *ctx,
   }
 
   // Generate a random IV.
-  uint8_t iv[EVP_MAX_IV_LENGTH];
-  if (!RAND_bytes(iv, EVP_CIPHER_iv_length(cipher))) {
+  InplaceVector<uint8_t, EVP_MAX_IV_LENGTH> iv;
+  iv.ResizeForOverwrite(EVP_CIPHER_iv_length(cipher));
+  if (!RAND_bytes(iv.data(), iv.size())) {
     return 0;
   }
 
@@ -163,7 +166,7 @@ int bssl::PKCS5_pbe2_encrypt_init(CBB *out, EVP_CIPHER_CTX *ctx,
       !CBB_add_asn1(&param, &kdf, CBS_ASN1_SEQUENCE) ||
       !CBB_add_asn1_element(&kdf, CBS_ASN1_OBJECT, kPBKDF2, sizeof(kPBKDF2)) ||
       !CBB_add_asn1(&kdf, &kdf_param, CBS_ASN1_SEQUENCE) ||
-      !CBB_add_asn1_octet_string(&kdf_param, salt, salt_len) ||
+      !CBB_add_asn1_octet_string(&kdf_param, salt.data(), salt.size()) ||
       !CBB_add_asn1_uint64(&kdf_param, iterations) ||
       // Specify a key length for RC2.
       (cipher_nid == NID_rc2_cbc &&
@@ -177,20 +180,19 @@ int bssl::PKCS5_pbe2_encrypt_init(CBB *out, EVP_CIPHER_CTX *ctx,
       !add_cipher_oid(&cipher_cbb, cipher_nid) ||
       // RFC 8018 says RC2-CBC and RC5-CBC-Pad use a SEQUENCE with version and
       // IV, but OpenSSL always uses an OCTET STRING IV, so we do the same.
-      !CBB_add_asn1_octet_string(&cipher_cbb, iv,
-                                 EVP_CIPHER_iv_length(cipher)) ||
+      !CBB_add_asn1_octet_string(&cipher_cbb, iv.data(), iv.size()) ||
       !CBB_flush(out)) {
     return 0;
   }
 
   return pkcs5_pbe2_cipher_init(ctx, cipher, EVP_sha256(), iterations, pass,
-                                pass_len, salt, salt_len, iv,
-                                EVP_CIPHER_iv_length(cipher), 1 /* encrypt */);
+                                salt, iv, 1 /* encrypt */);
 }
 
 int bssl::PKCS5_pbe2_decrypt_init(const struct pbe_suite *suite,
-                                  EVP_CIPHER_CTX *ctx, const char *pass,
-                                  size_t pass_len, CBS *param) {
+                                  EVP_CIPHER_CTX *ctx,
+                                  std::optional<std::string_view> pass,
+                                  CBS *param) {
   CBS pbe_param, kdf, kdf_obj, enc_scheme, enc_obj;
   if (!CBS_get_asn1(param, &pbe_param, CBS_ASN1_SEQUENCE) ||
       CBS_len(param) != 0 ||
@@ -290,6 +292,5 @@ int bssl::PKCS5_pbe2_decrypt_init(const struct pbe_suite *suite,
   }
 
   return pkcs5_pbe2_cipher_init(ctx, cipher, md, (uint32_t)iterations, pass,
-                                pass_len, CBS_data(&salt), CBS_len(&salt),
-                                CBS_data(&iv), CBS_len(&iv), 0 /* decrypt */);
+                                salt, iv, 0 /* decrypt */);
 }

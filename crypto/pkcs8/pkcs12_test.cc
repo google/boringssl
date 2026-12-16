@@ -12,6 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+#include <vector>
+
 #include <gtest/gtest.h>
 
 #include <openssl/bio.h>
@@ -751,13 +753,12 @@ std::vector<uint8_t> MakePKCS12WithTrailingData(PKCS12TrailingData where) {
   }
 
   const EVP_MD *md = EVP_sha256();
-  uint8_t mac_key[EVP_MAX_MD_SIZE];
+  std::vector<uint8_t> mac_key(EVP_MD_size(md));
   uint8_t mac[EVP_MAX_MD_SIZE];
   unsigned mac_len;
-  if (!pkcs12_key_gen(kPassword, strlen(kPassword), kSalt, sizeof(kSalt),
-                      PKCS12_MAC_ID, kIterations, EVP_MD_size(md), mac_key,
-                      md) ||
-      !HMAC(md, mac_key, EVP_MD_size(md), CBB_data(authsafes_cbb.get()),
+  if (!pkcs12_key_gen(kPassword, kSalt, PKCS12_MAC_ID, kIterations,
+                      Span(mac_key), md) ||
+      !HMAC(md, mac_key.data(), mac_key.size(), CBB_data(authsafes_cbb.get()),
             CBB_len(authsafes_cbb.get()), mac, &mac_len)) {
     return {};
   }

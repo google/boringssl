@@ -18,6 +18,10 @@
 #include <limits.h>
 #include <string.h>
 
+#include <optional>
+#include <string_view>
+#include <utility>
+
 #include <openssl/bytestring.h>
 #include <openssl/cipher.h>
 #include <openssl/digest.h>
@@ -25,8 +29,11 @@
 #include <openssl/mem.h>
 #include <openssl/nid.h>
 #include <openssl/rand.h>
+#include <openssl/span.h>
 
+#include "../bytestring/internal.h"
 #include "../internal.h"
+#include "../mem_internal.h"
 #include "internal.h"
 
 
@@ -34,17 +41,15 @@ using namespace bssl;
 
 namespace {
 
-int pkcs12_encode_password(const char *in, size_t in_len, uint8_t **out,
-                           size_t *out_len) {
+int pkcs12_encode_password(std::string_view in, Array<uint8_t> *out) {
   ScopedCBB cbb;
-  if (!CBB_init(cbb.get(), in_len * 2)) {
+  if (!CBB_init(cbb.get(), in.size() * 2)) {
     return 0;
   }
 
   // Convert the password to BMPString, or UCS-2. See
   // https://tools.ietf.org/html/rfc7292#appendix-B.1.
-  CBS cbs;
-  CBS_init(&cbs, (const uint8_t *)in, in_len);
+  CBS cbs = StringAsBytes(in);
   while (CBS_len(&cbs) != 0) {
     uint32_t c;
     if (!CBS_get_utf8(&cbs, &c) || !CBB_add_ucs2_be(cbb.get(), c)) {
@@ -54,7 +59,7 @@ int pkcs12_encode_password(const char *in, size_t in_len, uint8_t **out,
   }
 
   // Terminate the result with a UCS-2 NUL.
-  if (!CBB_add_ucs2_be(cbb.get(), 0) || !CBB_finish(cbb.get(), out, out_len)) {
+  if (!CBB_add_ucs2_be(cbb.get(), 0) || !CBBFinishArray(cbb.get(), out)) {
     return 0;
   }
 
@@ -63,9 +68,10 @@ int pkcs12_encode_password(const char *in, size_t in_len, uint8_t **out,
 
 }  // namespace
 
-int bssl::pkcs12_key_gen(const char *pass, size_t pass_len, const uint8_t *salt,
-                         size_t salt_len, uint8_t id, uint32_t iterations,
-                         size_t out_len, uint8_t *out, const EVP_MD *md) {
+int bssl::pkcs12_key_gen(std::optional<std::string_view> pass,
+                         Span<const uint8_t> salt, uint8_t id,
+                         uint32_t iterations, Span<uint8_t> out,
+                         const EVP_MD *md) {
   // See https://tools.ietf.org/html/rfc7292#appendix-B. Quoted parts of the
   // specification have errata applied and other typos fixed.
 
@@ -74,136 +80,123 @@ int bssl::pkcs12_key_gen(const char *pass, size_t pass_len, const uint8_t *salt,
     return 0;
   }
 
-  int ret = 0;
-  EVP_MD_CTX ctx;
-  EVP_MD_CTX_init(&ctx);
-  uint8_t *pass_raw = nullptr, *I = nullptr;
-  size_t pass_raw_len = 0, I_len = 0;
+  ScopedEVP_MD_CTX ctx;
+  Array<uint8_t> pass_raw, I;
 
-  {
-    // If `pass` is NULL, we use the empty string rather than {0, 0} as the raw
-    // password.
-    if (pass != nullptr &&
-        !pkcs12_encode_password(pass, pass_len, &pass_raw, &pass_raw_len)) {
-      goto err;
-    }
-
-    // In the spec, `block_size` is called "v", but measured in bits.
-    size_t block_size = EVP_MD_block_size(md);
-
-    // 1. Construct a string, D (the "diversifier"), by concatenating v/8 copies
-    // of ID.
-    uint8_t D[EVP_MAX_MD_BLOCK_SIZE];
-    OPENSSL_memset(D, id, block_size);
-
-    // 2. Concatenate copies of the salt together to create a string S of length
-    // v(ceiling(s/v)) bits (the final copy of the salt may be truncated to
-    // create S). Note that if the salt is the empty string, then so is S.
-    //
-    // 3. Concatenate copies of the password together to create a string P of
-    // length v(ceiling(p/v)) bits (the final copy of the password may be
-    // truncated to create P).  Note that if the password is the empty string,
-    // then so is P.
-    //
-    // 4. Set I=S||P to be the concatenation of S and P.
-    if (salt_len + block_size - 1 < salt_len ||
-        pass_raw_len + block_size - 1 < pass_raw_len) {
-      OPENSSL_PUT_ERROR(PKCS8, ERR_R_OVERFLOW);
-      goto err;
-    }
-    size_t S_len = block_size * ((salt_len + block_size - 1) / block_size);
-    size_t P_len = block_size * ((pass_raw_len + block_size - 1) / block_size);
-    I_len = S_len + P_len;
-    if (I_len < S_len) {
-      OPENSSL_PUT_ERROR(PKCS8, ERR_R_OVERFLOW);
-      goto err;
-    }
-
-    I = reinterpret_cast<uint8_t *>(OPENSSL_malloc(I_len));
-    if (I_len != 0 && I == nullptr) {
-      goto err;
-    }
-
-    for (size_t i = 0; i < S_len; i++) {
-      I[i] = salt[i % salt_len];
-    }
-    for (size_t i = 0; i < P_len; i++) {
-      I[i + S_len] = pass_raw[i % pass_raw_len];
-    }
-
-    while (out_len != 0) {
-      // A. Set A_i=H^r(D||I). (i.e., the r-th hash of D||I,
-      // H(H(H(... H(D||I))))
-      uint8_t A[EVP_MAX_MD_SIZE];
-      unsigned A_len;
-      if (!EVP_DigestInit_ex(&ctx, md, nullptr) ||
-          !EVP_DigestUpdate(&ctx, D, block_size) ||
-          !EVP_DigestUpdate(&ctx, I, I_len) ||
-          !EVP_DigestFinal_ex(&ctx, A, &A_len)) {
-        goto err;
-      }
-      for (uint32_t iter = 1; iter < iterations; iter++) {
-        if (!EVP_DigestInit_ex(&ctx, md, nullptr) ||
-            !EVP_DigestUpdate(&ctx, A, A_len) ||
-            !EVP_DigestFinal_ex(&ctx, A, &A_len)) {
-          goto err;
-        }
-      }
-
-      size_t todo = out_len < A_len ? out_len : A_len;
-      OPENSSL_memcpy(out, A, todo);
-      out += todo;
-      out_len -= todo;
-      if (out_len == 0) {
-        break;
-      }
-
-      // B. Concatenate copies of A_i to create a string B of length v bits (the
-      // final copy of A_i may be truncated to create B).
-      uint8_t B[EVP_MAX_MD_BLOCK_SIZE];
-      for (size_t i = 0; i < block_size; i++) {
-        B[i] = A[i % A_len];
-      }
-
-      // C. Treating I as a concatenation I_0, I_1, ..., I_(k-1) of v-bit
-      // blocks, where k=ceiling(s/v)+ceiling(p/v), modify I by setting
-      // I_j=(I_j+B+1) mod 2^v for each j.
-      assert(I_len % block_size == 0);
-      for (size_t i = 0; i < I_len; i += block_size) {
-        unsigned carry = 1;
-        for (size_t j = block_size - 1; j < block_size; j--) {
-          carry += I[i + j] + B[j];
-          I[i + j] = (uint8_t)carry;
-          carry >>= 8;
-        }
-      }
-    }
-
-    ret = 1;
+  // Use the provided password if present. Note this means no password encodes
+  // as the empty string, while the empty password encodes as a 16-bit UCS-2 NUL
+  // character, or two zero bytes.
+  if (pass.has_value() && !pkcs12_encode_password(*pass, &pass_raw)) {
+    return 0;
   }
 
-err:
-  OPENSSL_free(I);
-  OPENSSL_free(pass_raw);
-  EVP_MD_CTX_cleanup(&ctx);
-  return ret;
+  // In the spec, `block_size` is called "v", but measured in bits.
+  size_t block_size = EVP_MD_block_size(md);
+
+  // 1. Construct a string, D (the "diversifier"), by concatenating v/8 copies
+  // of ID.
+  uint8_t D[EVP_MAX_MD_BLOCK_SIZE];
+  OPENSSL_memset(D, id, block_size);
+
+  // 2. Concatenate copies of the salt together to create a string S of length
+  // v(ceiling(s/v)) bits (the final copy of the salt may be truncated to
+  // create S). Note that if the salt is the empty string, then so is S.
+  //
+  // 3. Concatenate copies of the password together to create a string P of
+  // length v(ceiling(p/v)) bits (the final copy of the password may be
+  // truncated to create P).  Note that if the password is the empty string,
+  // then so is P.
+  //
+  // 4. Set I=S||P to be the concatenation of S and P.
+  if (salt.size() + block_size - 1 < salt.size() ||
+      pass_raw.size() + block_size - 1 < pass_raw.size()) {
+    OPENSSL_PUT_ERROR(PKCS8, ERR_R_OVERFLOW);
+    return 0;
+  }
+  size_t S_len = block_size * ((salt.size() + block_size - 1) / block_size);
+  size_t P_len = block_size * ((pass_raw.size() + block_size - 1) / block_size);
+  size_t I_len = S_len + P_len;
+  if (I_len < S_len) {
+    OPENSSL_PUT_ERROR(PKCS8, ERR_R_OVERFLOW);
+    return 0;
+  }
+
+  if (!I.InitForOverwrite(I_len)) {
+    return 0;
+  }
+
+  for (size_t i = 0; i < S_len; i++) {
+    I[i] = salt[i % salt.size()];
+  }
+  for (size_t i = 0; i < P_len; i++) {
+    I[i + S_len] = pass_raw[i % pass_raw.size()];
+  }
+
+  while (!out.empty()) {
+    // A. Set A_i=H^r(D||I). (i.e., the r-th hash of D||I,
+    // H(H(H(... H(D||I))))
+    uint8_t A[EVP_MAX_MD_SIZE];
+    unsigned A_len;
+    if (!EVP_DigestInit_ex(ctx.get(), md, nullptr) ||
+        !EVP_DigestUpdate(ctx.get(), D, block_size) ||
+        !EVP_DigestUpdate(ctx.get(), I.data(), I.size()) ||
+        !EVP_DigestFinal_ex(ctx.get(), A, &A_len)) {
+      return 0;
+    }
+    for (uint32_t iter = 1; iter < iterations; iter++) {
+      if (!EVP_DigestInit_ex(ctx.get(), md, nullptr) ||
+          !EVP_DigestUpdate(ctx.get(), A, A_len) ||
+          !EVP_DigestFinal_ex(ctx.get(), A, &A_len)) {
+        return 0;
+      }
+    }
+
+    size_t todo = out.size() < A_len ? out.size() : A_len;
+    OPENSSL_memcpy(out.data(), A, todo);
+    out = out.subspan(todo);
+    if (out.empty()) {
+      break;
+    }
+
+    // B. Concatenate copies of A_i to create a string B of length v bits (the
+    // final copy of A_i may be truncated to create B).
+    uint8_t B[EVP_MAX_MD_BLOCK_SIZE];
+    for (size_t i = 0; i < block_size; i++) {
+      B[i] = A[i % A_len];
+    }
+
+    // C. Treating I as a concatenation I_0, I_1, ..., I_(k-1) of v-bit
+    // blocks, where k=ceiling(s/v)+ceiling(p/v), modify I by setting
+    // I_j=(I_j+B+1) mod 2^v for each j.
+    assert(I.size() % block_size == 0);
+    for (size_t i = 0; i < I.size(); i += block_size) {
+      unsigned carry = 1;
+      for (size_t j = block_size - 1; j < block_size; j--) {
+        carry += I[i + j] + B[j];
+        I[i + j] = (uint8_t)carry;
+        carry >>= 8;
+      }
+    }
+  }
+
+  return 1;
 }
 
 namespace {
 
 int pkcs12_pbe_cipher_init(const struct pbe_suite *suite, EVP_CIPHER_CTX *ctx,
-                           uint32_t iterations, const char *pass,
-                           size_t pass_len, const uint8_t *salt,
-                           size_t salt_len, int is_encrypt) {
+                           uint32_t iterations,
+                           std::optional<std::string_view> pass,
+                           Span<const uint8_t> salt, int is_encrypt) {
   const EVP_CIPHER *cipher = suite->cipher_func();
   const EVP_MD *md = suite->md_func();
 
   uint8_t key[EVP_MAX_KEY_LENGTH];
   uint8_t iv[EVP_MAX_IV_LENGTH];
-  if (!pkcs12_key_gen(pass, pass_len, salt, salt_len, PKCS12_KEY_ID, iterations,
-                      EVP_CIPHER_key_length(cipher), key, md) ||
-      !pkcs12_key_gen(pass, pass_len, salt, salt_len, PKCS12_IV_ID, iterations,
-                      EVP_CIPHER_iv_length(cipher), iv, md)) {
+  if (!pkcs12_key_gen(pass, salt, PKCS12_KEY_ID, iterations,
+                      Span(key).first(EVP_CIPHER_key_length(cipher)), md) ||
+      !pkcs12_key_gen(pass, salt, PKCS12_IV_ID, iterations,
+                      Span(iv).first(EVP_CIPHER_iv_length(cipher)), md)) {
     OPENSSL_PUT_ERROR(PKCS8, PKCS8_R_KEY_GEN_ERROR);
     return 0;
   }
@@ -215,7 +208,7 @@ int pkcs12_pbe_cipher_init(const struct pbe_suite *suite, EVP_CIPHER_CTX *ctx,
 }
 
 int pkcs12_pbe_decrypt_init(const struct pbe_suite *suite, EVP_CIPHER_CTX *ctx,
-                            const char *pass, size_t pass_len, CBS *param) {
+                            std::optional<std::string_view> pass, CBS *param) {
   CBS pbe_param, salt;
   uint64_t iterations;
   if (!CBS_get_asn1(param, &pbe_param, CBS_ASN1_SEQUENCE) ||
@@ -231,8 +224,7 @@ int pkcs12_pbe_decrypt_init(const struct pbe_suite *suite, EVP_CIPHER_CTX *ctx,
     return 0;
   }
 
-  return pkcs12_pbe_cipher_init(suite, ctx, (uint32_t)iterations, pass,
-                                pass_len, CBS_data(&salt), CBS_len(&salt),
+  return pkcs12_pbe_cipher_init(suite, ctx, (uint32_t)iterations, pass, salt,
                                 0 /* decrypt */);
 }
 
@@ -291,16 +283,16 @@ const struct pbe_suite *get_pkcs12_pbe_suite(int pbe_nid) {
 
 int bssl::pkcs12_pbe_encrypt_init(CBB *out, EVP_CIPHER_CTX *ctx, int alg_nid,
                                   const EVP_CIPHER *alg_cipher,
-                                  uint32_t iterations, const char *pass,
-                                  size_t pass_len, const uint8_t *salt,
-                                  size_t salt_len) {
+                                  uint32_t iterations,
+                                  std::optional<std::string_view> pass,
+                                  Span<const uint8_t> salt) {
   // TODO(davidben): OpenSSL has since extended `pbe_nid` to control either
   // the PBES1 scheme or the PBES2 PRF. E.g. passing `NID_hmacWithSHA256` will
   // select PBES2 with HMAC-SHA256 as the PRF. Implement this if anything uses
   // it. See 5693a30813a031d3921a016a870420e7eb93ec90 in OpenSSL.
   if (alg_nid == -1) {
     return PKCS5_pbe2_encrypt_init(out, ctx, alg_cipher, iterations, pass,
-                                   pass_len, salt, salt_len);
+                                   salt);
   }
 
   const struct pbe_suite *suite = get_pkcs12_pbe_suite(alg_nid);
@@ -318,27 +310,23 @@ int bssl::pkcs12_pbe_encrypt_init(CBB *out, EVP_CIPHER_CTX *ctx, int alg_nid,
       !CBB_add_asn1_element(&algorithm, CBS_ASN1_OBJECT, suite->oid,
                             suite->oid_len) ||
       !CBB_add_asn1(&algorithm, &param, CBS_ASN1_SEQUENCE) ||
-      !CBB_add_asn1_octet_string(&param, salt, salt_len) ||
+      !CBB_add_asn1_octet_string(&param, salt.data(), salt.size()) ||
       !CBB_add_asn1_uint64(&param, iterations) || !CBB_flush(out)) {
     return 0;
   }
 
-  return pkcs12_pbe_cipher_init(suite, ctx, iterations, pass, pass_len, salt,
-                                salt_len, 1 /* encrypt */);
+  return pkcs12_pbe_cipher_init(suite, ctx, iterations, pass, salt,
+                                1 /* encrypt */);
 }
 
-int bssl::pkcs8_pbe_decrypt(uint8_t **out, size_t *out_len, CBS *algorithm,
-                            const char *pass, size_t pass_len,
-                            const uint8_t *in, size_t in_len) {
-  int ret = 0;
-  uint8_t *buf = nullptr;
-  ScopedEVP_CIPHER_CTX ctx;
-
+int bssl::pkcs8_pbe_decrypt(Array<uint8_t> *out, CBS *algorithm,
+                            std::optional<std::string_view> pass,
+                            Span<const uint8_t> in) {
   CBS obj;
   const struct pbe_suite *suite = nullptr;
   if (!CBS_get_asn1(algorithm, &obj, CBS_ASN1_OBJECT)) {
     OPENSSL_PUT_ERROR(PKCS8, PKCS8_R_DECODE_ERROR);
-    goto err;
+    return 0;
   }
 
   for (const auto &pbe : kBuiltinPBE) {
@@ -349,37 +337,37 @@ int bssl::pkcs8_pbe_decrypt(uint8_t **out, size_t *out_len, CBS *algorithm,
   }
   if (suite == nullptr) {
     OPENSSL_PUT_ERROR(PKCS8, PKCS8_R_UNKNOWN_ALGORITHM);
-    goto err;
+    return 0;
   }
 
-  if (!suite->decrypt_init(suite, ctx.get(), pass, pass_len, algorithm)) {
+  ScopedEVP_CIPHER_CTX ctx;
+  if (!suite->decrypt_init(suite, ctx.get(), pass, algorithm)) {
     OPENSSL_PUT_ERROR(PKCS8, PKCS8_R_KEYGEN_FAILURE);
-    goto err;
+    return 0;
   }
 
-  buf = reinterpret_cast<uint8_t *>(OPENSSL_malloc(in_len));
-  if (buf == nullptr) {
-    goto err;
-  }
-
+  Array<uint8_t> buf;
   size_t n1, n2;
-  if (!EVP_DecryptUpdate_ex(ctx.get(), buf, &n1, in_len, in, in_len) ||
-      !EVP_DecryptFinal_ex2(ctx.get(), buf + n1, &n2, in_len - n1)) {
-    goto err;
+  if (!buf.InitForOverwrite(in.size()) ||
+      !EVP_DecryptUpdate_ex(ctx.get(), buf.data(), &n1, buf.size(), in.data(),
+                            in.size()) ||
+      !EVP_DecryptFinal_ex2(ctx.get(), buf.data() + n1, &n2, buf.size() - n1)) {
+    return 0;
   }
 
-  *out = buf;
-  *out_len = n1 + n2;
-  ret = 1;
-  buf = nullptr;
-
-err:
-  OPENSSL_free(buf);
-  return ret;
+  buf.Shrink(n1 + n2);
+  *out = std::move(buf);
+  return 1;
 }
 
 EVP_PKEY *PKCS8_parse_encrypted_private_key(CBS *cbs, const char *pass,
                                             size_t pass_len) {
+  // If `pass` is null, this is interpreted as no password.
+  std::optional<std::string_view> pass_sv;
+  if (pass != nullptr) {
+    pass_sv.emplace(pass, pass_len);
+  }
+
   // See RFC 5208, section 6.
   CBS epki, algorithm, ciphertext;
   if (!CBS_get_asn1(cbs, &epki, CBS_ASN1_SEQUENCE) ||
@@ -390,23 +378,18 @@ EVP_PKEY *PKCS8_parse_encrypted_private_key(CBS *cbs, const char *pass,
     return nullptr;
   }
 
-  uint8_t *out;
-  size_t out_len;
-  if (!pkcs8_pbe_decrypt(&out, &out_len, &algorithm, pass, pass_len,
-                         CBS_data(&ciphertext), CBS_len(&ciphertext))) {
+  Array<uint8_t> out;
+  if (!pkcs8_pbe_decrypt(&out, &algorithm, pass_sv, ciphertext)) {
     return nullptr;
   }
 
-  CBS pki;
-  CBS_init(&pki, out, out_len);
-  EVP_PKEY *ret = EVP_parse_private_key(&pki);
+  CBS pki(out);
+  UniquePtr<EVP_PKEY> ret(EVP_parse_private_key(&pki));
   if (ret != nullptr && CBS_len(&pki) != 0) {
     OPENSSL_PUT_ERROR(PKCS8, PKCS8_R_DECODE_ERROR);
-    EVP_PKEY_free(ret);
     ret = nullptr;
   }
-  OPENSSL_free(out);
-  return ret;
+  return ret.release();
 }
 
 int PKCS8_marshal_encrypted_private_key(CBB *out, int pbe_nid,
@@ -414,70 +397,63 @@ int PKCS8_marshal_encrypted_private_key(CBB *out, int pbe_nid,
                                         const char *pass, size_t pass_len,
                                         const uint8_t *salt, size_t salt_len,
                                         int iterations, const EVP_PKEY *pkey) {
-  int ret = 0;
-  uint8_t *plaintext = nullptr, *salt_buf = nullptr;
-  size_t plaintext_len = 0;
-  ScopedEVP_CIPHER_CTX ctx;
-
-  {
-    // Generate a random salt if necessary.
-    if (salt == nullptr) {
-      if (salt_len == 0) {
-        salt_len = PKCS5_SALT_LEN;
-      }
-
-      salt_buf = reinterpret_cast<uint8_t *>(OPENSSL_malloc(salt_len));
-      if (salt_buf == nullptr || !RAND_bytes(salt_buf, salt_len)) {
-        goto err;
-      }
-
-      salt = salt_buf;
-    }
-
-    if (iterations <= 0) {
-      iterations = PKCS12_DEFAULT_ITER;
-    }
-
-    // Serialize the input key.
-    CBB plaintext_cbb;
-    if (!CBB_init(&plaintext_cbb, 128) ||
-        !EVP_marshal_private_key(&plaintext_cbb, pkey) ||
-        !CBB_finish(&plaintext_cbb, &plaintext, &plaintext_len)) {
-      CBB_cleanup(&plaintext_cbb);
-      goto err;
-    }
-
-    CBB epki;
-    if (!CBB_add_asn1(out, &epki, CBS_ASN1_SEQUENCE) ||
-        !pkcs12_pbe_encrypt_init(&epki, ctx.get(), pbe_nid, cipher,
-                                 (uint32_t)iterations, pass, pass_len, salt,
-                                 salt_len)) {
-      goto err;
-    }
-
-    size_t max_out = plaintext_len + EVP_CIPHER_CTX_block_size(ctx.get());
-    if (max_out < plaintext_len) {
-      OPENSSL_PUT_ERROR(PKCS8, PKCS8_R_TOO_LONG);
-      goto err;
-    }
-
-    CBB ciphertext;
-    uint8_t *ptr;
-    size_t n1, n2;
-    if (!CBB_add_asn1(&epki, &ciphertext, CBS_ASN1_OCTETSTRING) ||
-        !CBB_reserve(&ciphertext, &ptr, max_out) ||
-        !EVP_CipherUpdate_ex(ctx.get(), ptr, &n1, max_out, plaintext,
-                             plaintext_len) ||
-        !EVP_CipherFinal_ex2(ctx.get(), ptr + n1, &n2, max_out - n1) ||
-        !CBB_did_write(&ciphertext, n1 + n2) || !CBB_flush(out)) {
-      goto err;
-    }
-
-    ret = 1;
+  // If `pass` is null, this is interpreted as no password.
+  std::optional<std::string_view> pass_sv;
+  if (pass != nullptr) {
+    pass_sv = std::string_view(pass, pass_len);
   }
 
-err:
-  OPENSSL_free(plaintext);
-  OPENSSL_free(salt_buf);
-  return ret;
+  Array<uint8_t> plaintext, salt_buf;
+  // Generate a random salt if necessary.
+  if (salt == nullptr) {
+    if (salt_len == 0) {
+      salt_len = PKCS5_SALT_LEN;
+    }
+    if (!salt_buf.InitForOverwrite(salt_len) ||
+        !RAND_bytes(salt_buf.data(), salt_buf.size())) {
+      return 0;
+    }
+    salt = salt_buf.data();
+  }
+
+  if (iterations <= 0) {
+    iterations = PKCS12_DEFAULT_ITER;
+  }
+
+  // Serialize the input key.
+  ScopedCBB plaintext_cbb;
+  if (!CBB_init(plaintext_cbb.get(), 128) ||
+      !EVP_marshal_private_key(plaintext_cbb.get(), pkey) ||
+      !CBBFinishArray(plaintext_cbb.get(), &plaintext)) {
+    return 0;
+  }
+
+  CBB epki;
+  ScopedEVP_CIPHER_CTX ctx;
+  if (!CBB_add_asn1(out, &epki, CBS_ASN1_SEQUENCE) ||
+      !pkcs12_pbe_encrypt_init(&epki, ctx.get(), pbe_nid, cipher,
+                               static_cast<uint32_t>(iterations), pass_sv,
+                               Span(salt, salt_len))) {
+    return 0;
+  }
+
+  size_t max_out = plaintext.size() + EVP_CIPHER_CTX_block_size(ctx.get());
+  if (max_out < plaintext.size()) {
+    OPENSSL_PUT_ERROR(PKCS8, PKCS8_R_TOO_LONG);
+    return 0;
+  }
+
+  CBB ciphertext;
+  uint8_t *ptr;
+  size_t n1, n2;
+  if (!CBB_add_asn1(&epki, &ciphertext, CBS_ASN1_OCTETSTRING) ||
+      !CBB_reserve(&ciphertext, &ptr, max_out) ||
+      !EVP_CipherUpdate_ex(ctx.get(), ptr, &n1, max_out, plaintext.data(),
+                           plaintext.size()) ||
+      !EVP_CipherFinal_ex2(ctx.get(), ptr + n1, &n2, max_out - n1) ||
+      !CBB_did_write(&ciphertext, n1 + n2) || !CBB_flush(out)) {
+    return 0;
+  }
+
+  return 1;
 }

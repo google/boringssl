@@ -390,8 +390,8 @@ std::vector<uint8_t> EncryptPKCS8Plaintext(Span<const uint8_t> plaintext) {
   if (!CBB_init(cbb.get(), 0) ||
       !CBB_add_asn1(cbb.get(), &epki, CBS_ASN1_SEQUENCE) ||
       !pkcs12_pbe_encrypt_init(&epki, ctx.get(), /*alg_nid=*/-1,
-                               EVP_aes_128_cbc(), /*iterations=*/1, "", 0,
-                               kSalt, sizeof(kSalt)) ||
+                               EVP_aes_128_cbc(), /*iterations=*/1, "",
+                               kSalt) ||
       !EVP_EncryptUpdate_ex(ctx.get(), ciphertext.data(), &len1,
                             /*max_out_len=*/ciphertext.size(), plaintext.data(),
                             plaintext.size()) ||
