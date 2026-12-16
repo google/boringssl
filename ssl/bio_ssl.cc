@@ -135,6 +135,9 @@ static long ssl_ctrl(BIO *bio, int cmd, long num, void *ptr) {
     case BIO_CTRL_FLUSH: {
       BIO *wbio = SSL_get_wbio(ssl);
       BIO_clear_retry_flags(bio);
+      if (wbio == nullptr) {
+        return 0;
+      }
       long ret = BIO_ctrl(wbio, cmd, num, ptr);
       BIO_set_flags(bio, BIO_get_retry_flags(wbio));
       BIO_set_retry_reason(bio, BIO_get_retry_reason(wbio));

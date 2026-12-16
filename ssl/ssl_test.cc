@@ -9538,6 +9538,15 @@ TEST(SSLTest, BIO) {
     EXPECT_EQ(-1, ret);
     EXPECT_TRUE(BIO_should_write(client_bio.get()));
   }
+
+  // Flushing an SSL BIO whose underlying SSL has no write BIO should not crash.
+  bssl::UniquePtr<SSL> ssl_no_wbio(SSL_new(client_ctx.get()));
+  ASSERT_TRUE(ssl_no_wbio);
+  bssl::UniquePtr<BIO> bio_no_wbio(BIO_new(BIO_f_ssl()));
+  ASSERT_TRUE(bio_no_wbio);
+  ASSERT_EQ(1, BIO_set_ssl(bio_no_wbio.get(), ssl_no_wbio.get(), BIO_NOCLOSE));
+  EXPECT_EQ(0, BIO_flush(bio_no_wbio.get()));
+  EXPECT_FALSE(BIO_should_retry(bio_no_wbio.get()));
 }
 
 TEST(SSLTest, ALPNConfig) {
