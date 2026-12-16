@@ -19,6 +19,7 @@
 
 #include <gtest/gtest.h>
 
+#include <openssl/bytestring.h>
 #include <openssl/span.h>
 
 #include "common_cert_errors.h"
@@ -1918,6 +1919,67 @@ TEST_P(ParseNameConstraints, IsPermittedCertSubjectIpAddresses) {
   EXPECT_TRUE(IsPermittedCert(name_constraints.get(),
                               SequenceValueFromString(name_us_az_ipv6),
                               nullptr /* subject_alt_names */));
+}
+
+TEST_P(ParseNameConstraints, IsPermittedCertSubjectEmailTooManyChecks) {
+  // Build a subject RDNSequence containing repeated emailAddress attributes
+  // (~1.7 KB total) without a SAN extension.
+  // 1.2.840.113549.1.9.1 (emailAddress)
+  static const uint8_t kEmailOid[] = {0x2a, 0x86, 0x48, 0x86, 0xf7,
+                                      0x0d, 0x01, 0x09, 0x01};
+  static const char kEmail[] = "a@example.com";
+  bssl::ScopedCBB subject_cbb;
+  ASSERT_TRUE(CBB_init(subject_cbb.get(), 2048));
+  for (size_t i = 0; i < 50; ++i) {
+    CBB rdn, atv, oid, val;
+    ASSERT_TRUE(CBB_add_asn1(subject_cbb.get(), &rdn, CBS_ASN1_SET));
+    ASSERT_TRUE(CBB_add_asn1(&rdn, &atv, CBS_ASN1_SEQUENCE));
+    ASSERT_TRUE(CBB_add_asn1(&atv, &oid, CBS_ASN1_OBJECT));
+    ASSERT_TRUE(CBB_add_bytes(&oid, kEmailOid, sizeof(kEmailOid)));
+    ASSERT_TRUE(CBB_add_asn1(&atv, &val, CBS_ASN1_IA5STRING));
+    ASSERT_TRUE(CBB_add_bytes(&val, reinterpret_cast<const uint8_t *>(kEmail),
+                              sizeof(kEmail) - 1));
+    ASSERT_TRUE(CBB_flush(subject_cbb.get()));
+  }
+  der::Input subject_rdn_sequence(CBB_data(subject_cbb.get()),
+                                  CBB_len(subject_cbb.get()));
+  ASSERT_GT(subject_rdn_sequence.size(), 1024u);
+
+  // Build NameConstraints with 1025 rfc822Name subtrees (first permitted, then
+  // excluded) and no directoryName subtrees so constraint_count * name_count
+  // exceeds kMaxChecks (1 << 20).
+  for (CBS_ASN1_TAG subtree_tag :
+       {CBS_ASN1_CONTEXT_SPECIFIC | CBS_ASN1_CONSTRUCTED | 0,
+        CBS_ASN1_CONTEXT_SPECIFIC | CBS_ASN1_CONSTRUCTED | 1}) {
+    bssl::ScopedCBB nc_cbb;
+    ASSERT_TRUE(CBB_init(nc_cbb.get(), 24576));
+    CBB seq, subtrees;
+    ASSERT_TRUE(CBB_add_asn1(nc_cbb.get(), &seq, CBS_ASN1_SEQUENCE));
+    ASSERT_TRUE(CBB_add_asn1(&seq, &subtrees, subtree_tag));
+    for (size_t i = 0; i < 1025; ++i) {
+      CBB subtree, base;
+      ASSERT_TRUE(CBB_add_asn1(&subtrees, &subtree, CBS_ASN1_SEQUENCE));
+      ASSERT_TRUE(CBB_add_asn1(&subtree, &base, CBS_ASN1_CONTEXT_SPECIFIC | 1));
+      ASSERT_TRUE(CBB_add_bytes(&base,
+                                reinterpret_cast<const uint8_t *>(kEmail),
+                                sizeof(kEmail) - 1));
+      ASSERT_TRUE(CBB_flush(&subtrees));
+    }
+    ASSERT_TRUE(CBB_flush(nc_cbb.get()));
+
+    CertErrors parse_errors;
+    std::unique_ptr<NameConstraints> name_constraints = NameConstraints::Create(
+        der::Input(CBB_data(nc_cbb.get()), CBB_len(nc_cbb.get())),
+        is_critical(), &parse_errors);
+    ASSERT_TRUE(name_constraints);
+
+    CertErrors check_errors;
+    name_constraints->IsPermittedCert(subject_rdn_sequence,
+                                      /*subject_alt_names=*/nullptr,
+                                      &check_errors);
+    EXPECT_TRUE(
+        check_errors.ContainsError(cert_errors::kTooManyNameConstraintChecks));
+  }
 }
 
 BSSL_NAMESPACE_END

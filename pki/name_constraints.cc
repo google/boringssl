@@ -401,8 +401,10 @@ void NameConstraints::IsPermittedCert(der::Input subject_rdn_sequence,
                        excluded_subtrees_.ip_address_ranges.size() +
                        permitted_subtrees_.ip_address_ranges.size();
   } else {
-    constraint_count += excluded_subtrees_.directory_names.size() +
-                        permitted_subtrees_.directory_names.size();
+    constraint_count = excluded_subtrees_.directory_names.size() +
+                       permitted_subtrees_.directory_names.size() +
+                       excluded_subtrees_.rfc822_names.size() +
+                       permitted_subtrees_.rfc822_names.size();
     name_count = subject_rdn_sequence.size();
   }
   // Upper bound the number of possible checks, checking for overflow.
