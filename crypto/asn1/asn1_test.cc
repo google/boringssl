@@ -2826,6 +2826,18 @@ TEST(ASN1Test, StringEncoding) {
       // We interpret T61String as Latin-1, so all inputs are valid.
       {d2i_ASN1_T61STRING, {0x14, 0x00}, true},
       {d2i_ASN1_T61STRING, {0x14, 0x01, 0x00}, true},
+
+      // PrintableString is currently enforced to be ASCII (0x00-0x7f).
+      {d2i_ASN1_PRINTABLESTRING, {0x13, 0x00}, true},
+      {d2i_ASN1_PRINTABLESTRING, {0x13, 0x01, 'a'}, true},
+      {d2i_ASN1_PRINTABLESTRING, {0x13, 0x03, '_', '&', '@'}, true},
+      {d2i_ASN1_PRINTABLESTRING, {0x13, 0x02, 0x00, 0x7f}, true},
+      // Non-ASCII bytes are rejected.
+      {d2i_ASN1_PRINTABLESTRING, {0x13, 0x01, 0x80}, false},
+      {d2i_ASN1_PRINTABLESTRING, {0x13, 0x01, 0xff}, false},
+      {d2i_ASN1_PRINTABLESTRING,
+       {0x13, 0x05, 'c', 'a', 'f', 0xc3, 0xa9},
+       false},
   };
   for (const auto &t : kTests) {
     SCOPED_TRACE(Bytes(t.in));

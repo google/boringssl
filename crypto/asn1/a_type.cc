@@ -335,9 +335,10 @@ int bssl::asn1_parse_any_as_string(CBS *cbs, ASN1_STRING *out) {
       return asn1_parse_octet_string(&elem, out, tag);
     case CBS_ASN1_T61STRING:
       return asn1_parse_t61_string(&elem, out, tag);
+    case CBS_ASN1_PRINTABLESTRING:
+      return asn1_parse_printable_string(&elem, out, tag);
     case CBS_ASN1_IA5STRING:
     case CBS_ASN1_NUMERICSTRING:
-    case CBS_ASN1_PRINTABLESTRING:
     case CBS_ASN1_VIDEOTEXSTRING:
     case CBS_ASN1_GRAPHICSTRING:
     case CBS_ASN1_VISIBLESTRING:

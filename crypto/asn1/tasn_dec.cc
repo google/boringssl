@@ -581,8 +581,9 @@ static int asn1_parse_item_primitive(ASN1_VALUE **pval, CBS *cbs,
       return asn1_parse_octet_string(cbs, str, tag);
     case V_ASN1_T61STRING:
       return asn1_parse_t61_string(cbs, str, tag);
-    case V_ASN1_NUMERICSTRING:
     case V_ASN1_PRINTABLESTRING:
+      return asn1_parse_printable_string(cbs, str, tag);
+    case V_ASN1_NUMERICSTRING:
     case V_ASN1_VIDEOTEXSTRING:
     case V_ASN1_IA5STRING:
     case V_ASN1_GRAPHICSTRING:
