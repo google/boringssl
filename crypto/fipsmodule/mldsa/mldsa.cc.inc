@@ -222,6 +222,9 @@ struct vector {
 
 template <int K, int L>
 struct matrix {
+  enum { kAllowUniquePtr = true };
+  matrix() {}
+
   scalar v[K][L];
 };
 
@@ -2100,16 +2103,8 @@ template <int K, int L>
 inline int mldsa_sign_mu_no_self_test(
     uint8_t out_encoded_signature[signature_bytes<K>()],
     const private_key<K, L> *priv, const uint8_t mu[kMuBytes],
-    const uint8_t randomizer[BCM_MLDSA_SIGNATURE_RANDOMIZER_BYTES]) {
-  uint8_t rho_prime[kRhoPrimeBytes];
-  BORINGSSL_keccak_st keccak_ctx;
-  BORINGSSL_keccak_init(&keccak_ctx, boringssl_shake256);
-  BORINGSSL_keccak_absorb(&keccak_ctx, priv->k, sizeof(priv->k));
-  BORINGSSL_keccak_absorb(&keccak_ctx, randomizer,
-                          BCM_MLDSA_SIGNATURE_RANDOMIZER_BYTES);
-  BORINGSSL_keccak_absorb(&keccak_ctx, mu, kMuBytes);
-  BORINGSSL_keccak_squeeze(&keccak_ctx, rho_prime, kRhoPrimeBytes);
-
+    const uint8_t randomizer[BCM_MLDSA_SIGNATURE_RANDOMIZER_BYTES],
+    const matrix<K, L> *precomp_a = nullptr) {
   // Intermediate values, allocated on the heap to allow use when there is a
   // limited amount of stack.
   struct Values {
@@ -2117,7 +2112,6 @@ inline int mldsa_sign_mu_no_self_test(
     Values() {}
 
     signature<K, L> sign;
-    matrix<K, L> a_ntt;
     vector<L> y;
     vector<K> w;
     vector<K> w1;
@@ -2128,7 +2122,25 @@ inline int mldsa_sign_mu_no_self_test(
   if (values == nullptr) {
     return 0;
   }
-  matrix_expand(&values->a_ntt, priv->pub.rho);
+
+  UniquePtr<matrix<K, L>> expanded_a;
+  if (precomp_a == nullptr) {
+    expanded_a = MakeUnique<matrix<K, L>>();
+    if (expanded_a == nullptr) {
+      return 0;
+    }
+    matrix_expand(expanded_a.get(), priv->pub.rho);
+    precomp_a = expanded_a.get();
+  }
+
+  uint8_t rho_prime[kRhoPrimeBytes];
+  BORINGSSL_keccak_st keccak_ctx;
+  BORINGSSL_keccak_init(&keccak_ctx, boringssl_shake256);
+  BORINGSSL_keccak_absorb(&keccak_ctx, priv->k, sizeof(priv->k));
+  BORINGSSL_keccak_absorb(&keccak_ctx, randomizer,
+                          BCM_MLDSA_SIGNATURE_RANDOMIZER_BYTES);
+  BORINGSSL_keccak_absorb(&keccak_ctx, mu, kMuBytes);
+  BORINGSSL_keccak_squeeze(&keccak_ctx, rho_prime, kRhoPrimeBytes);
 
   // kappa must not exceed 2**16/L = 13107. But the probability of it
   // exceeding even 1000 iterations is vanishingly small.
@@ -2139,7 +2151,7 @@ inline int mldsa_sign_mu_no_self_test(
     OPENSSL_memcpy(y_ntt, &values->y, sizeof(*y_ntt));
     vector_ntt(y_ntt);
 
-    matrix_mult_montgomery(&values->w, &values->a_ntt, y_ntt);
+    matrix_mult_montgomery(&values->w, precomp_a, y_ntt);
     vector_inverse_ntt_montgomery(&values->w);
 
     vector_high_bits(&values->w1, &values->w);
@@ -2244,7 +2256,8 @@ inline int mldsa_sign_internal_no_self_test(
     const private_key<K, L> *priv, const uint8_t *msg, size_t msg_len,
     const uint8_t *context_prefix, size_t context_prefix_len,
     const uint8_t *context, size_t context_len,
-    const uint8_t randomizer[BCM_MLDSA_SIGNATURE_RANDOMIZER_BYTES]) {
+    const uint8_t randomizer[BCM_MLDSA_SIGNATURE_RANDOMIZER_BYTES],
+    const matrix<K, L> *precomp_a = nullptr) {
   uint8_t mu[kMuBytes];
   BORINGSSL_keccak_st keccak_ctx;
   BORINGSSL_keccak_init(&keccak_ctx, boringssl_shake256);
@@ -2255,8 +2268,8 @@ inline int mldsa_sign_internal_no_self_test(
   BORINGSSL_keccak_absorb(&keccak_ctx, msg, msg_len);
   BORINGSSL_keccak_squeeze(&keccak_ctx, mu, kMuBytes);
 
-  return mldsa_sign_mu_no_self_test(out_encoded_signature, priv, mu,
-                                    randomizer);
+  return mldsa_sign_mu_no_self_test(out_encoded_signature, priv, mu, randomizer,
+                                    precomp_a);
 }
 
 // FIPS 204, Algorithm 7 (`ML-DSA.Sign_internal`). Returns 1 on success and 0
@@ -2267,11 +2280,12 @@ inline int mldsa_sign_internal(
     const private_key<K, L> *priv, const uint8_t *msg, size_t msg_len,
     const uint8_t *context_prefix, size_t context_prefix_len,
     const uint8_t *context, size_t context_len,
-    const uint8_t randomizer[BCM_MLDSA_SIGNATURE_RANDOMIZER_BYTES]) {
+    const uint8_t randomizer[BCM_MLDSA_SIGNATURE_RANDOMIZER_BYTES],
+    const matrix<K, L> *precomp_a = nullptr) {
   fips::ensure_sign_self_test();
   return mldsa_sign_internal_no_self_test(
       out_encoded_signature, priv, msg, msg_len, context_prefix,
-      context_prefix_len, context, context_len, randomizer);
+      context_prefix_len, context, context_len, randomizer, precomp_a);
 }
 
 struct prehash_context {
@@ -2309,7 +2323,7 @@ template <int K, int L>
 inline int mldsa_verify_mu_no_self_test(
     const public_key<K> *pub,
     const uint8_t encoded_signature[signature_bytes<K>()],
-    const uint8_t mu[kMuBytes]) {
+    const uint8_t mu[kMuBytes], const matrix<K, L> *precomp_a = nullptr) {
   // Intermediate values, allocated on the heap to allow use when there is a
   // limited amount of stack.
   struct Values {
@@ -2317,7 +2331,6 @@ inline int mldsa_verify_mu_no_self_test(
     Values() {}
 
     signature<K, L> sign;
-    matrix<K, L> a_ntt;
     vector<L> z_ntt;
     vector<K> az_ntt;
     vector<K> ct1_ntt;
@@ -2333,8 +2346,15 @@ inline int mldsa_verify_mu_no_self_test(
     return 0;
   }
 
-  matrix_expand(&values->a_ntt, pub->rho);
-
+  UniquePtr<matrix<K, L>> expanded_a;
+  if (precomp_a == nullptr) {
+    expanded_a = MakeUnique<matrix<K, L>>();
+    if (expanded_a == nullptr) {
+      return 0;
+    }
+    matrix_expand(expanded_a.get(), pub->rho);
+    precomp_a = expanded_a.get();
+  }
   scalar c_ntt;
   scalar_sample_in_ball_vartime(&c_ntt, values->sign.c_tilde,
                                 sizeof(values->sign.c_tilde), tau<K>());
@@ -2343,7 +2363,7 @@ inline int mldsa_verify_mu_no_self_test(
   OPENSSL_memcpy(&values->z_ntt, &values->sign.z, sizeof(values->z_ntt));
   vector_ntt(&values->z_ntt);
 
-  matrix_mult_montgomery(&values->az_ntt, &values->a_ntt, &values->z_ntt);
+  matrix_mult_montgomery(&values->az_ntt, precomp_a, &values->z_ntt);
 
   vector_mult_scalar_montgomery(&values->ct1_ntt, &pub->t1_ntt, &c_ntt);
 
@@ -2384,7 +2404,8 @@ inline int mldsa_verify_internal_no_self_test(
     const public_key<K> *pub,
     const uint8_t encoded_signature[signature_bytes<K>()], const uint8_t *msg,
     size_t msg_len, const uint8_t *context_prefix, size_t context_prefix_len,
-    const uint8_t *context, size_t context_len) {
+    const uint8_t *context, size_t context_len,
+    const matrix<K, L> *precomp_a = nullptr) {
   uint8_t mu[kMuBytes];
   BORINGSSL_keccak_st keccak_ctx;
   BORINGSSL_keccak_init(&keccak_ctx, boringssl_shake256);
@@ -2395,7 +2416,8 @@ inline int mldsa_verify_internal_no_self_test(
   BORINGSSL_keccak_absorb(&keccak_ctx, msg, msg_len);
   BORINGSSL_keccak_squeeze(&keccak_ctx, mu, kMuBytes);
 
-  return mldsa_verify_mu_no_self_test<K, L>(pub, encoded_signature, mu);
+  return mldsa_verify_mu_no_self_test<K, L>(pub, encoded_signature, mu,
+                                            precomp_a);
 }
 
 // FIPS 204, Algorithm 8 (`ML-DSA.Verify_internal`).
@@ -2404,11 +2426,12 @@ inline int mldsa_verify_internal(
     const public_key<K> *pub,
     const uint8_t encoded_signature[signature_bytes<K>()], const uint8_t *msg,
     size_t msg_len, const uint8_t *context_prefix, size_t context_prefix_len,
-    const uint8_t *context, size_t context_len) {
+    const uint8_t *context, size_t context_len,
+    const matrix<K, L> *precomp_a = nullptr) {
   fips::ensure_verify_self_test();
   return mldsa_verify_internal_no_self_test<K, L>(
       pub, encoded_signature, msg, msg_len, context_prefix, context_prefix_len,
-      context, context_len);
+      context, context_len, precomp_a);
 }
 
 static_assert(sizeof(MLDSA65_private_key) == sizeof(private_key<6, 5>));
@@ -2442,6 +2465,17 @@ inline prehash_context *prehash_context_from_external_65(
   return reinterpret_cast<prehash_context *>(external);
 }
 
+static_assert(sizeof(BCM_mldsa65_matrix) == sizeof(matrix<6, 5>));
+static_assert(alignof(BCM_mldsa65_matrix) == alignof(matrix<6, 5>));
+
+inline const matrix<6, 5> *matrix_from_external_65(
+    const BCM_mldsa65_matrix *external) {
+  return reinterpret_cast<const matrix<6, 5> *>(external);
+}
+inline matrix<6, 5> *matrix_from_external_65(BCM_mldsa65_matrix *external) {
+  return reinterpret_cast<matrix<6, 5> *>(external);
+}
+
 static_assert(sizeof(MLDSA87_private_key) == sizeof(private_key<8, 7>));
 static_assert(alignof(MLDSA87_private_key) == alignof(private_key<8, 7>));
 inline const private_key<8, 7> *private_key_from_external_87(
@@ -2470,6 +2504,17 @@ inline prehash_context *prehash_context_from_external_87(
   static_assert(sizeof(MLDSA87_prehash) == sizeof(prehash_context));
   static_assert(alignof(MLDSA87_prehash) == alignof(prehash_context));
   return reinterpret_cast<prehash_context *>(external);
+}
+
+static_assert(sizeof(BCM_mldsa87_matrix) == sizeof(matrix<8, 7>));
+static_assert(alignof(BCM_mldsa87_matrix) == alignof(matrix<8, 7>));
+
+inline const matrix<8, 7> *matrix_from_external_87(
+    const BCM_mldsa87_matrix *external) {
+  return reinterpret_cast<const matrix<8, 7> *>(external);
+}
+inline matrix<8, 7> *matrix_from_external_87(BCM_mldsa87_matrix *external) {
+  return reinterpret_cast<matrix<8, 7> *>(external);
 }
 
 static_assert(sizeof(MLDSA44_private_key) == sizeof(private_key<4, 4>));
@@ -2501,6 +2546,17 @@ inline prehash_context *prehash_context_from_external_44(
   static_assert(sizeof(MLDSA44_prehash) == sizeof(prehash_context));
   static_assert(alignof(MLDSA44_prehash) == alignof(prehash_context));
   return reinterpret_cast<prehash_context *>(external);
+}
+
+static_assert(sizeof(BCM_mldsa44_matrix) == sizeof(matrix<4, 4>));
+static_assert(alignof(BCM_mldsa44_matrix) == alignof(matrix<4, 4>));
+
+inline const matrix<4, 4> *matrix_from_external_44(
+    const BCM_mldsa44_matrix *external) {
+  return reinterpret_cast<const matrix<4, 4> *>(external);
+}
+inline matrix<4, 4> *matrix_from_external_44(BCM_mldsa44_matrix *external) {
+  return reinterpret_cast<matrix<4, 4> *>(external);
 }
 
 namespace fips {
@@ -2797,21 +2853,38 @@ bcm_status bssl::BCM_mldsa65_sign_mu_internal(
       msg_rep, randomizer));
 }
 
+void bssl::BCM_mldsa65_expand_matrix(BCM_mldsa65_matrix *out_matrix,
+                                     const MLDSA65_public_key *public_key) {
+  mldsa::matrix_expand(mldsa::matrix_from_external_65(out_matrix),
+                       mldsa::public_key_from_external_65(public_key)->rho);
+}
+
 // ML-DSA signature in randomized mode, filling the random bytes with
 // `BCM_rand_bytes`.
-bcm_status bssl::BCM_mldsa65_sign(
+bcm_status bssl::BCM_mldsa65_sign_with_matrix(
     uint8_t out_encoded_signature[MLDSA65_SIGNATURE_BYTES],
-    const MLDSA65_private_key *private_key, const uint8_t *msg, size_t msg_len,
-    const uint8_t *context, size_t context_len) {
+    const MLDSA65_private_key *private_key, const BCM_mldsa65_matrix *matrix,
+    const uint8_t *msg, size_t msg_len, const uint8_t *context,
+    size_t context_len) {
   BSSL_CHECK(context_len <= 255);
   uint8_t randomizer[BCM_MLDSA_SIGNATURE_RANDOMIZER_BYTES];
   BCM_rand_bytes(randomizer, sizeof(randomizer));
   CONSTTIME_SECRET(randomizer, sizeof(randomizer));
 
   const uint8_t context_prefix[2] = {0, static_cast<uint8_t>(context_len)};
-  return BCM_mldsa65_sign_internal(
-      out_encoded_signature, private_key, msg, msg_len, context_prefix,
-      sizeof(context_prefix), context, context_len, randomizer);
+  return bcm_as_approved_status(mldsa::mldsa_sign_internal(
+      out_encoded_signature, mldsa::private_key_from_external_65(private_key),
+      msg, msg_len, context_prefix, sizeof(context_prefix), context,
+      context_len, randomizer, mldsa::matrix_from_external_65(matrix)));
+}
+
+bcm_status bssl::BCM_mldsa65_sign(
+    uint8_t out_encoded_signature[MLDSA65_SIGNATURE_BYTES],
+    const MLDSA65_private_key *private_key, const uint8_t *msg, size_t msg_len,
+    const uint8_t *context, size_t context_len) {
+  return BCM_mldsa65_sign_with_matrix(out_encoded_signature, private_key,
+                                      /*matrix=*/nullptr, msg, msg_len, context,
+                                      context_len);
 }
 
 // ML-DSA pre-hashed API: initializing a pre-hashing context.
@@ -2866,15 +2939,25 @@ bcm_status bssl::BCM_mldsa65_verify_message_representative(
 }
 
 // FIPS 204, Algorithm 3 (`ML-DSA.Verify`).
-bcm_status bssl::BCM_mldsa65_verify(
-    const MLDSA65_public_key *public_key,
+bcm_status bssl::BCM_mldsa65_verify_with_matrix(
+    const MLDSA65_public_key *public_key, const BCM_mldsa65_matrix *matrix,
     const uint8_t signature[MLDSA65_SIGNATURE_BYTES], const uint8_t *msg,
     size_t msg_len, const uint8_t *context, size_t context_len) {
   BSSL_CHECK(context_len <= 255);
   const uint8_t context_prefix[2] = {0, static_cast<uint8_t>(context_len)};
-  return BCM_mldsa65_verify_internal(public_key, signature, msg, msg_len,
-                                     context_prefix, sizeof(context_prefix),
-                                     context, context_len);
+  return bcm_as_approved_status(mldsa::mldsa_verify_internal<6, 5>(
+      mldsa::public_key_from_external_65(public_key), signature, msg, msg_len,
+      context_prefix, sizeof(context_prefix), context, context_len,
+      mldsa::matrix_from_external_65(matrix)));
+}
+
+bcm_status bssl::BCM_mldsa65_verify(
+    const MLDSA65_public_key *public_key,
+    const uint8_t signature[MLDSA65_SIGNATURE_BYTES], const uint8_t *msg,
+    size_t msg_len, const uint8_t *context, size_t context_len) {
+  return BCM_mldsa65_verify_with_matrix(public_key, /*matrix=*/nullptr,
+                                        signature, msg, msg_len, context,
+                                        context_len);
 }
 
 bcm_status bssl::BCM_mldsa65_verify_internal(
@@ -3037,21 +3120,38 @@ bcm_status bssl::BCM_mldsa87_sign_mu_internal(
       msg_rep, randomizer));
 }
 
+void bssl::BCM_mldsa87_expand_matrix(BCM_mldsa87_matrix *out_matrix,
+                                     const MLDSA87_public_key *public_key) {
+  mldsa::matrix_expand(mldsa::matrix_from_external_87(out_matrix),
+                       mldsa::public_key_from_external_87(public_key)->rho);
+}
+
 // ML-DSA signature in randomized mode, filling the random bytes with
 // `BCM_rand_bytes`.
-bcm_status bssl::BCM_mldsa87_sign(
+bcm_status bssl::BCM_mldsa87_sign_with_matrix(
     uint8_t out_encoded_signature[MLDSA87_SIGNATURE_BYTES],
-    const MLDSA87_private_key *private_key, const uint8_t *msg, size_t msg_len,
-    const uint8_t *context, size_t context_len) {
+    const MLDSA87_private_key *private_key, const BCM_mldsa87_matrix *matrix,
+    const uint8_t *msg, size_t msg_len, const uint8_t *context,
+    size_t context_len) {
   BSSL_CHECK(context_len <= 255);
   uint8_t randomizer[BCM_MLDSA_SIGNATURE_RANDOMIZER_BYTES];
   BCM_rand_bytes(randomizer, sizeof(randomizer));
   CONSTTIME_SECRET(randomizer, sizeof(randomizer));
 
   const uint8_t context_prefix[2] = {0, static_cast<uint8_t>(context_len)};
-  return BCM_mldsa87_sign_internal(
-      out_encoded_signature, private_key, msg, msg_len, context_prefix,
-      sizeof(context_prefix), context, context_len, randomizer);
+  return bcm_as_approved_status(mldsa::mldsa_sign_internal(
+      out_encoded_signature, mldsa::private_key_from_external_87(private_key),
+      msg, msg_len, context_prefix, sizeof(context_prefix), context,
+      context_len, randomizer, mldsa::matrix_from_external_87(matrix)));
+}
+
+bcm_status bssl::BCM_mldsa87_sign(
+    uint8_t out_encoded_signature[MLDSA87_SIGNATURE_BYTES],
+    const MLDSA87_private_key *private_key, const uint8_t *msg, size_t msg_len,
+    const uint8_t *context, size_t context_len) {
+  return BCM_mldsa87_sign_with_matrix(out_encoded_signature, private_key,
+                                      /*matrix=*/nullptr, msg, msg_len, context,
+                                      context_len);
 }
 
 // ML-DSA pre-hashed API: initializing a pre-hashing context.
@@ -3106,16 +3206,26 @@ bcm_status bssl::BCM_mldsa87_verify_message_representative(
 }
 
 // FIPS 204, Algorithm 3 (`ML-DSA.Verify`).
+bcm_status bssl::BCM_mldsa87_verify_with_matrix(
+    const MLDSA87_public_key *public_key, const BCM_mldsa87_matrix *matrix,
+    const uint8_t signature[MLDSA87_SIGNATURE_BYTES], const uint8_t *msg,
+    size_t msg_len, const uint8_t *context, size_t context_len) {
+  BSSL_CHECK(context_len <= 255);
+  const uint8_t context_prefix[2] = {0, static_cast<uint8_t>(context_len)};
+  return bcm_as_approved_status(mldsa::mldsa_verify_internal<8, 7>(
+      mldsa::public_key_from_external_87(public_key), signature, msg, msg_len,
+      context_prefix, sizeof(context_prefix), context, context_len,
+      mldsa::matrix_from_external_87(matrix)));
+}
+
 bcm_status bssl::BCM_mldsa87_verify(const MLDSA87_public_key *public_key,
                                     const uint8_t *signature,
                                     const uint8_t *msg, size_t msg_len,
                                     const uint8_t *context,
                                     size_t context_len) {
-  BSSL_CHECK(context_len <= 255);
-  const uint8_t context_prefix[2] = {0, static_cast<uint8_t>(context_len)};
-  return BCM_mldsa87_verify_internal(public_key, signature, msg, msg_len,
-                                     context_prefix, sizeof(context_prefix),
-                                     context, context_len);
+  return BCM_mldsa87_verify_with_matrix(public_key, /*matrix=*/nullptr,
+                                        signature, msg, msg_len, context,
+                                        context_len);
 }
 
 bcm_status bssl::BCM_mldsa87_verify_internal(
@@ -3278,21 +3388,38 @@ bcm_status bssl::BCM_mldsa44_sign_mu_internal(
       msg_rep, randomizer));
 }
 
+void bssl::BCM_mldsa44_expand_matrix(BCM_mldsa44_matrix *out_matrix,
+                                     const MLDSA44_public_key *public_key) {
+  mldsa::matrix_expand(mldsa::matrix_from_external_44(out_matrix),
+                       mldsa::public_key_from_external_44(public_key)->rho);
+}
+
 // ML-DSA signature in randomized mode, filling the random bytes with
 // `BCM_rand_bytes`.
-bcm_status bssl::BCM_mldsa44_sign(
+bcm_status bssl::BCM_mldsa44_sign_with_matrix(
     uint8_t out_encoded_signature[MLDSA44_SIGNATURE_BYTES],
-    const MLDSA44_private_key *private_key, const uint8_t *msg, size_t msg_len,
-    const uint8_t *context, size_t context_len) {
+    const MLDSA44_private_key *private_key, const BCM_mldsa44_matrix *matrix,
+    const uint8_t *msg, size_t msg_len, const uint8_t *context,
+    size_t context_len) {
   BSSL_CHECK(context_len <= 255);
   uint8_t randomizer[BCM_MLDSA_SIGNATURE_RANDOMIZER_BYTES];
   BCM_rand_bytes(randomizer, sizeof(randomizer));
   CONSTTIME_SECRET(randomizer, sizeof(randomizer));
 
   const uint8_t context_prefix[2] = {0, static_cast<uint8_t>(context_len)};
-  return BCM_mldsa44_sign_internal(
-      out_encoded_signature, private_key, msg, msg_len, context_prefix,
-      sizeof(context_prefix), context, context_len, randomizer);
+  return bcm_as_approved_status(mldsa::mldsa_sign_internal(
+      out_encoded_signature, mldsa::private_key_from_external_44(private_key),
+      msg, msg_len, context_prefix, sizeof(context_prefix), context,
+      context_len, randomizer, mldsa::matrix_from_external_44(matrix)));
+}
+
+bcm_status bssl::BCM_mldsa44_sign(
+    uint8_t out_encoded_signature[MLDSA44_SIGNATURE_BYTES],
+    const MLDSA44_private_key *private_key, const uint8_t *msg, size_t msg_len,
+    const uint8_t *context, size_t context_len) {
+  return BCM_mldsa44_sign_with_matrix(out_encoded_signature, private_key,
+                                      /*matrix=*/nullptr, msg, msg_len, context,
+                                      context_len);
 }
 
 // ML-DSA pre-hashed API: initializing a pre-hashing context.
@@ -3347,16 +3474,26 @@ bcm_status bssl::BCM_mldsa44_verify_message_representative(
 }
 
 // FIPS 204, Algorithm 3 (`ML-DSA.Verify`).
+bcm_status bssl::BCM_mldsa44_verify_with_matrix(
+    const MLDSA44_public_key *public_key, const BCM_mldsa44_matrix *matrix,
+    const uint8_t signature[MLDSA44_SIGNATURE_BYTES], const uint8_t *msg,
+    size_t msg_len, const uint8_t *context, size_t context_len) {
+  BSSL_CHECK(context_len <= 255);
+  const uint8_t context_prefix[2] = {0, static_cast<uint8_t>(context_len)};
+  return bcm_as_approved_status(mldsa::mldsa_verify_internal<4, 4>(
+      mldsa::public_key_from_external_44(public_key), signature, msg, msg_len,
+      context_prefix, sizeof(context_prefix), context, context_len,
+      mldsa::matrix_from_external_44(matrix)));
+}
+
 bcm_status bssl::BCM_mldsa44_verify(const MLDSA44_public_key *public_key,
                                     const uint8_t *signature,
                                     const uint8_t *msg, size_t msg_len,
                                     const uint8_t *context,
                                     size_t context_len) {
-  BSSL_CHECK(context_len <= 255);
-  const uint8_t context_prefix[2] = {0, static_cast<uint8_t>(context_len)};
-  return BCM_mldsa44_verify_internal(public_key, signature, msg, msg_len,
-                                     context_prefix, sizeof(context_prefix),
-                                     context, context_len);
+  return BCM_mldsa44_verify_with_matrix(public_key, /*matrix=*/nullptr,
+                                        signature, msg, msg_len, context,
+                                        context_len);
 }
 
 bcm_status bssl::BCM_mldsa44_verify_internal(

@@ -268,6 +268,39 @@ OPENSSL_EXPORT bcm_status BCM_mldsa65_verify(
     const uint8_t signature[MLDSA65_SIGNATURE_BYTES], const uint8_t *msg,
     size_t msg_len, const uint8_t *context, size_t context_len);
 
+// TODO(crbug.com/598670655): Move `mldsa::matrix` to
+// `crypto/fipsmodule/mldsa/internal.h` and expose it directly.
+struct BCM_mldsa65_matrix {
+  static constexpr bool kAllowUniquePtr = true;
+  BCM_mldsa65_matrix() {}
+
+  alignas(uint32_t) uint8_t opaque[256 * 4 * 6 * 5];
+};
+
+// BCM_mldsa65_expand_matrix expands matrix A (in NTT form) from `public_key`
+// and writes it into `out_matrix`.
+OPENSSL_EXPORT void BCM_mldsa65_expand_matrix(
+    BCM_mldsa65_matrix *out_matrix, const MLDSA65_public_key *public_key);
+
+// BCM_mldsa65_sign_with_matrix behaves like `BCM_mldsa65_sign`, but uses
+// `matrix` if non-null instead of expanding matrix A from `private_key`.
+// `matrix`, if non-null, must have been expanded from `private_key`'s public
+// key via `BCM_mldsa65_expand_matrix`.
+OPENSSL_EXPORT bcm_status BCM_mldsa65_sign_with_matrix(
+    uint8_t out_encoded_signature[MLDSA65_SIGNATURE_BYTES],
+    const MLDSA65_private_key *private_key, const BCM_mldsa65_matrix *matrix,
+    const uint8_t *msg, size_t msg_len, const uint8_t *context,
+    size_t context_len);
+
+// BCM_mldsa65_verify_with_matrix behaves like `BCM_mldsa65_verify`, but uses
+// `matrix` if non-null instead of expanding matrix A from `public_key`.
+// `matrix`, if non-null, must have been expanded from `public_key` via
+// `BCM_mldsa65_expand_matrix`.
+OPENSSL_EXPORT bcm_status BCM_mldsa65_verify_with_matrix(
+    const MLDSA65_public_key *public_key, const BCM_mldsa65_matrix *matrix,
+    const uint8_t signature[MLDSA65_SIGNATURE_BYTES], const uint8_t *msg,
+    size_t msg_len, const uint8_t *context, size_t context_len);
+
 OPENSSL_EXPORT void BCM_mldsa65_prehash_init(
     MLDSA65_prehash *out_prehash_ctx, const MLDSA65_public_key *public_key,
     const uint8_t *context, size_t context_len);
@@ -386,6 +419,39 @@ BCM_mldsa87_verify(const MLDSA87_public_key *public_key,
                    const uint8_t *signature, const uint8_t *msg, size_t msg_len,
                    const uint8_t *context, size_t context_len);
 
+// TODO(crbug.com/598670655): Move `mldsa::matrix` to
+// `crypto/fipsmodule/mldsa/internal.h` and expose it directly.
+struct BCM_mldsa87_matrix {
+  static constexpr bool kAllowUniquePtr = true;
+  BCM_mldsa87_matrix() {}
+
+  alignas(uint32_t) uint8_t opaque[256 * 4 * 8 * 7];
+};
+
+// BCM_mldsa87_expand_matrix expands matrix A (in NTT form) from `public_key`
+// and writes it into `out_matrix`.
+OPENSSL_EXPORT void BCM_mldsa87_expand_matrix(
+    BCM_mldsa87_matrix *out_matrix, const MLDSA87_public_key *public_key);
+
+// BCM_mldsa87_sign_with_matrix behaves like `BCM_mldsa87_sign`, but uses
+// `matrix` if non-null instead of expanding matrix A from `private_key`.
+// `matrix`, if non-null, must have been expanded from `private_key`'s public
+// key via `BCM_mldsa87_expand_matrix`.
+OPENSSL_EXPORT bcm_status BCM_mldsa87_sign_with_matrix(
+    uint8_t out_encoded_signature[MLDSA87_SIGNATURE_BYTES],
+    const MLDSA87_private_key *private_key, const BCM_mldsa87_matrix *matrix,
+    const uint8_t *msg, size_t msg_len, const uint8_t *context,
+    size_t context_len);
+
+// BCM_mldsa87_verify_with_matrix behaves like `BCM_mldsa87_verify`, but uses
+// `matrix` if non-null instead of expanding matrix A from `public_key`.
+// `matrix`, if non-null, must have been expanded from `public_key` via
+// `BCM_mldsa87_expand_matrix`.
+OPENSSL_EXPORT bcm_status BCM_mldsa87_verify_with_matrix(
+    const MLDSA87_public_key *public_key, const BCM_mldsa87_matrix *matrix,
+    const uint8_t signature[MLDSA87_SIGNATURE_BYTES], const uint8_t *msg,
+    size_t msg_len, const uint8_t *context, size_t context_len);
+
 OPENSSL_EXPORT void BCM_mldsa87_prehash_init(
     MLDSA87_prehash *out_prehash_ctx, const MLDSA87_public_key *public_key,
     const uint8_t *context, size_t context_len);
@@ -502,6 +568,39 @@ OPENSSL_EXPORT bcm_status
 BCM_mldsa44_verify(const MLDSA44_public_key *public_key,
                    const uint8_t *signature, const uint8_t *msg, size_t msg_len,
                    const uint8_t *context, size_t context_len);
+
+// TODO(crbug.com/598670655): Move `mldsa::matrix` to
+// `crypto/fipsmodule/mldsa/internal.h` and expose it directly.
+struct BCM_mldsa44_matrix {
+  static constexpr bool kAllowUniquePtr = true;
+  BCM_mldsa44_matrix() {}
+
+  alignas(uint32_t) uint8_t opaque[256 * 4 * 4 * 4];
+};
+
+// BCM_mldsa44_expand_matrix expands matrix A (in NTT form) from `public_key`
+// and writes it into `out_matrix`.
+OPENSSL_EXPORT void BCM_mldsa44_expand_matrix(
+    BCM_mldsa44_matrix *out_matrix, const MLDSA44_public_key *public_key);
+
+// BCM_mldsa44_sign_with_matrix behaves like `BCM_mldsa44_sign`, but uses
+// `matrix` if non-null instead of expanding matrix A from `private_key`.
+// `matrix`, if non-null, must have been expanded from `private_key`'s public
+// key via `BCM_mldsa44_expand_matrix`.
+OPENSSL_EXPORT bcm_status BCM_mldsa44_sign_with_matrix(
+    uint8_t out_encoded_signature[MLDSA44_SIGNATURE_BYTES],
+    const MLDSA44_private_key *private_key, const BCM_mldsa44_matrix *matrix,
+    const uint8_t *msg, size_t msg_len, const uint8_t *context,
+    size_t context_len);
+
+// BCM_mldsa44_verify_with_matrix behaves like `BCM_mldsa44_verify`, but uses
+// `matrix` if non-null instead of expanding matrix A from `public_key`.
+// `matrix`, if non-null, must have been expanded from `public_key` via
+// `BCM_mldsa44_expand_matrix`.
+OPENSSL_EXPORT bcm_status BCM_mldsa44_verify_with_matrix(
+    const MLDSA44_public_key *public_key, const BCM_mldsa44_matrix *matrix,
+    const uint8_t signature[MLDSA44_SIGNATURE_BYTES], const uint8_t *msg,
+    size_t msg_len, const uint8_t *context, size_t context_len);
 
 OPENSSL_EXPORT void BCM_mldsa44_prehash_init(
     MLDSA44_prehash *out_prehash_ctx, const MLDSA44_public_key *public_key,

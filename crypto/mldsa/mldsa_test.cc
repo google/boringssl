@@ -50,6 +50,7 @@ namespace {
   struct MLDSA##kl##Traits {                                                \
     using PublicKey = MLDSA##kl##_public_key;                               \
     using PrivateKey = MLDSA##kl##_private_key;                             \
+    using Matrix = BCM_mldsa##kl##_matrix;                                  \
     using Prehash = MLDSA##kl##_prehash;                                    \
                                                                             \
     static constexpr size_t kPublicKeyBytes = MLDSA##kl##_PUBLIC_KEY_BYTES; \
@@ -60,7 +61,9 @@ namespace {
     TRAIT_METHOD(GenerateKey, MLDSA##kl##_generate_key)                     \
     TRAIT_METHOD(GenerateKeyExternalEntropy,                                \
                  BCM_mldsa##kl##_generate_key_external_entropy)             \
+    TRAIT_METHOD(ExpandMatrix, BCM_mldsa##kl##_expand_matrix)               \
     TRAIT_METHOD(Sign, MLDSA##kl##_sign)                                    \
+    TRAIT_METHOD(SignWithMatrix, BCM_mldsa##kl##_sign_with_matrix)          \
     TRAIT_METHOD(SignInternal, BCM_mldsa##kl##_sign_internal)               \
     TRAIT_METHOD(SignMuInternal, BCM_mldsa##kl##_sign_mu_internal)          \
                                                                             \
@@ -68,6 +71,7 @@ namespace {
     TRAIT_METHOD(ParsePublicKey, MLDSA##kl##_parse_public_key)              \
     TRAIT_METHOD(MarshalPublicKey, MLDSA##kl##_marshal_public_key)          \
     TRAIT_METHOD(Verify, MLDSA##kl##_verify)                                \
+    TRAIT_METHOD(VerifyWithMatrix, BCM_mldsa##kl##_verify_with_matrix)      \
     TRAIT_METHOD(VerifyInternal, BCM_mldsa##kl##_verify_internal)           \
     TRAIT_METHOD(VerifyMu, MLDSA##kl##_verify_message_representative)       \
                                                                             \
@@ -358,6 +362,66 @@ TEST(MLDSATest, PublicKeyRoundTrip) {
   TestPublicKeyRoundTrip<MLDSA44Traits>();
   TestPublicKeyRoundTrip<MLDSA65Traits>();
   TestPublicKeyRoundTrip<MLDSA87Traits>();
+}
+
+template <typename Traits>
+void TestPrecomputedMatrix() {
+  std::vector<uint8_t> encoded_pub(Traits::kPublicKeyBytes);
+  auto priv = std::make_unique<typename Traits::PrivateKey>();
+  uint8_t seed[MLDSA_SEED_BYTES];
+  ASSERT_TRUE(Traits::GenerateKey(encoded_pub.data(), seed, priv.get()));
+
+  auto pub = std::make_unique<typename Traits::PublicKey>();
+  ASSERT_TRUE(Traits::PublicFromPrivate(pub.get(), priv.get()));
+
+  auto matrix = std::make_unique<typename Traits::Matrix>();
+  Traits::ExpandMatrix(matrix.get(), pub.get());
+
+  static const uint8_t kMsg[] = {1, 2, 3, 4};
+  static const uint8_t kOtherMsg[] = {1, 2, 3, 5};
+  static const uint8_t kContext[] = {'c', 't', 'x'};
+
+  for (Span<const uint8_t> ctx :
+       {Span<const uint8_t>(), Span<const uint8_t>(kContext)}) {
+    // Sign with precomputed matrix and verify both with and without it.
+    std::vector<uint8_t> sig_precomp(Traits::kSignatureBytes);
+    ASSERT_TRUE(bcm_success(
+        Traits::SignWithMatrix(sig_precomp.data(), priv.get(), matrix.get(),
+                               kMsg, sizeof(kMsg), ctx.data(), ctx.size())));
+    EXPECT_TRUE(bcm_success(
+        Traits::VerifyWithMatrix(pub.get(), matrix.get(), sig_precomp.data(),
+                                 kMsg, sizeof(kMsg), ctx.data(), ctx.size())));
+    EXPECT_TRUE(bcm_success(Traits::VerifyWithMatrix(
+        pub.get(), /*matrix=*/nullptr, sig_precomp.data(), kMsg, sizeof(kMsg),
+        ctx.data(), ctx.size())));
+    EXPECT_EQ(Traits::Verify(pub.get(), sig_precomp.data(), sig_precomp.size(),
+                             kMsg, sizeof(kMsg), ctx.data(), ctx.size()),
+              1);
+
+    // Sign without precomputed matrix and verify with it.
+    std::vector<uint8_t> sig_plain(Traits::kSignatureBytes);
+    ASSERT_TRUE(bcm_success(
+        Traits::SignWithMatrix(sig_plain.data(), priv.get(), /*matrix=*/nullptr,
+                               kMsg, sizeof(kMsg), ctx.data(), ctx.size())));
+    EXPECT_TRUE(bcm_success(
+        Traits::VerifyWithMatrix(pub.get(), matrix.get(), sig_plain.data(),
+                                 kMsg, sizeof(kMsg), ctx.data(), ctx.size())));
+
+    // Wrong message and tampered signature must fail with precomputed matrix.
+    EXPECT_FALSE(bcm_success(Traits::VerifyWithMatrix(
+        pub.get(), matrix.get(), sig_precomp.data(), kOtherMsg,
+        sizeof(kOtherMsg), ctx.data(), ctx.size())));
+    sig_precomp[0] ^= 0x01;
+    EXPECT_FALSE(bcm_success(
+        Traits::VerifyWithMatrix(pub.get(), matrix.get(), sig_precomp.data(),
+                                 kMsg, sizeof(kMsg), ctx.data(), ctx.size())));
+  }
+}
+
+TEST(MLDSATest, PrecomputedMatrix) {
+  TestPrecomputedMatrix<MLDSA44Traits>();
+  TestPrecomputedMatrix<MLDSA65Traits>();
+  TestPrecomputedMatrix<MLDSA87Traits>();
 }
 
 TEST(MLDSATest, InvalidPublicKeyEncodingLength) {
