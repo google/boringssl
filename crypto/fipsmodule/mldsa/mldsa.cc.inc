@@ -680,9 +680,9 @@ inline void scalar_power2_round(scalar *s1, scalar *s0, const scalar *s) {
   }
 }
 
-inline void scalar_scale_power2_round(scalar *out, const scalar *in) {
+inline void scalar_scale_power2_round(scalar *s) {
   for (int i = 0; i < kDegree; i++) {
-    scale_power2_round(&out->c[i], in->c[i]);
+    scale_power2_round(&s->c[i], s->c[i]);
   }
 }
 
@@ -725,9 +725,9 @@ inline void vector_power2_round(vector<X> *t1, vector<X> *t0,
 }
 
 template <int X>
-inline void vector_scale_power2_round(vector<X> *out, const vector<X> *in) {
+inline void vector_scale_power2_round(vector<X> *a) {
   for (int i = 0; i < X; i++) {
-    scalar_scale_power2_round(&out->v[i], &in->v[i]);
+    scalar_scale_power2_round(&a->v[i]);
   }
 }
 
@@ -1803,7 +1803,8 @@ inline int hint_bit_unpack(vector<K> *h, const uint8_t in[omega<K>() + K]) {
 template <int K>
 struct public_key {
   uint8_t rho[kRhoBytes];
-  vector<K> t1;
+  // Stored as NTT(2^13 * t1).
+  vector<K> t1_ntt;
   // Pre-cached value(s).
   uint8_t public_key_hash[kTrBytes];
 };
@@ -1835,7 +1836,19 @@ inline int mldsa_marshal_public_key(CBB *out, const public_key<K> *pub) {
   if (!CBB_add_space(out, &vectork_output, 320 * K)) {
     return 0;
   }
-  vector_encode<10>(vectork_output, &pub->t1);
+  // Undo NTT one scalar at a time to bound stack usage.
+  for (int i = 0; i < K; i++) {
+    scalar t1 = pub->t1_ntt.v[i];
+    scalar_inverse_ntt_montgomery(&t1);
+    // `scalar_inverse_ntt_montgomery` adds an extra factor of R, which we must
+    // cancel with a Montgomery reduction, then undo the 2^13 scaling.
+    for (int j = 0; j < kDegree; j++) {
+      uint32_t c = reduce_montgomery(t1.c[j]);
+      declassify_assert((c & ((1u << kDroppedBits) - 1)) == 0);
+      t1.c[j] = c >> kDroppedBits;
+    }
+    scalar_encode<10>(vectork_output + i * 320, &t1);
+  }
 
   return 1;
 }
@@ -1853,7 +1866,9 @@ inline int mldsa_parse_public_key(public_key<K> *pub, CBS *in) {
   if (!CBS_get_bytes(in, &t1_bytes, 320 * K) || CBS_len(in) != 0) {
     return 0;
   }
-  vector_decode<10>(&pub->t1, CBS_data(&t1_bytes));
+  vector_decode<10>(&pub->t1_ntt, CBS_data(&t1_bytes));
+  vector_scale_power2_round(&pub->t1_ntt);
+  vector_ntt(&pub->t1_ntt);
 
   // Compute pre-cached values.
   BORINGSSL_keccak(pub->public_key_hash, sizeof(pub->public_key_hash),
@@ -2011,19 +2026,27 @@ inline int mldsa_finish_keygen(
   vector_add(&values->t, &values->t, &priv->s2_ntt);
   vector_ntt(&priv->s2_ntt);
 
-  // Step 6-7. We store t0 in NTT form.
-  vector_power2_round(&priv->pub.t1, &priv->t0_ntt, &values->t);
+  // Step 6-7. We store t0 and 2^13 * t1 in NTT form.
+  vector_power2_round(&priv->pub.t1_ntt, &priv->t0_ntt, &values->t);
   vector_ntt(&priv->t0_ntt);
   // t1 is public.
-  CONSTTIME_DECLASSIFY(&priv->pub.t1, sizeof(priv->pub.t1));
+  CONSTTIME_DECLASSIFY(&priv->pub.t1_ntt, sizeof(priv->pub.t1_ntt));
 
-  // Step 8.
+  // Step 8. Encode the public key before converting `t1_ntt` to NTT form so
+  // keygen can avoid using `mldsa_marshal_public_key` (which must ordinarily
+  // invert the NTT to recover t1).
   CBB cbb;
   CBB_init_fixed(&cbb, out_encoded_public_key, public_key_bytes<K>());
-  if (!mldsa_marshal_public_key(&cbb, &priv->pub)) {
+  uint8_t *vectork_output;
+  if (!CBB_add_bytes(&cbb, priv->pub.rho, sizeof(priv->pub.rho)) ||
+      !CBB_add_space(&cbb, &vectork_output, 320 * K)) {
     return 0;
   }
+  vector_encode<10>(vectork_output, &priv->pub.t1_ntt);
   assert(CBB_len(&cbb) == public_key_bytes<K>());
+
+  vector_scale_power2_round(&priv->pub.t1_ntt);
+  vector_ntt(&priv->pub.t1_ntt);
 
   // Step 9-11.
   BORINGSSL_keccak(priv->pub.public_key_hash, sizeof(priv->pub.public_key_hash),
@@ -2322,10 +2345,7 @@ inline int mldsa_verify_mu_no_self_test(
 
   matrix_mult_montgomery(&values->az_ntt, &values->a_ntt, &values->z_ntt);
 
-  vector_scale_power2_round(&values->ct1_ntt, &pub->t1);
-  vector_ntt(&values->ct1_ntt);
-
-  vector_mult_scalar_montgomery(&values->ct1_ntt, &values->ct1_ntt, &c_ntt);
+  vector_mult_scalar_montgomery(&values->ct1_ntt, &pub->t1_ntt, &c_ntt);
 
   vector<K> *const w1 = &values->az_ntt;
   vector_sub(w1, &values->az_ntt, &values->ct1_ntt);

@@ -319,6 +319,47 @@ TEST(MLDSATest, PublicFromPrivateIsConsistent) {
   EXPECT_EQ(Bytes(encoded_public_key2), Bytes(encoded_public_key));
 }
 
+template <typename Traits>
+void TestPublicKeyRoundTrip() {
+  std::vector<uint8_t> encoded(Traits::kPublicKeyBytes);
+  auto priv = std::make_unique<typename Traits::PrivateKey>();
+  uint8_t seed[MLDSA_SEED_BYTES];
+  ASSERT_TRUE(Traits::GenerateKey(encoded.data(), seed, priv.get()));
+
+  auto pub = std::make_unique<typename Traits::PublicKey>();
+  ASSERT_TRUE(Traits::PublicFromPrivate(pub.get(), priv.get()));
+
+  std::vector<uint8_t> marshaled(Traits::kPublicKeyBytes);
+  CBB cbb;
+  CBB_init_fixed(&cbb, marshaled.data(), marshaled.size());
+  ASSERT_TRUE(Traits::MarshalPublicKey(&cbb, pub.get()));
+  EXPECT_EQ(Bytes(marshaled), Bytes(encoded));
+
+  // Verify ParsePublicKey -> MarshalPublicKey round-trips for a generated key
+  // and for boundary t1 encodings (all-zero, all-max 1023, and alternating).
+  const std::vector<std::vector<uint8_t>> inputs = {
+      encoded,
+      std::vector<uint8_t>(Traits::kPublicKeyBytes, 0x00),
+      std::vector<uint8_t>(Traits::kPublicKeyBytes, 0xff),
+      std::vector<uint8_t>(Traits::kPublicKeyBytes, 0xaa),
+      std::vector<uint8_t>(Traits::kPublicKeyBytes, 0x55),
+  };
+  for (const auto &input : inputs) {
+    CBS cbs(input);
+    auto parsed = std::make_unique<typename Traits::PublicKey>();
+    ASSERT_TRUE(Traits::ParsePublicKey(parsed.get(), &cbs));
+    CBB_init_fixed(&cbb, marshaled.data(), marshaled.size());
+    ASSERT_TRUE(Traits::MarshalPublicKey(&cbb, parsed.get()));
+    EXPECT_EQ(Bytes(marshaled), Bytes(input));
+  }
+}
+
+TEST(MLDSATest, PublicKeyRoundTrip) {
+  TestPublicKeyRoundTrip<MLDSA44Traits>();
+  TestPublicKeyRoundTrip<MLDSA65Traits>();
+  TestPublicKeyRoundTrip<MLDSA87Traits>();
+}
+
 TEST(MLDSATest, InvalidPublicKeyEncodingLength) {
   // Encode a public key with a trailing 0 at the end.
   std::vector<uint8_t> encoded_public_key(MLDSA65_PUBLIC_KEY_BYTES + 1);
