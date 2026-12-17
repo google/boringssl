@@ -99,9 +99,10 @@ void BM_SpeedMLDSAVerify(benchmark::State &state, const EVP_PKEY_ALG *alg) {
       !EVP_DigestSign(sign_ctx.get(), sig, &sig_len, message.data(),
                       message.size())) {
     state.SkipWithError("Error generating ML-DSA signature.");
+    return;
   }
   UniquePtr<EVP_PKEY> pub(EVP_PKEY_copy_public(priv.get()));
-  if (priv == nullptr) {
+  if (pub == nullptr) {
     state.SkipWithError("Error copying public key.");
     return;
   }
@@ -109,7 +110,7 @@ void BM_SpeedMLDSAVerify(benchmark::State &state, const EVP_PKEY_ALG *alg) {
   for (auto _ : state) {
     ScopedEVP_MD_CTX verify_ctx;
     if (!EVP_DigestVerifyInit(verify_ctx.get(), nullptr, nullptr, nullptr,
-                              priv.get()) ||
+                              pub.get()) ||
         !EVP_DigestVerify(verify_ctx.get(), sig, sig_len, message.data(),
                           message.size())) {
       state.SkipWithError("Error verifying ML-DSA signature.");
@@ -134,10 +135,11 @@ void BM_SpeedMLDSAVerifyBadSignature(benchmark::State &state,
       !EVP_DigestSign(sign_ctx.get(), sig, &sig_len, message.data(),
                       message.size())) {
     state.SkipWithError("Error generating ML-DSA signature.");
+    return;
   }
   sig[42] ^= 0x42;
   UniquePtr<EVP_PKEY> pub(EVP_PKEY_copy_public(priv.get()));
-  if (priv == nullptr) {
+  if (pub == nullptr) {
     state.SkipWithError("Error copying public key.");
     return;
   }
@@ -145,7 +147,7 @@ void BM_SpeedMLDSAVerifyBadSignature(benchmark::State &state,
   for (auto _ : state) {
     ScopedEVP_MD_CTX verify_ctx;
     if (!EVP_DigestVerifyInit(verify_ctx.get(), nullptr, nullptr, nullptr,
-                              priv.get())) {
+                              pub.get())) {
       state.SkipWithError("EVP_DigestVerifyInit failed.");
       return;
     }
