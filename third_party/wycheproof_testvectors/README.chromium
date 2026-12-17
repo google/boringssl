@@ -1,0 +1,19 @@
+Name: Project Wycheproof
+Short Name: wycheproof
+URL: https://github.com/C2SP/wycheproof
+Version: N/A
+Revision: 65ca494727a52944c204441c860b039e6786b99b
+Date: 2026-11-23
+Update Mechanism: Static (https://crbug.com/598015906)
+License: Apache-2.0
+License File: LICENSE
+Security Critical: no
+Shipped: no
+
+Description:
+Project Wycheproof tests crypto libraries against known attacks. This is a copy
+of only the test vectors, adapted for BoringSSL. See METADATA.
+
+Local Modifications:
+Only the testvectors_v1 directory is checked in. The .txt files are generated
+by util/convert_wycheproof/convert_wycheproof.go.
