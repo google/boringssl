@@ -358,6 +358,7 @@ const Flag<TestConfig> *FindFlag(const char *name) {
                  &TestConfig::reject_unusable_ech_config),
         Base64VectorFlag("-ech-server-config", &TestConfig::ech_server_configs),
         Base64VectorFlag("-ech-server-key", &TestConfig::ech_server_keys),
+        IntVectorFlag("-ech-server-kem", &TestConfig::ech_server_kems),
         IntVectorFlag("-ech-is-retry-config", &TestConfig::ech_is_retry_config),
         BoolFlag("-expect-ech-accept", &TestConfig::expect_ech_accept),
         StringFlag("-expect-ech-name-override",
@@ -2482,10 +2483,12 @@ bssl::UniquePtr<SSL> TestConfig::NewSSL(
     return nullptr;
   }
   if (ech_server_configs.size() != ech_server_keys.size() ||
-      ech_server_configs.size() != ech_is_retry_config.size()) {
+      ech_server_configs.size() != ech_is_retry_config.size() ||
+      (!ech_server_kems.empty() &&
+       ech_server_configs.size() != ech_server_kems.size())) {
     fprintf(stderr,
-            "-ech-server-config, -ech-server-key, and -ech-is-retry-config "
-            "flags must match.\n");
+            "-ech-server-config, -ech-server-key, -ech-is-retry-config, and "
+            "(if set) -ech-server-kem flags must match.\n");
     return nullptr;
   }
   if (!ech_server_configs.empty()) {
@@ -2496,10 +2499,25 @@ bssl::UniquePtr<SSL> TestConfig::NewSSL(
     for (size_t i = 0; i < ech_server_configs.size(); i++) {
       bssl::Span<const uint8_t> ech_config = ech_server_configs[i];
       bssl::Span<const uint8_t> ech_private_key = ech_server_keys[i];
+      const uint16_t kem_id = ech_server_kems.empty()
+                                  ? EVP_HPKE_DHKEM_X25519_HKDF_SHA256
+                                  : ech_server_kems[i];
       const int is_retry_config = ech_is_retry_config[i];
+      const EVP_HPKE_KEM *kem = nullptr;
+      switch (kem_id) {
+        case EVP_HPKE_DHKEM_X25519_HKDF_SHA256:
+          kem = EVP_hpke_x25519_hkdf_sha256();
+          break;
+        case EVP_HPKE_DHKEM_P384_HKDF_SHA384:
+          kem = EVP_hpke_p384_hkdf_sha384();
+          break;
+        default:
+          fprintf(stderr, "Unsupported ECH KEM: %u.\n", kem_id);
+          return nullptr;
+      }
       bssl::ScopedEVP_HPKE_KEY key;
-      if (!EVP_HPKE_KEY_init(key.get(), EVP_hpke_x25519_hkdf_sha256(),
-                             ech_private_key.data(), ech_private_key.size()) ||
+      if (!EVP_HPKE_KEY_init(key.get(), kem, ech_private_key.data(),
+                             ech_private_key.size()) ||
           !SSL_ECH_KEYS_add(keys.get(), is_retry_config, ech_config.data(),
                             ech_config.size(), key.get())) {
         return nullptr;

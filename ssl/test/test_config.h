@@ -86,6 +86,7 @@ struct TestConfig {
   bool reject_unusable_ech_config = false;
   std::vector<std::vector<uint8_t>> ech_server_configs;
   std::vector<std::vector<uint8_t>> ech_server_keys;
+  std::vector<uint16_t> ech_server_kems;
   std::vector<int> ech_is_retry_config;
   bool expect_ech_accept = false;
   std::string expect_ech_name_override;

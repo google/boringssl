@@ -62,6 +62,11 @@ static const struct argument kArguments[] = {
         "padding.",
     },
     {
+        "-kem",
+        kOptionalArgument,
+        "The HPKE KEM to use: x25519 (default) or p384.",
+    },
+    {
         "",
         kOptionalArgument,
         "",
@@ -89,11 +94,23 @@ bool GenerateECH(const std::vector<std::string> &args) {
     return false;
   }
 
+  const EVP_HPKE_KEM *kem = EVP_hpke_x25519_hkdf_sha256();
+  if (auto it = args_map.find("-kem"); it != args_map.end()) {
+    if (it->second == "x25519") {
+      kem = EVP_hpke_x25519_hkdf_sha256();
+    } else if (it->second == "p384") {
+      kem = EVP_hpke_p384_hkdf_sha384();
+    } else {
+      fprintf(stderr, "Unknown KEM: '%s'\n", it->second.c_str());
+      return false;
+    }
+  }
+
   bssl::ScopedEVP_HPKE_KEY key;
   uint8_t public_key[EVP_HPKE_MAX_PUBLIC_KEY_LENGTH];
   uint8_t private_key[EVP_HPKE_MAX_PRIVATE_KEY_LENGTH];
   size_t public_key_len, private_key_len;
-  if (!EVP_HPKE_KEY_generate(key.get(), EVP_hpke_x25519_hkdf_sha256()) ||
+  if (!EVP_HPKE_KEY_generate(key.get(), kem) ||
       !EVP_HPKE_KEY_public_key(key.get(), public_key, &public_key_len,
                                sizeof(public_key)) ||
       !EVP_HPKE_KEY_private_key(key.get(), private_key, &private_key_len,

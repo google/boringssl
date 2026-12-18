@@ -14,6 +14,7 @@
 
 #include <openssl/base.h>
 
+#include <openssl/bytestring.h>
 #include <openssl/digest.h>
 #include <openssl/err.h>
 #include <openssl/evp.h>
@@ -165,6 +166,27 @@ static bool LoadOCSPResponse(SSL_CTX *ctx, const char *filename) {
   }
 
   return true;
+}
+
+static const EVP_HPKE_KEM *ParseECHConfigKEM(
+    bssl::Span<const uint8_t> ech_config) {
+  CBS cbs(ech_config), contents;
+  uint16_t version, kem_id;
+  uint8_t config_id;
+  if (!CBS_get_u16(&cbs, &version) ||
+      version != TLSEXT_TYPE_encrypted_client_hello ||
+      !CBS_get_u16_length_prefixed(&cbs, &contents) || CBS_len(&cbs) != 0 ||
+      !CBS_get_u8(&contents, &config_id) || !CBS_get_u16(&contents, &kem_id)) {
+    return nullptr;
+  }
+  switch (kem_id) {
+    case EVP_HPKE_DHKEM_X25519_HKDF_SHA256:
+      return EVP_hpke_x25519_hkdf_sha256();
+    case EVP_HPKE_DHKEM_P384_HKDF_SHA384:
+      return EVP_hpke_p384_hkdf_sha384();
+    default:
+      return nullptr;
+  }
 }
 
 static bssl::UniquePtr<EVP_PKEY> MakeKeyPairForSelfSignedCert() {
@@ -403,11 +425,16 @@ bool Server(const std::vector<std::string> &args) {
       return false;
     }
 
+    const EVP_HPKE_KEM *kem = ParseECHConfigKEM(ech_config);
+    if (kem == nullptr) {
+      fprintf(stderr, "Error parsing KEM from ECHConfig\n");
+      return false;
+    }
+
     bssl::UniquePtr<SSL_ECH_KEYS> keys(SSL_ECH_KEYS_new());
     bssl::ScopedEVP_HPKE_KEY key;
     if (!keys ||
-        !EVP_HPKE_KEY_init(key.get(), EVP_hpke_x25519_hkdf_sha256(),
-                           ech_key.data(), ech_key.size()) ||
+        !EVP_HPKE_KEY_init(key.get(), kem, ech_key.data(), ech_key.size()) ||
         !SSL_ECH_KEYS_add(keys.get(),
                           /*is_retry_config=*/1, ech_config.data(),
                           ech_config.size(), key.get()) ||

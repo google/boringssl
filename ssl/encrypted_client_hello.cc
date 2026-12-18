@@ -40,6 +40,21 @@ BSSL_NAMESPACE_BEGIN
 static constexpr uint16_t kECHConfigVersion =
     TLSEXT_TYPE_encrypted_client_hello;
 
+static const decltype(&EVP_hpke_x25519_hkdf_sha256) kSupportedKEMs[] = {
+    &EVP_hpke_x25519_hkdf_sha256,
+    &EVP_hpke_p384_hkdf_sha384,
+};
+
+static const EVP_HPKE_KEM *get_ech_kem(uint16_t kem_id) {
+  for (const auto kem_func : kSupportedKEMs) {
+    const EVP_HPKE_KEM *kem = kem_func();
+    if (kem_id == EVP_HPKE_KEM_id(kem)) {
+      return kem;
+    }
+  }
+  return nullptr;
+}
+
 static const decltype(&EVP_hpke_aes_128_gcm) kSupportedAEADs[] = {
     &EVP_hpke_aes_128_gcm,
     &EVP_hpke_aes_256_gcm,
@@ -678,11 +693,10 @@ bool ssl_select_ech_config(SSL_HANDSHAKE *hs, Span<uint8_t> out_enc,
                             /*all_extensions_mandatory=*/false)) {
         return false;
       }
-      const EVP_HPKE_KEM *kem = EVP_hpke_x25519_hkdf_sha256();
+      const EVP_HPKE_KEM *kem = get_ech_kem(ech_config.kem_id);
       const EVP_HPKE_KDF *kdf;
       const EVP_HPKE_AEAD *aead;
-      if (supported &&  //
-          ech_config.kem_id == EVP_HPKE_DHKEM_X25519_HKDF_SHA256 &&
+      if (supported && kem != nullptr &&
           select_ech_cipher_suite(&kdf, &aead, ech_config.cipher_suites)) {
         ScopedCBB info;
         static const uint8_t kInfoLabel[] = "tls ech";  // includes trailing NUL

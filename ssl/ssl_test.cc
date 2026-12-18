@@ -2629,6 +2629,29 @@ TEST(SSLTest, ECHKeyConsistency) {
                                 key.get()));
   EXPECT_TRUE(ErrorsAreAndClear(
       {{ERR_LIB_SSL, SSL_R_ECH_SERVER_CONFIG_AND_PRIVATE_KEY_MISMATCH}}));
+
+  // Repeat with a P-384 key: matching config succeeds, while cross-KEM
+  // mismatches are rejected.
+  bssl::ScopedEVP_HPKE_KEY p384_key;
+  ASSERT_TRUE(
+      EVP_HPKE_KEY_generate(p384_key.get(), EVP_hpke_p384_hkdf_sha384()));
+  ECHConfigParams p384_params;
+  p384_params.key = p384_key.get();
+  ASSERT_TRUE(MakeECHConfig(&ech_config, p384_params));
+  EXPECT_TRUE(SSL_ECH_KEYS_add(keys.get(), /*is_retry_config=*/1,
+                               ech_config.data(), ech_config.size(),
+                               p384_key.get()));
+  EXPECT_FALSE(SSL_ECH_KEYS_add(keys.get(), /*is_retry_config=*/1,
+                                ech_config.data(), ech_config.size(),
+                                key.get()));
+  EXPECT_TRUE(ErrorsAreAndClear(
+      {{ERR_LIB_SSL, SSL_R_ECH_SERVER_CONFIG_AND_PRIVATE_KEY_MISMATCH}}));
+  ASSERT_TRUE(MakeECHConfig(&ech_config, params));
+  EXPECT_FALSE(SSL_ECH_KEYS_add(keys.get(), /*is_retry_config=*/1,
+                                ech_config.data(), ech_config.size(),
+                                p384_key.get()));
+  EXPECT_TRUE(ErrorsAreAndClear(
+      {{ERR_LIB_SSL, SSL_R_ECH_SERVER_CONFIG_AND_PRIVATE_KEY_MISMATCH}}));
 }
 
 // Test that `SSL_CTX_set1_ech_keys` fails when the config list
@@ -2691,6 +2714,22 @@ TEST(SSLTest, UnsupportedECHConfig) {
                                 key.get()));
   EXPECT_TRUE(
       ErrorsAreAndClear({{ERR_LIB_SSL, SSL_R_UNSUPPORTED_ECH_SERVER_CONFIG}}));
+
+  // HKDF-SHA384 remains rejected even for DHKEM(P-384, HKDF-SHA384).
+  bssl::ScopedEVP_HPKE_KEY p384_key;
+  ASSERT_TRUE(
+      EVP_HPKE_KEY_generate(p384_key.get(), EVP_hpke_p384_hkdf_sha384()));
+  ECHConfigParams p384_unsupported_kdf;
+  p384_unsupported_kdf.key = p384_key.get();
+  p384_unsupported_kdf.cipher_suites = {EVP_HPKE_HKDF_SHA384,
+                                        EVP_HPKE_AES_256_GCM};
+  ASSERT_TRUE(MakeECHConfig(&ech_config, p384_unsupported_kdf));
+  EXPECT_FALSE(SSL_ECH_KEYS_add(keys.get(), /*is_retry_config=*/1,
+                                ech_config.data(), ech_config.size(),
+                                p384_key.get()));
+  EXPECT_TRUE(
+      ErrorsAreAndClear({{ERR_LIB_SSL, SSL_R_UNSUPPORTED_ECH_SERVER_CONFIG}}));
+
   ECHConfigParams unsupported_aead;
   unsupported_aead.key = key.get();
   unsupported_aead.cipher_suites = {EVP_HPKE_HKDF_SHA256, 0xffff};
