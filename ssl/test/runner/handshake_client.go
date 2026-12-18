@@ -10,6 +10,7 @@ import (
 	"crypto/ecdsa"
 	"crypto/ed25519"
 	"crypto/elliptic"
+	"crypto/hpke"
 	"crypto/mldsa"
 	"crypto/rsa"
 	"crypto/subtle"
@@ -22,7 +23,6 @@ import (
 	"slices"
 	"time"
 
-	"boringssl.googlesource.com/boringssl.git/ssl/test/runner/hpke"
 	"boringssl.googlesource.com/boringssl.git/ssl/test/runner/spake2plus"
 	"golang.org/x/crypto/cryptobyte"
 )
@@ -34,7 +34,8 @@ type clientHandshakeState struct {
 	serverHello    *serverHelloMsg
 	hello          *clientHelloMsg
 	innerHello     *clientHelloMsg
-	echHPKEContext *hpke.Context
+	echHPKESender  *hpke.Sender
+	echCipherSuite HPKECipherSuite
 	suite          *cipherSuite
 	finishedHash   finishedHash
 	keyShares      map[CurveID]kemImplementation
@@ -182,7 +183,8 @@ func (c *Conn) clientHandshake() error {
 	var err error
 	var earlyHello *clientHelloMsg
 	if c.config.ClientECHConfig != nil {
-		if c.config.ClientECHConfig.KEM != hpke.X25519WithHKDFSHA256 {
+		kem, err := hpke.NewKEM(c.config.ClientECHConfig.KEM)
+		if err != nil {
 			return errors.New("tls: unsupported KEM type in ECHConfig")
 		}
 
@@ -191,14 +193,24 @@ func (c *Conn) clientHandshake() error {
 			return errors.New("tls: did not find compatible cipher suite in ECHConfig")
 		}
 
+		pubKey, err := kem.NewPublicKey(c.config.ClientECHConfig.PublicKey)
+		if err != nil {
+			return errors.New("tls: ech: invalid public key in ECHConfig")
+		}
+		kdf, aead, err := newHPKECipherSuite(echCipherSuite)
+		if err != nil {
+			return errors.New("tls: ech: failed to set up client's HPKE sender context")
+		}
+
 		info := []byte("tls ech\x00")
 		info = append(info, c.config.ClientECHConfig.Raw...)
 
 		var echEnc []byte
-		hs.echHPKEContext, echEnc, err = hpke.SetupBaseSenderX25519(echCipherSuite.KDF, echCipherSuite.AEAD, c.config.ClientECHConfig.PublicKey, info, nil)
+		echEnc, hs.echHPKESender, err = hpke.NewSender(pubKey, kdf, aead, info)
 		if err != nil {
 			return errors.New("tls: ech: failed to set up client's HPKE sender context")
 		}
+		hs.echCipherSuite = echCipherSuite
 
 		hs.innerHello, err = hs.createClientHello(nil, nil)
 		if err != nil {
@@ -473,7 +485,7 @@ func (c *Conn) clientHandshake() error {
 }
 
 func chooseECHCipherSuite(echConfig *ECHConfig, config *Config) (HPKECipherSuite, bool) {
-	if echConfig.KEM != hpke.X25519WithHKDFSHA256 {
+	if _, err := hpke.NewKEM(echConfig.KEM); err != nil {
 		return HPKECipherSuite{}, false
 	}
 
@@ -512,7 +524,7 @@ func (hs *clientHandshakeState) createClientHello(innerHello *clientHelloMsg, ec
 		quicTransportParamsLegacy = nil
 	}
 
-	isInner := innerHello == nil && hs.echHPKEContext != nil
+	isInner := innerHello == nil && hs.echHPKESender != nil
 
 	minVersion := c.config.minVersion()
 	maxVersion := c.config.maxVersion()
@@ -960,11 +972,15 @@ func (hs *clientHandshakeState) encryptClientHello(hello, innerHello *clientHell
 	// Encode ClientHelloOuter with a placeholder payload string.
 	payloadLength := len(encodedInner)
 	if !c.config.Bugs.NullAllCiphers {
-		payloadLength += hs.echHPKEContext.Overhead()
+		overhead, err := hpkeAEADOverhead(hs.echCipherSuite.AEAD)
+		if err != nil {
+			return err
+		}
+		payloadLength += overhead
 	}
 	hello.echOuter = &echClientOuter{
-		kdfID:    hs.echHPKEContext.KDF(),
-		aeadID:   hs.echHPKEContext.AEAD(),
+		kdfID:    hs.echCipherSuite.KDF,
+		aeadID:   hs.echCipherSuite.AEAD,
 		configID: configID,
 		enc:      enc,
 		payload:  make([]byte, payloadLength),
@@ -972,9 +988,14 @@ func (hs *clientHandshakeState) encryptClientHello(hello, innerHello *clientHell
 	aad := hello.marshal()[4:] // Remove message header
 
 	hello.raw = nil
-	hello.echOuter.payload = hs.echHPKEContext.Seal(encodedInner, aad)
 	if c.config.Bugs.NullAllCiphers {
 		hello.echOuter.payload = encodedInner
+	} else {
+		var err error
+		hello.echOuter.payload, err = hs.echHPKESender.Seal(aad, encodedInner)
+		if err != nil {
+			return err
+		}
 	}
 
 	if c.config.Bugs.RecordClientHelloInner != nil {

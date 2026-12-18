@@ -8,6 +8,7 @@ import (
 	"container/list"
 	"crypto"
 	"crypto/ecdsa"
+	"crypto/hpke"
 	"crypto/rand"
 	"crypto/x509"
 	"fmt"
@@ -17,7 +18,6 @@ import (
 	"sync"
 	"time"
 
-	"boringssl.googlesource.com/boringssl.git/ssl/test/runner/hpke"
 	"golang.org/x/crypto/cryptobyte"
 )
 
@@ -2369,9 +2369,29 @@ func (c *Config) defaultCurves() map[CurveID]bool {
 }
 
 var defaultECHCipherSuitePreferences = []HPKECipherSuite{
-	{KDF: hpke.HKDFSHA256, AEAD: hpke.AES128GCM},
-	{KDF: hpke.HKDFSHA256, AEAD: hpke.AES256GCM},
-	{KDF: hpke.HKDFSHA256, AEAD: hpke.ChaCha20Poly1305},
+	{KDF: hpke.HKDFSHA256().ID(), AEAD: hpke.AES128GCM().ID()},
+	{KDF: hpke.HKDFSHA256().ID(), AEAD: hpke.AES256GCM().ID()},
+	{KDF: hpke.HKDFSHA256().ID(), AEAD: hpke.ChaCha20Poly1305().ID()},
+}
+
+func newHPKECipherSuite(suite HPKECipherSuite) (hpke.KDF, hpke.AEAD, error) {
+	kdf, err := hpke.NewKDF(suite.KDF)
+	if err != nil {
+		return nil, nil, err
+	}
+	aead, err := hpke.NewAEAD(suite.AEAD)
+	if err != nil {
+		return nil, nil, err
+	}
+	return kdf, aead, nil
+}
+
+func hpkeAEADOverhead(aeadID uint16) (int, error) {
+	switch aeadID {
+	case hpke.AES128GCM().ID(), hpke.AES256GCM().ID(), hpke.ChaCha20Poly1305().ID():
+		return 16, nil
+	}
+	return 0, fmt.Errorf("tls: unsupported HPKE AEAD: 0x%04x", aeadID)
 }
 
 func (c *Config) echCipherSuitePreferences() []HPKECipherSuite {

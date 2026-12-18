@@ -5,6 +5,7 @@
 package runner
 
 import (
+	"crypto/hpke"
 	"errors"
 	"fmt"
 	"slices"
@@ -130,7 +131,7 @@ func CreateECHConfigList(configs ...[]byte) []byte {
 
 type ServerECHConfig struct {
 	ECHConfig *ECHConfig
-	Key       []byte
+	Key       hpke.PrivateKey
 }
 
 const (

@@ -10,6 +10,7 @@ import (
 	"crypto/ecdsa"
 	"crypto/ed25519"
 	"crypto/elliptic"
+	"crypto/hpke"
 	"crypto/mldsa"
 	"crypto/rsa"
 	"crypto/subtle"
@@ -21,7 +22,6 @@ import (
 	"slices"
 	"time"
 
-	"boringssl.googlesource.com/boringssl.git/ssl/test/runner/hpke"
 	"boringssl.googlesource.com/boringssl.git/ssl/test/runner/spake2plus"
 	"golang.org/x/crypto/cryptobyte"
 )
@@ -29,21 +29,22 @@ import (
 // serverHandshakeState contains details of a server handshake in progress.
 // It's discarded once the handshake has completed.
 type serverHandshakeState struct {
-	c               *Conn
-	clientHello     *clientHelloMsg
-	hello           *serverHelloMsg
-	suite           *cipherSuite
-	ellipticOk      bool
-	ecdsaOk         bool
-	sessionState    *sessionState
-	finishedHash    finishedHash
-	masterSecret    []byte
-	certsFromClient [][]byte
-	cert            *Credential
-	finishedBytes   []byte
-	echHPKEContext  *hpke.Context
-	echConfigID     uint8
-	rpkFromClient   []byte
+	c                *Conn
+	clientHello      *clientHelloMsg
+	hello            *serverHelloMsg
+	suite            *cipherSuite
+	ellipticOk       bool
+	ecdsaOk          bool
+	sessionState     *sessionState
+	finishedHash     finishedHash
+	masterSecret     []byte
+	certsFromClient  [][]byte
+	cert             *Credential
+	finishedBytes    []byte
+	echHPKERecipient *hpke.Recipient
+	echCipherSuite   HPKECipherSuite
+	echConfigID      uint8
+	rpkFromClient    []byte
 }
 
 // serverHandshake performs a TLS handshake as a server.
@@ -203,15 +204,24 @@ func (hs *serverHandshakeState) readClientHello() error {
 			if candidate.ECHConfig.ConfigID != echOuter.configID {
 				continue
 			}
-			if !slices.Contains(candidate.ECHConfig.CipherSuites, HPKECipherSuite{KDF: echOuter.kdfID, AEAD: echOuter.aeadID}) {
+			suite := HPKECipherSuite{KDF: echOuter.kdfID, AEAD: echOuter.aeadID}
+			if !slices.Contains(candidate.ECHConfig.CipherSuites, suite) {
+				continue
+			}
+			if candidate.Key == nil || candidate.Key.KEM().ID() != candidate.ECHConfig.KEM {
+				continue
+			}
+			kdf, aead, err := newHPKECipherSuite(suite)
+			if err != nil {
 				continue
 			}
 			info := []byte("tls ech\x00")
 			info = append(info, candidate.ECHConfig.Raw...)
-			hs.echHPKEContext, err = hpke.SetupBaseReceiverX25519(echOuter.kdfID, echOuter.aeadID, echOuter.enc, candidate.Key, info)
+			recipient, err := hpke.NewRecipient(echOuter.enc, candidate.Key, kdf, aead, info)
 			if err != nil {
 				continue
 			}
+			hs.echHPKERecipient = recipient
 			clientHelloInner, err := hs.decryptClientHello(hs.clientHello)
 			if err != nil {
 				if _, ok := err.(*echDecryptError); ok {
@@ -226,6 +236,7 @@ func (hs *serverHandshakeState) readClientHello() error {
 				c.echAccepted = true
 				hs.clientHello = clientHelloInner
 				hs.echConfigID = echOuter.configID
+				hs.echCipherSuite = suite
 			}
 		}
 	}
@@ -491,7 +502,7 @@ func (hs *serverHandshakeState) decryptClientHello(helloOuter *clientHelloMsg) (
 	encoded := helloOuter.echOuter.payload
 	if !hs.c.config.Bugs.NullAllCiphers {
 		var err error
-		encoded, err = hs.echHPKEContext.Open(helloOuter.echOuter.payload, aad)
+		encoded, err = hs.echHPKERecipient.Open(aad, helloOuter.echOuter.payload)
 		if err != nil {
 			// Wrap |err| so the caller can implement trial decryption.
 			return nil, &echDecryptError{err}
@@ -835,8 +846,8 @@ func (hs *serverHandshakeState) doTLS13Handshake() error {
 				return errors.New("tls: second ClientHelloOuter had no encrypted_client_hello extension")
 			}
 			if newClientHello.echOuter.configID != hs.echConfigID ||
-				newClientHello.echOuter.kdfID != hs.echHPKEContext.KDF() ||
-				newClientHello.echOuter.aeadID != hs.echHPKEContext.AEAD() {
+				newClientHello.echOuter.kdfID != hs.echCipherSuite.KDF ||
+				newClientHello.echOuter.aeadID != hs.echCipherSuite.AEAD {
 				c.sendAlert(alertIllegalParameter)
 				return errors.New("tls: ECH parameters changed in second ClientHelloOuter")
 			}
