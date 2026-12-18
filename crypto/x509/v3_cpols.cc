@@ -166,12 +166,6 @@ UniquePtr<POLICYQUALINFO> notice_section(const X509V3_CTX *ctx,
     }
   }
 
-  if (notice->noticeref &&
-      (!notice->noticeref->noticenos || !notice->noticeref->organization)) {
-    OPENSSL_PUT_ERROR(X509V3, X509V3_R_NEED_ORGANIZATION_AND_NUMBERS);
-    return nullptr;
-  }
-
   return qual;
 }
 
@@ -247,7 +241,7 @@ UniquePtr<POLICYINFO> policy_section(const X509V3_CTX *ctx,
       return nullptr;
     }
   }
-  if (!pol->policyid) {
+  if (OBJ_length(pol->policyid) == 0) {
     OPENSSL_PUT_ERROR(X509V3, X509V3_R_NO_POLICY_IDENTIFIER);
     return nullptr;
   }
