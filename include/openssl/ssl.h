@@ -4214,13 +4214,14 @@ OPENSSL_EXPORT EVP_PKEY *SSL_get0_peer_rpk(const SSL *ssl);
 // WARNING: The PAKE mode in TLS is not a general-purpose authentication scheme.
 // As the underlying secret is still low-entropy, callers must limit brute force
 // attacks across multiple connections, especially in multi-connection protocols
-// such as HTTP. The `error_limit` and `rate_limit` parameters in the functions
-// below may be used to implement this, provided the same `SSL_CREDENTIAL`
-// object is used across connections. Applications using multiple connections
-// should use the PAKE credential only once to authenticate a high-entropy
-// secret. For example, an application may export a PSK from a PAKE connection
-// with `SSL_export_keying_material`, and then pass the result to
+// such as HTTP. Applications using multiple connections should use the PAKE
+// credential only once to authenticate a high-entropy secret. For example, an
+// application may export a PSK from a PAKE connection with
+// `SSL_export_keying_material`, and then pass the result to
 // `SSL_CREDENTIAL_new_pre_shared_key` to authenticate subsequent connections.
+// The `error_limit` and `rate_limit` parameters in the functions below may also
+// be used as a safety measure, provided the same `SSL_CREDENTIAL` object is
+// used across connections.
 //
 // WARNING: PAKE support in TLS is still experimental and may change as the
 // standard evolves. See

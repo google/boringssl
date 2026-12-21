@@ -3537,6 +3537,10 @@ bool ssl_ext_pake_parse_serverhello(SSL_HANDSHAKE *hs,
 
   // Releasing the result of `ComputeConfirmation` lets the client confirm one
   // PAKE guess. If all failures are used up, no more guesses are allowed.
+  //
+  // If many ServerHellos are processed concurrently, this may allow slightly
+  // more than `error_limit` guesses, but the attacker is assumed to have no
+  // influence over the client application's concurrency levels.
   if (!hs->credential->HasPAKEAttempts()) {
     OPENSSL_PUT_ERROR(SSL, SSL_R_PAKE_EXHAUSTED);
     *out_alert = SSL_AD_INTERNAL_ERROR;
