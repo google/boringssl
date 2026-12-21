@@ -2462,7 +2462,8 @@ bool AddAuthorityKeyIdentifier(X509_CRL *crl, Span<const uint8_t> key_id) {
 
 bool AddIssuingDistributionPoint(X509_CRL *crl,
                                  UniquePtr<DIST_POINT_NAME> distpoint,
-                                 bool only_user = false, bool only_ca = false) {
+                                 bool only_user = false, bool only_ca = false,
+                                 bool only_attr = false) {
   UniquePtr<ISSUING_DIST_POINT> idp(ISSUING_DIST_POINT_new());
   if (idp == nullptr) {
     return false;
@@ -2470,6 +2471,7 @@ bool AddIssuingDistributionPoint(X509_CRL *crl,
   idp->distpoint = distpoint.release();
   idp->onlyuser = only_user ? ASN1_BOOLEAN_TRUE : ASN1_BOOLEAN_FALSE;
   idp->onlyCA = only_ca ? ASN1_BOOLEAN_TRUE : ASN1_BOOLEAN_FALSE;
+  idp->onlyattr = only_attr ? ASN1_BOOLEAN_TRUE : ASN1_BOOLEAN_FALSE;
   return X509_CRL_add1_ext_i2d(crl, NID_issuing_distribution_point, idp.get(),
                                /*crit=*/1, /*flags=*/0);
 }
@@ -11145,6 +11147,81 @@ TEST_P(X509VerifyTest, CRLScopeOnlyUserOrCA) {
   EXPECT_EQ(X509_V_ERR_DIFFERENT_CRL_SCOPE,
             Verify(leaf.get(), {root.get()}, {ca.get()},
                    {crl_root.get(), crl_ca_wrong.get()},
+                   X509_V_FLAG_CRL_CHECK | X509_V_FLAG_CRL_CHECK_ALL));
+}
+
+// Test that the onlyContainsAttributeCerts flag is checked.
+TEST_P(X509VerifyTest, CRLScopeOnlyAttr) {
+  UniquePtr<EVP_PKEY> key = PrivateKeyFromPEM(kP256Key);
+  ASSERT_TRUE(key);
+
+  // Make a three-certificate chain.
+  UniquePtr<X509> root =
+      MakeTestCert("Root", "Root", key.get(), /*is_ca=*/true);
+  ASSERT_TRUE(root);
+  ASSERT_TRUE(X509_sign(root.get(), key.get(), EVP_sha256()));
+
+  UniquePtr<X509> ca = MakeTestCert("Root", "CA", key.get(), /*is_ca=*/true);
+  ASSERT_TRUE(ca);
+  ASSERT_TRUE(X509_sign(ca.get(), key.get(), EVP_sha256()));
+
+  UniquePtr<X509> leaf = MakeTestCert("CA", "Leaf", key.get(), /*is_ca=*/false);
+  ASSERT_TRUE(leaf);
+  ASSERT_TRUE(X509_sign(leaf.get(), key.get(), EVP_sha256()));
+
+  // Make valid CRLs for the root and intermediate.
+  UniquePtr<X509_CRL> crl_root = MakeTestCRL("Root", -1, 1);
+  ASSERT_TRUE(crl_root);
+  crl_root = SignAndReencodeCRL(crl_root.get(), key.get(), EVP_sha256());
+  ASSERT_TRUE(crl_root);
+
+  UniquePtr<X509_CRL> crl_ca = MakeTestCRL("CA", -1, 1);
+  ASSERT_TRUE(crl_ca);
+  crl_ca = SignAndReencodeCRL(crl_ca.get(), key.get(), EVP_sha256());
+  ASSERT_TRUE(crl_ca);
+
+  // Make onlyContainsAttributeCerts CRLs for the root and intermediate. Neither
+  // applies to public key certificates (CA or end-entity).
+  UniquePtr<X509_CRL> crl_root_attr = MakeTestCRL("Root", -1, 1);
+  ASSERT_TRUE(crl_root_attr);
+  ASSERT_TRUE(AddIssuingDistributionPoint(
+      crl_root_attr.get(), /*distpoint=*/nullptr, /*only_user=*/false,
+      /*only_ca=*/false, /*only_attr=*/true));
+  crl_root_attr =
+      SignAndReencodeCRL(crl_root_attr.get(), key.get(), EVP_sha256());
+  ASSERT_TRUE(crl_root_attr);
+
+  UniquePtr<X509_CRL> crl_ca_attr = MakeTestCRL("CA", -1, 1);
+  ASSERT_TRUE(crl_ca_attr);
+  ASSERT_TRUE(AddIssuingDistributionPoint(
+      crl_ca_attr.get(), /*distpoint=*/nullptr, /*only_user=*/false,
+      /*only_ca=*/false, /*only_attr=*/true));
+  crl_ca_attr = SignAndReencodeCRL(crl_ca_attr.get(), key.get(), EVP_sha256());
+  ASSERT_TRUE(crl_ca_attr);
+
+  // The normal CRLs are accepted.
+  EXPECT_EQ(X509_V_OK,
+            Verify(leaf.get(), {root.get()}, {ca.get()},
+                   {crl_root.get(), crl_ca.get()},
+                   X509_V_FLAG_CRL_CHECK | X509_V_FLAG_CRL_CHECK_ALL));
+
+  // An onlyContainsAttributeCerts CRL does not match either a CA certificate or
+  // a user certificate.
+  EXPECT_EQ(X509_V_ERR_DIFFERENT_CRL_SCOPE,
+            Verify(leaf.get(), {root.get()}, {ca.get()},
+                   {crl_root_attr.get(), crl_ca.get()},
+                   X509_V_FLAG_CRL_CHECK | X509_V_FLAG_CRL_CHECK_ALL));
+  EXPECT_EQ(X509_V_ERR_DIFFERENT_CRL_SCOPE,
+            Verify(leaf.get(), {root.get()}, {ca.get()},
+                   {crl_root.get(), crl_ca_attr.get()},
+                   X509_V_FLAG_CRL_CHECK | X509_V_FLAG_CRL_CHECK_ALL));
+
+  // If both valid and onlyContainsAttributeCerts CRLs are present, the valid
+  // ones are selected.
+  EXPECT_EQ(X509_V_OK,
+            Verify(leaf.get(), {root.get()}, {ca.get()},
+                   {crl_root_attr.get(), crl_root.get(), crl_ca_attr.get(),
+                    crl_ca.get()},
                    X509_V_FLAG_CRL_CHECK | X509_V_FLAG_CRL_CHECK_ALL));
 }
 

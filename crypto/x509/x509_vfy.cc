@@ -576,13 +576,18 @@ int idp_check_dp(const DIST_POINT_NAME *dp_cert,
 // Check CRLDP and IDP
 int crl_crldp_check(const X509 *x, const X509_CRL *crl, int crl_score) {
   auto *impl = FromOpaque(x);
-  if (impl->ex_flags & EXFLAG_CA) {
-    if (crl->idp && crl->idp->onlyuser) {
+  if (crl->idp) {
+    if (crl->idp->onlyattr) {
       return 0;
     }
-  } else {
-    if (crl->idp && crl->idp->onlyCA) {
-      return 0;
+    if (impl->ex_flags & EXFLAG_CA) {
+      if (crl->idp->onlyuser) {
+        return 0;
+      }
+    } else {
+      if (crl->idp->onlyCA) {
+        return 0;
+      }
     }
   }
   for (const DIST_POINT *dp : impl->crldp.get()) {
