@@ -672,5 +672,29 @@ TEST(MLKEMTest, NullptrArgumentsToCreate) {
             bcm_status::failure);
 }
 
+template <typename Traits>
+void TestExternalEntropyNotApproved() {
+  const uint8_t seed[MLKEM_SEED_BYTES] = {0};
+  const uint8_t entropy[BCM_MLKEM_ENCAP_ENTROPY] = {0};
+  auto encoded_pub = std::make_unique<uint8_t[]>(Traits::kPublicKeyBytes);
+  auto priv = std::make_unique<typename Traits::PrivateKey>();
+  EXPECT_EQ(
+      Traits::GenerateKeyExternalSeed(encoded_pub.get(), priv.get(), seed),
+      bcm_infallible::not_approved);
+
+  auto pub = std::make_unique<typename Traits::PublicKey>();
+  Traits::PublicFromPrivate(pub.get(), priv.get());
+  auto ciphertext = std::make_unique<uint8_t[]>(Traits::kCiphertextBytes);
+  uint8_t shared_secret[MLKEM_SHARED_SECRET_BYTES];
+  EXPECT_EQ(Traits::EncapExternalEntropy(ciphertext.get(), shared_secret,
+                                         pub.get(), entropy),
+            bcm_infallible::not_approved);
+}
+
+TEST(MLKEMTest, ExternalEntropyNotApproved) {
+  TestExternalEntropyNotApproved<MLKEM768Traits>();
+  TestExternalEntropyNotApproved<MLKEM1024Traits>();
+}
+
 }  // namespace
 BSSL_NAMESPACE_END

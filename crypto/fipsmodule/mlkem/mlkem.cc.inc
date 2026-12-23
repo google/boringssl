@@ -1691,7 +1691,7 @@ bcm_infallible bssl::BCM_mlkem768_generate_key_external_seed(
   mlkem::private_key<RANK768> *priv =
       mlkem::private_key_768_from_external(out_private_key);
   mlkem_generate_key_external_seed(out_encoded_public_key, priv, seed);
-  return bcm_infallible::approved;
+  return bcm_infallible::not_approved;
 }
 
 bcm_infallible bssl::BCM_mlkem1024_generate_key_external_seed(
@@ -1701,7 +1701,7 @@ bcm_infallible bssl::BCM_mlkem1024_generate_key_external_seed(
   mlkem::private_key<RANK1024> *priv =
       mlkem::private_key_1024_from_external(out_private_key);
   mlkem_generate_key_external_seed(out_encoded_public_key, priv, seed);
-  return bcm_infallible::approved;
+  return bcm_infallible::not_approved;
 }
 
 bcm_infallible bssl::BCM_mlkem768_public_from_private(
@@ -1774,7 +1774,7 @@ bcm_infallible bssl::BCM_mlkem768_encap_external_entropy(
   const mlkem::public_key<RANK768> *pub =
       mlkem::public_key_768_from_external(public_key);
   mlkem_encap_external_entropy(out_ciphertext, out_shared_secret, pub, entropy);
-  return bcm_infallible::approved;
+  return bcm_infallible::not_approved;
 }
 
 bcm_infallible bssl::BCM_mlkem1024_encap_external_entropy(
@@ -1785,7 +1785,7 @@ bcm_infallible bssl::BCM_mlkem1024_encap_external_entropy(
   const mlkem::public_key<RANK1024> *pub =
       mlkem::public_key_1024_from_external(public_key);
   mlkem_encap_external_entropy(out_ciphertext, out_shared_secret, pub, entropy);
-  return bcm_infallible::approved;
+  return bcm_infallible::not_approved;
 }
 
 bcm_status bssl::BCM_mlkem768_decap(
