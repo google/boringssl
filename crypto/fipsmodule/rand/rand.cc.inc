@@ -341,7 +341,7 @@ static void rand_get_seed(struct rand_thread_state *state,
 bcm_infallible bssl::BCM_rand_bytes_with_additional_data(
     uint8_t *out, size_t out_len, const uint8_t user_additional_data[32]) {
   if (out_len == 0) {
-    return bcm_infallible::approved;
+    return bcm_infallible::not_approved;
   }
 
   const uint64_t fork_generation = CRYPTO_get_fork_generation();
@@ -481,6 +481,5 @@ bcm_infallible bssl::BCM_rand_bytes_with_additional_data(
 
 bcm_infallible bssl::BCM_rand_bytes(uint8_t *out, size_t out_len) {
   static const uint8_t kZeroAdditionalData[32] = {0};
-  BCM_rand_bytes_with_additional_data(out, out_len, kZeroAdditionalData);
-  return bcm_infallible::approved;
+  return BCM_rand_bytes_with_additional_data(out, out_len, kZeroAdditionalData);
 }

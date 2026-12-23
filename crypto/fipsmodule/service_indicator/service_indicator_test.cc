@@ -3047,5 +3047,66 @@ TEST(ServiceIndicatorTest, BasicTest) {
 
 #endif  // BORINGSSL_FIPS
 
+#if !defined(BORINGSSL_SHARED_LIBRARY)
+TEST(ServiceIndicatorTest, BCMSHAAndRandStatus) {
+  const uint8_t kBlock[SHA512_CBLOCK] = {0};
+  uint8_t out[SHA512_DIGEST_LENGTH];
+
+  SHA_CTX sha1;
+  EXPECT_EQ(BCM_sha1_init(&sha1), bcm_infallible::not_approved);
+  EXPECT_EQ(BCM_sha1_update(&sha1, kBlock, 1), bcm_infallible::not_approved);
+  EXPECT_EQ(BCM_sha1_transform(&sha1, kBlock), bcm_infallible::not_approved);
+  EXPECT_EQ(BCM_sha1_final(out, &sha1), bcm_infallible::approved);
+
+  SHA256_CTX sha256;
+  EXPECT_EQ(BCM_sha224_init(&sha256), bcm_infallible::not_approved);
+  EXPECT_EQ(BCM_sha224_update(&sha256, kBlock, 1),
+            bcm_infallible::not_approved);
+  EXPECT_EQ(BCM_sha224_final(out, &sha256), bcm_infallible::approved);
+
+  EXPECT_EQ(BCM_sha256_init(&sha256), bcm_infallible::not_approved);
+  EXPECT_EQ(BCM_sha256_update(&sha256, kBlock, 1),
+            bcm_infallible::not_approved);
+  EXPECT_EQ(BCM_sha256_transform(&sha256, kBlock),
+            bcm_infallible::not_approved);
+  EXPECT_EQ(BCM_sha256_transform_blocks(sha256.h, kBlock, 0),
+            bcm_infallible::not_approved);
+  EXPECT_EQ(BCM_sha256_transform_blocks(sha256.h, kBlock, 1),
+            bcm_infallible::not_approved);
+  EXPECT_EQ(BCM_sha256_final(out, &sha256), bcm_infallible::approved);
+
+  SHA512_CTX sha512;
+  EXPECT_EQ(BCM_sha384_init(&sha512), bcm_infallible::not_approved);
+  EXPECT_EQ(BCM_sha384_update(&sha512, kBlock, 1),
+            bcm_infallible::not_approved);
+  EXPECT_EQ(BCM_sha384_final(out, &sha512), bcm_infallible::approved);
+
+  EXPECT_EQ(BCM_sha512_256_init(&sha512), bcm_infallible::not_approved);
+  EXPECT_EQ(BCM_sha512_256_update(&sha512, kBlock, 1),
+            bcm_infallible::not_approved);
+  EXPECT_EQ(BCM_sha512_256_final(out, &sha512), bcm_infallible::approved);
+
+  EXPECT_EQ(BCM_sha512_init(&sha512), bcm_infallible::not_approved);
+  // Exercise the empty, initial-buffer, and partial-buffer update paths.
+  EXPECT_EQ(BCM_sha512_update(&sha512, kBlock, 0),
+            bcm_infallible::not_approved);
+  EXPECT_EQ(BCM_sha512_update(&sha512, kBlock, 1),
+            bcm_infallible::not_approved);
+  EXPECT_EQ(BCM_sha512_update(&sha512, kBlock, 1),
+            bcm_infallible::not_approved);
+  EXPECT_EQ(BCM_sha512_transform(&sha512, kBlock),
+            bcm_infallible::not_approved);
+  EXPECT_EQ(BCM_sha512_final(out, &sha512), bcm_infallible::approved);
+
+  const uint8_t kAdditionalData[32] = {0};
+  EXPECT_EQ(BCM_rand_bytes(out, 0), bcm_infallible::not_approved);
+  EXPECT_EQ(BCM_rand_bytes_with_additional_data(out, 0, kAdditionalData),
+            bcm_infallible::not_approved);
+  EXPECT_EQ(BCM_rand_bytes(out, 1), bcm_infallible::approved);
+  EXPECT_EQ(BCM_rand_bytes_with_additional_data(out, 1, kAdditionalData),
+            bcm_infallible::approved);
+}
+#endif  // !BORINGSSL_SHARED_LIBRARY
+
 }  // namespace
 BSSL_NAMESPACE_END

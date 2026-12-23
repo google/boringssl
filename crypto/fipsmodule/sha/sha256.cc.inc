@@ -37,7 +37,7 @@ bcm_infallible bssl::BCM_sha224_init(SHA256_CTX *sha) {
   sha->h[6] = 0x64f98fa7UL;
   sha->h[7] = 0xbefa4fa4UL;
   sha->md_len = SHA224_DIGEST_LENGTH;
-  return bcm_infallible::approved;
+  return bcm_infallible::not_approved;
 }
 
 bcm_infallible bssl::BCM_sha256_init(SHA256_CTX *sha) {
@@ -51,7 +51,7 @@ bcm_infallible bssl::BCM_sha256_init(SHA256_CTX *sha) {
   sha->h[6] = 0x1f83d9abUL;
   sha->h[7] = 0x5be0cd19UL;
   sha->md_len = SHA256_DIGEST_LENGTH;
-  return bcm_infallible::approved;
+  return bcm_infallible::not_approved;
 }
 
 #if !defined(SHA256_ASM)
@@ -62,7 +62,7 @@ static void sha256_block_data_order(uint32_t state[8], const uint8_t *in,
 bcm_infallible bssl::BCM_sha256_transform(SHA256_CTX *c,
                                           const uint8_t data[SHA256_CBLOCK]) {
   sha256_block_data_order(c->h, data, 1);
-  return bcm_infallible::approved;
+  return bcm_infallible::not_approved;
 }
 
 namespace {
@@ -81,7 +81,7 @@ bcm_infallible bssl::BCM_sha256_update(SHA256_CTX *c, const void *data,
                                        size_t len) {
   crypto_md32_update<SHA256Traits>(
       c, Span(static_cast<const uint8_t *>(data), len));
-  return bcm_infallible::approved;
+  return bcm_infallible::not_approved;
 }
 
 bcm_infallible bssl::BCM_sha224_update(SHA256_CTX *ctx, const void *data,
@@ -302,7 +302,7 @@ bcm_infallible bssl::BCM_sha256_transform_blocks(uint32_t state[8],
   if (num_blocks > 0) {
     sha256_block_data_order(state, data, num_blocks);
   }
-  return bcm_infallible::approved;
+  return bcm_infallible::not_approved;
 }
 
 #undef Sigma0

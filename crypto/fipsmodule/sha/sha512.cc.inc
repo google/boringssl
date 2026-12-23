@@ -46,7 +46,7 @@ bcm_infallible bssl::BCM_sha384_init(SHA512_CTX *sha) {
   sha->bytes_so_far_high = 0;
   sha->num = 0;
   sha->md_len = SHA384_DIGEST_LENGTH;
-  return bcm_infallible::approved;
+  return bcm_infallible::not_approved;
 }
 
 
@@ -64,7 +64,7 @@ bcm_infallible bssl::BCM_sha512_init(SHA512_CTX *sha) {
   sha->bytes_so_far_high = 0;
   sha->num = 0;
   sha->md_len = SHA512_DIGEST_LENGTH;
-  return bcm_infallible::approved;
+  return bcm_infallible::not_approved;
 }
 
 bcm_infallible bssl::BCM_sha512_256_init(SHA512_CTX *sha) {
@@ -81,7 +81,7 @@ bcm_infallible bssl::BCM_sha512_256_init(SHA512_CTX *sha) {
   sha->bytes_so_far_high = 0;
   sha->num = 0;
   sha->md_len = SHA512_256_DIGEST_LENGTH;
-  return bcm_infallible::approved;
+  return bcm_infallible::not_approved;
 }
 
 #if !defined(SHA512_ASM)
@@ -121,7 +121,7 @@ bcm_infallible bssl::BCM_sha512_256_final(uint8_t out[SHA512_256_DIGEST_LENGTH],
 bcm_infallible bssl::BCM_sha512_transform(SHA512_CTX *c,
                                           const uint8_t block[SHA512_CBLOCK]) {
   sha512_block_data_order(c->h, block, 1);
-  return bcm_infallible::approved;
+  return bcm_infallible::not_approved;
 }
 
 bcm_infallible bssl::BCM_sha512_update(SHA512_CTX *c, const void *in_data,
@@ -130,7 +130,7 @@ bcm_infallible bssl::BCM_sha512_update(SHA512_CTX *c, const void *in_data,
   const uint8_t *data = reinterpret_cast<const uint8_t *>(in_data);
 
   if (len == 0) {
-    return bcm_infallible::approved;
+    return bcm_infallible::not_approved;
   }
 
   c->bytes_so_far_low += len;
@@ -144,7 +144,7 @@ bcm_infallible bssl::BCM_sha512_update(SHA512_CTX *c, const void *in_data,
     if (len < n) {
       OPENSSL_memcpy(p + c->num, data, len);
       c->num += (unsigned int)len;
-      return bcm_infallible::approved;
+      return bcm_infallible::not_approved;
     } else {
       OPENSSL_memcpy(p + c->num, data, n), c->num = 0;
       len -= n;
@@ -165,7 +165,7 @@ bcm_infallible bssl::BCM_sha512_update(SHA512_CTX *c, const void *in_data,
     c->num = (int)len;
   }
 
-  return bcm_infallible::approved;
+  return bcm_infallible::not_approved;
 }
 
 bcm_infallible bssl::BCM_sha512_final(uint8_t out[SHA512_DIGEST_LENGTH],
