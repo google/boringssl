@@ -1072,6 +1072,55 @@ TEST_P(HMACServiceIndicatorTest, HMACTest) {
             Bytes(mac.data(), mac_len));
 }
 
+TEST(ServiceIndicatorTest, HMACKeyLength) {
+  const uint8_t kKey[32] = {0};
+  uint8_t mac[EVP_MAX_MD_SIZE];
+  unsigned mac_len;
+  FIPSStatus approved = FIPSStatus::NOT_APPROVED;
+
+  for (const size_t key_len : {0, 13, 14, 32}) {
+    SCOPED_TRACE(key_len);
+    const FIPSStatus expected =
+        key_len >= 14 ? FIPSStatus::APPROVED : FIPSStatus::NOT_APPROVED;
+
+    ASSERT_TRUE(CALL_SERVICE_AND_CHECK_APPROVED(
+        approved, HMAC(EVP_sha256(), kKey, key_len, kPlaintext,
+                       sizeof(kPlaintext), mac, &mac_len)));
+    EXPECT_EQ(approved, expected);
+
+    ScopedHMAC_CTX ctx;
+    ASSERT_TRUE(HMAC_Init_ex(ctx.get(), kKey, key_len, EVP_sha256(), nullptr));
+    ASSERT_TRUE(HMAC_Update(ctx.get(), kPlaintext, sizeof(kPlaintext)));
+
+    ScopedHMAC_CTX copy;
+    ASSERT_TRUE(HMAC_CTX_copy_ex(copy.get(), ctx.get()));
+
+    ASSERT_TRUE(CALL_SERVICE_AND_CHECK_APPROVED(
+        approved, HMAC_Final(ctx.get(), mac, &mac_len)));
+    EXPECT_EQ(approved, expected);
+
+    ASSERT_TRUE(CALL_SERVICE_AND_CHECK_APPROVED(
+        approved, HMAC_Final(copy.get(), mac, &mac_len)));
+    EXPECT_EQ(approved, expected);
+
+    // Reusing the key must preserve its length check.
+    ASSERT_TRUE(HMAC_Init_ex(ctx.get(), nullptr, 0, nullptr, nullptr));
+    ASSERT_TRUE(HMAC_Update(ctx.get(), kPlaintext, sizeof(kPlaintext)));
+    ASSERT_TRUE(CALL_SERVICE_AND_CHECK_APPROVED(
+        approved, HMAC_Final(ctx.get(), mac, &mac_len)));
+    EXPECT_EQ(approved, expected);
+  }
+
+  // Changing the digest with a NULL key re-keys with an empty key.
+  ScopedHMAC_CTX ctx;
+  ASSERT_TRUE(HMAC_Init_ex(ctx.get(), kKey, 14, EVP_sha256(), nullptr));
+  ASSERT_TRUE(HMAC_Init_ex(ctx.get(), nullptr, 0, EVP_sha384(), nullptr));
+  ASSERT_TRUE(HMAC_Update(ctx.get(), kPlaintext, sizeof(kPlaintext)));
+  ASSERT_TRUE(CALL_SERVICE_AND_CHECK_APPROVED(
+      approved, HMAC_Final(ctx.get(), mac, &mac_len)));
+  EXPECT_EQ(approved, FIPSStatus::NOT_APPROVED);
+}
+
 // RSA tests are not parameterized with the `kRSATestVectors` as key
 // generation for RSA is time consuming.
 TEST(ServiceIndicatorTest, RSAKeyGen) {

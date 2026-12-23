@@ -47,7 +47,7 @@ uint8_t *HMAC(const EVP_MD *evp_md, const void *key, size_t key_len,
     return nullptr;
   }
 
-  HMAC_verify_service_indicator(evp_md);
+  HMAC_verify_service_indicator(evp_md, key_len);
   return out;
 }
 
@@ -56,6 +56,7 @@ void HMAC_CTX_init(HMAC_CTX *ctx) {
   EVP_MD_CTX_init(&ctx->i_ctx);
   EVP_MD_CTX_init(&ctx->o_ctx);
   EVP_MD_CTX_init(&ctx->md_ctx);
+  ctx->key_len = 0;
 }
 
 HMAC_CTX *HMAC_CTX_new() {
@@ -145,6 +146,7 @@ int HMAC_Init_ex(HMAC_CTX *ctx, const void *key, size_t key_len,
     }
 
     ctx->md = md;
+    ctx->key_len = key_len;
   }
 
   ret = EVP_MD_CTX_copy_ex(&ctx->md_ctx, &ctx->i_ctx);
@@ -178,7 +180,7 @@ int HMAC_Final(HMAC_CTX *ctx, uint8_t *out, unsigned int *out_len) {
 out:
   FIPS_service_indicator_unlock_state();
   if (ret) {
-    HMAC_verify_service_indicator(ctx->md);
+    HMAC_verify_service_indicator(ctx->md, ctx->key_len);
   } else if (out_len) {
     *out_len = 0;
   }
@@ -197,6 +199,7 @@ int HMAC_CTX_copy_ex(HMAC_CTX *dest, const HMAC_CTX *src) {
   }
 
   dest->md = src->md;
+  dest->key_len = src->key_len;
   return 1;
 }
 

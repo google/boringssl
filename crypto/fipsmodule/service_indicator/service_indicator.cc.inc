@@ -290,7 +290,12 @@ void bssl::EVP_DigestSign_verify_service_indicator(const EVP_MD_CTX *ctx) {
                                              is_md_fips_approved_for_signing);
 }
 
-void bssl::HMAC_verify_service_indicator(const EVP_MD *evp_md) {
+void bssl::HMAC_verify_service_indicator(const EVP_MD *evp_md, size_t key_len) {
+  // Keys shorter than 112 bits are not approved.
+  if (key_len < 14) {
+    return;
+  }
+
   switch (EVP_MD_type(evp_md)) {
     case NID_sha1:
     case NID_sha224:
