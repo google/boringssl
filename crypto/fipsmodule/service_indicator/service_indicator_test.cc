@@ -807,6 +807,98 @@ TEST(ServiceIndicatorTest, NonBCMAEADs) {
   }
 }
 
+TEST(ServiceIndicatorTest, AESGCMTagAndNonceLengths) {
+  const uint8_t kNonce[16] = {0};
+  uint8_t ciphertext[sizeof(kPlaintext) + EVP_AEAD_MAX_OVERHEAD];
+  uint8_t plaintext[sizeof(kPlaintext) + EVP_AEAD_MAX_OVERHEAD];
+  size_t ciphertext_len, plaintext_len;
+  FIPSStatus approved = FIPSStatus::NOT_APPROVED;
+
+  for (size_t tag_len = 1; tag_len <= 16; tag_len++) {
+    SCOPED_TRACE(tag_len);
+    const FIPSStatus expected = (tag_len == 4 || tag_len == 8 || tag_len >= 12)
+                                    ? FIPSStatus::APPROVED
+                                    : FIPSStatus::NOT_APPROVED;
+
+    ScopedEVP_AEAD_CTX ctx;
+    ASSERT_TRUE(EVP_AEAD_CTX_init(ctx.get(), EVP_aead_aes_128_gcm(), kAESKey,
+                                  sizeof(kAESKey), tag_len, nullptr));
+    ASSERT_TRUE(CALL_SERVICE_AND_CHECK_APPROVED(
+        approved, EVP_AEAD_CTX_seal(ctx.get(), ciphertext, &ciphertext_len,
+                                    sizeof(ciphertext), kNonce, 12, kPlaintext,
+                                    sizeof(kPlaintext), nullptr, 0)));
+    EXPECT_EQ(approved, FIPSStatus::NOT_APPROVED);
+    ASSERT_TRUE(CALL_SERVICE_AND_CHECK_APPROVED(
+        approved, EVP_AEAD_CTX_open(ctx.get(), plaintext, &plaintext_len,
+                                    sizeof(plaintext), kNonce, 12, ciphertext,
+                                    ciphertext_len, nullptr, 0)));
+    EXPECT_EQ(approved, expected);
+
+    ScopedEVP_AEAD_CTX randnonce_ctx;
+    ASSERT_TRUE(EVP_AEAD_CTX_init(randnonce_ctx.get(),
+                                  EVP_aead_aes_128_gcm_randnonce(), kAESKey,
+                                  sizeof(kAESKey), tag_len + 12, nullptr));
+    ASSERT_TRUE(CALL_SERVICE_AND_CHECK_APPROVED(
+        approved,
+        EVP_AEAD_CTX_seal(randnonce_ctx.get(), ciphertext, &ciphertext_len,
+                          sizeof(ciphertext), nullptr, 0, kPlaintext,
+                          sizeof(kPlaintext), nullptr, 0)));
+    EXPECT_EQ(approved, expected);
+    ASSERT_TRUE(CALL_SERVICE_AND_CHECK_APPROVED(
+        approved,
+        EVP_AEAD_CTX_open(randnonce_ctx.get(), plaintext, &plaintext_len,
+                          sizeof(plaintext), nullptr, 0, ciphertext,
+                          ciphertext_len, nullptr, 0)));
+    EXPECT_EQ(approved, expected);
+
+    for (const EVP_AEAD *tls_aead :
+         {EVP_aead_aes_128_gcm_tls12(), EVP_aead_aes_128_gcm_tls13()}) {
+      ScopedEVP_AEAD_CTX tls_ctx;
+      ASSERT_TRUE(EVP_AEAD_CTX_init(tls_ctx.get(), tls_aead, kAESKey,
+                                    sizeof(kAESKey), tag_len, nullptr));
+      ASSERT_TRUE(CALL_SERVICE_AND_CHECK_APPROVED(
+          approved,
+          EVP_AEAD_CTX_seal(tls_ctx.get(), ciphertext, &ciphertext_len,
+                            sizeof(ciphertext), kNonce, 12, kPlaintext,
+                            sizeof(kPlaintext), nullptr, 0)));
+      EXPECT_EQ(approved, expected);
+      ASSERT_TRUE(CALL_SERVICE_AND_CHECK_APPROVED(
+          approved, EVP_AEAD_CTX_open(tls_ctx.get(), plaintext, &plaintext_len,
+                                      sizeof(plaintext), kNonce, 12, ciphertext,
+                                      ciphertext_len, nullptr, 0)));
+      EXPECT_EQ(approved, expected);
+    }
+  }
+
+  for (const size_t nonce_len : {1, 8, 12, 16}) {
+    SCOPED_TRACE(nonce_len);
+    const FIPSStatus expected =
+        nonce_len == 12 ? FIPSStatus::APPROVED : FIPSStatus::NOT_APPROVED;
+
+    ScopedEVP_AEAD_CTX seal_ctx;
+    ASSERT_TRUE(EVP_AEAD_CTX_init(seal_ctx.get(), EVP_aead_aes_128_gcm(),
+                                  kAESKey, sizeof(kAESKey),
+                                  EVP_AEAD_DEFAULT_TAG_LENGTH, nullptr));
+    ASSERT_TRUE(EVP_AEAD_CTX_seal(seal_ctx.get(), ciphertext, &ciphertext_len,
+                                  sizeof(ciphertext), kNonce, nonce_len,
+                                  kPlaintext, sizeof(kPlaintext), nullptr, 0));
+
+    for (const EVP_AEAD *aead :
+         {EVP_aead_aes_128_gcm(), EVP_aead_aes_128_gcm_tls12(),
+          EVP_aead_aes_128_gcm_tls13()}) {
+      ScopedEVP_AEAD_CTX open_ctx;
+      ASSERT_TRUE(EVP_AEAD_CTX_init(open_ctx.get(), aead, kAESKey,
+                                    sizeof(kAESKey),
+                                    EVP_AEAD_DEFAULT_TAG_LENGTH, nullptr));
+      ASSERT_TRUE(CALL_SERVICE_AND_CHECK_APPROVED(
+          approved, EVP_AEAD_CTX_open(open_ctx.get(), plaintext, &plaintext_len,
+                                      sizeof(plaintext), kNonce, nonce_len,
+                                      ciphertext, ciphertext_len, nullptr, 0)));
+      EXPECT_EQ(approved, expected);
+    }
+  }
+}
+
 static const struct CipherTestVector {
   const EVP_CIPHER *cipher;
   const uint8_t *key;

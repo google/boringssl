@@ -60,7 +60,8 @@ void FIPS_service_indicator_unlock_state();
 // The following functions may call `FIPS_service_indicator_update_state` if
 // their parameter specifies an approved operation.
 
-void AEAD_GCM_verify_service_indicator(const EVP_AEAD_CTX *ctx);
+void AEAD_GCM_verify_service_indicator(const EVP_AEAD_CTX *ctx, size_t tag_len,
+                                       size_t nonce_len);
 void AEAD_CCM_verify_service_indicator(const EVP_AEAD_CTX *ctx);
 void EC_KEY_keygen_verify_service_indicator(const EC_KEY *eckey);
 void ECDH_verify_service_indicator(const EC_KEY *ec_key);
@@ -79,7 +80,8 @@ inline void FIPS_service_indicator_lock_state() {}
 inline void FIPS_service_indicator_unlock_state() {}
 
 inline void AEAD_GCM_verify_service_indicator(
-    [[maybe_unused]] const EVP_AEAD_CTX *ctx) {}
+    [[maybe_unused]] const EVP_AEAD_CTX *ctx, [[maybe_unused]] size_t tag_len,
+    [[maybe_unused]] size_t nonce_len) {}
 
 inline void AEAD_CCM_verify_service_indicator(
     [[maybe_unused]] const EVP_AEAD_CTX *ctx) {}

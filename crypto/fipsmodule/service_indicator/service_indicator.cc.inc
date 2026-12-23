@@ -129,11 +129,25 @@ void bssl::FIPS_service_indicator_unlock_state() {
   indicator->lock_state--;
 }
 
-void bssl::AEAD_GCM_verify_service_indicator(const EVP_AEAD_CTX *ctx) {
+void bssl::AEAD_GCM_verify_service_indicator(const EVP_AEAD_CTX *ctx,
+                                             size_t tag_len, size_t nonce_len) {
   const size_t key_len = EVP_AEAD_key_length(ctx->aead);
-  if (key_len == 16 || key_len == 32) {
-    FIPS_service_indicator_update_state();
+  if (key_len != 16 && key_len != 32) {
+    return;
   }
+
+  // Only 96-bit nonces are tested with ACVP.
+  if (nonce_len != 12) {
+    return;
+  }
+
+  // SP 800-38D section 5.2.1.2 permits only 32-, 64-, 96-, 104-, 112-, 120-,
+  // and 128-bit tags.
+  if (tag_len != 4 && tag_len != 8 && (tag_len < 12 || tag_len > 16)) {
+    return;
+  }
+
+  FIPS_service_indicator_update_state();
 }
 
 void bssl::AEAD_CCM_verify_service_indicator(const EVP_AEAD_CTX *ctx) {

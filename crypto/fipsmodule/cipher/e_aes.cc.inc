@@ -881,7 +881,7 @@ static int aead_aes_gcm_openv_detached(const EVP_AEAD_CTX *ctx,
     return 0;
   }
 
-  AEAD_GCM_verify_service_indicator(ctx);
+  AEAD_GCM_verify_service_indicator(ctx, ctx->tag_len, nonce.size());
   return 1;
 }
 
@@ -985,7 +985,8 @@ static int aead_aes_gcm_sealv_randnonce(const EVP_AEAD_CTX *ctx,
   CopyToPrefix(nonce, out_tag.subspan(*out_tag_len));
   *out_tag_len += sizeof(nonce);
 
-  AEAD_GCM_verify_service_indicator(ctx);
+  AEAD_GCM_verify_service_indicator(ctx, ctx->tag_len - AES_GCM_NONCE_LENGTH,
+                                    AES_GCM_NONCE_LENGTH);
   return 1;
 }
 
@@ -1012,7 +1013,8 @@ static int aead_aes_gcm_openv_detached_randnonce(
     return 0;
   }
 
-  AEAD_GCM_verify_service_indicator(ctx);
+  AEAD_GCM_verify_service_indicator(ctx, ctx->tag_len - AES_GCM_NONCE_LENGTH,
+                                    AES_GCM_NONCE_LENGTH);
   return 1;
 }
 
@@ -1104,7 +1106,7 @@ static int aead_aes_gcm_tls12_sealv(const EVP_AEAD_CTX *ctx,
     return 0;
   }
 
-  AEAD_GCM_verify_service_indicator(ctx);
+  AEAD_GCM_verify_service_indicator(ctx, ctx->tag_len, nonce.size());
   return 1;
 }
 
@@ -1208,7 +1210,7 @@ static int aead_aes_gcm_tls13_sealv(const EVP_AEAD_CTX *ctx,
     return 0;
   }
 
-  AEAD_GCM_verify_service_indicator(ctx);
+  AEAD_GCM_verify_service_indicator(ctx, ctx->tag_len, nonce.size());
   return 1;
 }
 
