@@ -1258,9 +1258,10 @@ static bool ext_npn_add_serverhello(SSL_HANDSHAKE *hs, CBB *out) {
   const uint8_t *npa;
   unsigned npa_len;
 
-  if (ssl->ctx->next_protos_advertised_cb(
+  if (ssl->ctx->next_protos_advertised_cb == nullptr ||
+      ssl->ctx->next_protos_advertised_cb(
           ssl, &npa, &npa_len, ssl->ctx->next_protos_advertised_cb_arg) !=
-      SSL_TLSEXT_ERR_OK) {
+          SSL_TLSEXT_ERR_OK) {
     hs->next_proto_neg_seen = false;
     return true;
   }

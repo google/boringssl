@@ -12216,5 +12216,55 @@ TEST(SSLTest, PSKClientCallbackMaxIdentityLen) {
   }
 }
 
+TEST(SSLTest, ChangeContextWithoutNPNCallback) {
+  UniquePtr<SSL_CTX> server_ctx =
+      CreateContextWithTestCertificate(TLS_method());
+  ASSERT_TRUE(server_ctx);
+  SSL_CTX_set_max_proto_version(server_ctx.get(), TLS1_2_VERSION);
+
+  // An `SSL_CTX` that initially configures NPN, but switches to one that does
+  // not in the certificate callback.
+  UniquePtr<SSL_CTX> server_ctx_npn =
+      CreateContextWithTestCertificate(TLS_method());
+  ASSERT_TRUE(server_ctx_npn);
+  SSL_CTX_set_max_proto_version(server_ctx_npn.get(), TLS1_2_VERSION);
+  SSL_CTX_set_next_protos_advertised_cb(
+      server_ctx_npn.get(),
+      [](SSL *ssl, const uint8_t **out, unsigned *out_len, void *arg) -> int {
+        // We should never get this far.
+        ADD_FAILURE() << "NPN callback should not have been called";
+        return SSL_TLSEXT_ERR_ALERT_FATAL;
+      },
+      nullptr);
+  SSL_CTX_set_cert_cb(
+      server_ctx_npn.get(),
+      [](SSL *ssl, void *arg) -> int {
+        return SSL_set_SSL_CTX(ssl, static_cast<SSL_CTX *>(arg)) != nullptr;
+      },
+      server_ctx.get());
+
+  // Connect with NPN support.
+  UniquePtr<SSL_CTX> client_ctx(SSL_CTX_new(TLS_method()));
+  ASSERT_TRUE(client_ctx);
+  SSL_CTX_set_next_proto_select_cb(
+      client_ctx.get(),
+      [](SSL *ssl, uint8_t **out, uint8_t *out_len, const uint8_t *in,
+         unsigned in_len, void *arg) {
+        // We should never get this far.
+        ADD_FAILURE() << "NPN callback should not have been called";
+        return SSL_TLSEXT_ERR_ALERT_FATAL;
+      },
+      nullptr);
+  UniquePtr<SSL> client, server;
+  ASSERT_TRUE(ConnectClientAndServer(&client, &server, client_ctx.get(),
+                                     server_ctx_npn.get()));
+
+  // NPN should not have been negotiated.
+  const uint8_t *next_proto;
+  unsigned next_proto_len;
+  SSL_get0_next_proto_negotiated(client.get(), &next_proto, &next_proto_len);
+  EXPECT_EQ(0u, next_proto_len);
+}
+
 }  // namespace
 BSSL_NAMESPACE_END

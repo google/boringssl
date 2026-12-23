@@ -3521,6 +3521,8 @@ OPENSSL_EXPORT int SSL_CTX_set_tlsext_servername_arg(SSL_CTX *ctx, void *arg);
 // `SSL_CTX`. Callers should use `SSL_CTX_set_session_id_context` to partition
 // the session cache between different domains.
 //
+// This function returns `ctx` on success and nullptr on error.
+//
 // TODO(davidben): Should other settings change after this call?
 OPENSSL_EXPORT SSL_CTX *SSL_set_SSL_CTX(SSL *ssl, const SSL_CTX *ctx);
 
