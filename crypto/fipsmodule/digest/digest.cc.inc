@@ -19,9 +19,11 @@
 
 #include <openssl/err.h>
 #include <openssl/mem.h>
+#include <openssl/nid.h>
 
 #include "../../internal.h"
 #include "../../mem_internal.h"
+#include "../service_indicator/internal.h"
 #include "internal.h"
 
 
@@ -181,9 +183,31 @@ int EVP_DigestUpdate(EVP_MD_CTX *ctx, const void *data, size_t len) {
   return 1;
 }
 
+static bool evp_md_is_fips_approved(int md_type) {
+  switch (md_type) {
+    case NID_sha1:
+    case NID_sha224:
+    case NID_sha256:
+    case NID_sha384:
+    case NID_sha512:
+    case NID_sha512_256:
+      return true;
+    default:
+      return false;
+  }
+}
+
 int EVP_DigestFinal_ex(EVP_MD_CTX *ctx, uint8_t *md_out, unsigned int *size) {
   assert(ctx->digest->md_size <= EVP_MAX_MD_SIZE);
+  const bool lock_indicator = !evp_md_is_fips_approved(ctx->digest->type);
+  if (lock_indicator) {
+    FIPS_service_indicator_lock_state();
+  }
   ctx->digest->final(ctx, md_out);
+  if (lock_indicator) {
+    FIPS_service_indicator_unlock_state();
+  }
+
   if (size != nullptr) {
     *size = ctx->digest->md_size;
   }

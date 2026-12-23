@@ -1112,6 +1112,36 @@ TEST_P(EVPMDServiceIndicatorTest, EVP_Digests) {
   EXPECT_EQ(Bytes(test.expected_digest, test.length), Bytes(digest));
 }
 
+TEST(ServiceIndicatorTest, MD5SHA1) {
+  FIPSStatus approved = FIPSStatus::NOT_APPROVED;
+  uint8_t digest[MD5_DIGEST_LENGTH + SHA_DIGEST_LENGTH];
+  unsigned digest_len;
+
+  ScopedEVP_MD_CTX ctx;
+  ASSERT_TRUE(CALL_SERVICE_AND_CHECK_APPROVED(
+      approved, EVP_DigestInit_ex(ctx.get(), EVP_md5_sha1(), nullptr)));
+  EXPECT_EQ(approved, FIPSStatus::NOT_APPROVED);
+  ASSERT_TRUE(CALL_SERVICE_AND_CHECK_APPROVED(
+      approved, EVP_DigestUpdate(ctx.get(), kPlaintext, sizeof(kPlaintext))));
+  EXPECT_EQ(approved, FIPSStatus::NOT_APPROVED);
+  ASSERT_TRUE(CALL_SERVICE_AND_CHECK_APPROVED(
+      approved, EVP_DigestFinal_ex(ctx.get(), digest, &digest_len)));
+  EXPECT_EQ(approved, FIPSStatus::NOT_APPROVED);
+  ASSERT_EQ(digest_len, sizeof(digest));
+  EXPECT_EQ(Bytes(kOutput_md5), Bytes(digest, MD5_DIGEST_LENGTH));
+  EXPECT_EQ(Bytes(kOutput_sha1),
+            Bytes(digest + MD5_DIGEST_LENGTH, SHA_DIGEST_LENGTH));
+
+  ASSERT_TRUE(CALL_SERVICE_AND_CHECK_APPROVED(
+      approved, EVP_Digest(kPlaintext, sizeof(kPlaintext), digest, &digest_len,
+                           EVP_md5_sha1(), nullptr)));
+  EXPECT_EQ(approved, FIPSStatus::NOT_APPROVED);
+  ASSERT_EQ(digest_len, sizeof(digest));
+  EXPECT_EQ(Bytes(kOutput_md5), Bytes(digest, MD5_DIGEST_LENGTH));
+  EXPECT_EQ(Bytes(kOutput_sha1),
+            Bytes(digest + MD5_DIGEST_LENGTH, SHA_DIGEST_LENGTH));
+}
+
 static const struct HMACTestVector {
   // func is the hash function for HMAC to test.
   const EVP_MD *(*func)();
