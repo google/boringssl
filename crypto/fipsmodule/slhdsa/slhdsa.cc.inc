@@ -551,7 +551,7 @@ bcm_status bssl::BCM_slhdsa_sha2_128s_prehash_sign(
   BCM_slhdsa_sha2_128s_sign_internal(out_signature, private_key, M_prime_header,
                                      context_and_oid, context_and_oid_len,
                                      hashed_msg, hashed_msg_len, entropy);
-  return bcm_status::approved;
+  return bcm_status::not_approved;
 }
 
 bcm_status bssl::BCM_slhdsa_shake_256f_prehash_sign(
@@ -643,10 +643,9 @@ bcm_status bssl::BCM_slhdsa_sha2_128s_prehash_verify(
     return bcm_status::failure;
   }
 
-  return bcm_as_approved_status(
-      bcm_success(BCM_slhdsa_sha2_128s_verify_internal(
-          signature, signature_len, public_key, M_prime_header, context_and_oid,
-          context_and_oid_len, hashed_msg, hashed_msg_len)));
+  return BCM_slhdsa_sha2_128s_verify_internal(
+      signature, signature_len, public_key, M_prime_header, context_and_oid,
+      context_and_oid_len, hashed_msg, hashed_msg_len);
 }
 
 bcm_status bssl::BCM_slhdsa_shake_256f_prehash_verify(
