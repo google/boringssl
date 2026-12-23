@@ -27,6 +27,7 @@
 #include <openssl/ecdh.h>
 #include <openssl/err.h>
 #include <openssl/evp.h>
+#include <openssl/hkdf.h>
 #include <openssl/hmac.h>
 #include <openssl/md4.h>
 #include <openssl/md5.h>
@@ -1960,6 +1961,78 @@ TEST_P(KDF_ServiceIndicatorTest, TLS13KDF) {
                     /*hash=*/kTLSSeed2, sizeof(kTLSSeed2))));
 
   EXPECT_EQ(approved, test.expect_approved);
+}
+
+TEST(ServiceIndicatorTest, KDFSecretLength) {
+  const uint8_t kSecret[32] = {0};
+  const uint8_t kSalt[32] = {1};
+  uint8_t output[32];
+  size_t prk_len;
+  FIPSStatus approved = FIPSStatus::NOT_APPROVED;
+
+  for (const size_t secret_len : {0, 13, 14, 32}) {
+    SCOPED_TRACE(secret_len);
+    const FIPSStatus expected =
+        secret_len >= 14 ? FIPSStatus::APPROVED : FIPSStatus::NOT_APPROVED;
+
+    ASSERT_TRUE(CALL_SERVICE_AND_CHECK_APPROVED(
+        approved, HKDF(output, sizeof(output), EVP_sha256(), kSecret,
+                       secret_len, nullptr, 0, nullptr, 0)));
+    EXPECT_EQ(approved, expected);
+
+    ASSERT_TRUE(CALL_SERVICE_AND_CHECK_APPROVED(
+        approved, HKDF(output, sizeof(output), EVP_sha256(), kSecret,
+                       secret_len, kSalt, sizeof(kSalt), nullptr, 0)));
+    EXPECT_EQ(approved, expected);
+
+    ASSERT_TRUE(CALL_SERVICE_AND_CHECK_APPROVED(
+        approved, HKDF_extract(output, &prk_len, EVP_sha256(), kSecret,
+                               secret_len, nullptr, 0)));
+    EXPECT_EQ(approved, expected);
+
+    ASSERT_TRUE(CALL_SERVICE_AND_CHECK_APPROVED(
+        approved, HKDF_extract(output, &prk_len, EVP_sha256(), kSecret,
+                               secret_len, kSalt, sizeof(kSalt))));
+    EXPECT_EQ(approved, expected);
+
+    ASSERT_TRUE(CALL_SERVICE_AND_CHECK_APPROVED(
+        approved,
+        CRYPTO_tls1_prf(EVP_sha256(), output, sizeof(output), kSecret,
+                        secret_len, kTLSLabel, sizeof(kTLSLabel), kTLSSeed1,
+                        sizeof(kTLSSeed1), kTLSSeed2, sizeof(kTLSSeed2))));
+    EXPECT_EQ(approved, expected);
+
+    ASSERT_TRUE(CALL_SERVICE_AND_CHECK_APPROVED(
+        approved, CRYPTO_tls13_hkdf_expand_label(
+                      output, sizeof(output), EVP_sha256(), kSecret, secret_len,
+                      /*label=*/kTLSSeed1, sizeof(kTLSSeed1),
+                      /*hash=*/kTLSSeed2, sizeof(kTLSSeed2))));
+    EXPECT_EQ(approved, expected);
+  }
+
+  // Short outputs remain approved for TLS 1.3 (e.g. a 12-byte IV).
+  ASSERT_TRUE(CALL_SERVICE_AND_CHECK_APPROVED(
+      approved, CRYPTO_tls13_hkdf_expand_label(
+                    output, 12, EVP_sha256(), kSecret, 14, /*label=*/kTLSSeed1,
+                    sizeof(kTLSSeed1), /*hash=*/kTLSSeed2, sizeof(kTLSSeed2))));
+  EXPECT_EQ(approved, FIPSStatus::APPROVED);
+
+  // RFC 5869 section 2.3 requires a PRK of at least HashLen bytes.
+  for (const size_t len : {0, 13, 14, 31, 32}) {
+    SCOPED_TRACE(len);
+    const FIPSStatus expected = len >= SHA256_DIGEST_LENGTH
+                                    ? FIPSStatus::APPROVED
+                                    : FIPSStatus::NOT_APPROVED;
+    ASSERT_TRUE(CALL_SERVICE_AND_CHECK_APPROVED(
+        approved, HKDF_expand(output, sizeof(output), EVP_sha256(), kSecret,
+                              len, nullptr, 0)));
+    EXPECT_EQ(approved, expected);
+  }
+
+  ASSERT_TRUE(CALL_SERVICE_AND_CHECK_APPROVED(
+      approved, HKDF_expand(output, 0, EVP_sha256(), kSecret, sizeof(kSecret),
+                            nullptr, 0)));
+  EXPECT_EQ(approved, FIPSStatus::NOT_APPROVED);
 }
 
 TEST(ServiceIndicatorTest, CMAC) {

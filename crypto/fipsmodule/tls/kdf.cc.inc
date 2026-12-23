@@ -113,6 +113,7 @@ int CRYPTO_tls1_prf(const EVP_MD *digest, uint8_t *out, size_t out_len,
   OPENSSL_memset(out, 0, out_len);
 
   const EVP_MD *const original_digest = digest;
+  const size_t original_secret_len = secret_len;
   FIPS_service_indicator_lock_state();
   int ret = 0;
 
@@ -136,7 +137,7 @@ int CRYPTO_tls1_prf(const EVP_MD *digest, uint8_t *out, size_t out_len,
 end:
   FIPS_service_indicator_unlock_state();
   if (ret) {
-    TLSKDF_verify_service_indicator(original_digest);
+    TLSKDF_verify_service_indicator(original_digest, original_secret_len);
   }
   return ret;
 }
@@ -174,7 +175,7 @@ int bssl::CRYPTO_tls13_hkdf_expand_label(uint8_t *out, size_t out_len,
 
   FIPS_service_indicator_unlock_state();
   if (ret) {
-    TLSKDF_verify_service_indicator(digest);
+    TLSKDF_verify_service_indicator(digest, secret_len);
   }
   return ret;
 }

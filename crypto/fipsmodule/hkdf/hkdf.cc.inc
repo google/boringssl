@@ -21,6 +21,7 @@
 #include <openssl/hmac.h>
 
 #include "../../internal.h"
+#include "../service_indicator/internal.h"
 
 
 using namespace bssl;
@@ -32,12 +33,16 @@ int HKDF(uint8_t *out_key, size_t out_len, const EVP_MD *digest,
   uint8_t prk[EVP_MAX_MD_SIZE];
   size_t prk_len;
 
-  if (!HKDF_extract(prk, &prk_len, digest, secret, secret_len, salt,
-                    salt_len) ||
-      !HKDF_expand(out_key, out_len, digest, prk, prk_len, info, info_len)) {
+  FIPS_service_indicator_lock_state();
+  const int ok =
+      HKDF_extract(prk, &prk_len, digest, secret, secret_len, salt, salt_len) &&
+      HKDF_expand(out_key, out_len, digest, prk, prk_len, info, info_len);
+  FIPS_service_indicator_unlock_state();
+  if (!ok) {
     return 0;
   }
 
+  HMAC_verify_service_indicator(digest, secret_len);
   return 1;
 }
 
@@ -49,13 +54,17 @@ int HKDF_extract(uint8_t *out_key, size_t *out_len, const EVP_MD *digest,
   // If salt is not given, HashLength zeros are used. However, HMAC does that
   // internally already so we can ignore it.
   unsigned len;
-  if (HMAC(digest, salt, salt_len, secret, secret_len, out_key, &len) ==
-      nullptr) {
+  FIPS_service_indicator_lock_state();
+  const uint8_t *const ok =
+      HMAC(digest, salt, salt_len, secret, secret_len, out_key, &len);
+  FIPS_service_indicator_unlock_state();
+  if (ok == nullptr) {
     OPENSSL_PUT_ERROR(HKDF, ERR_R_HMAC_LIB);
     return 0;
   }
   *out_len = len;
   assert(*out_len == EVP_MD_size(digest));
+  HMAC_verify_service_indicator(digest, secret_len);
   return 1;
 }
 
@@ -77,6 +86,7 @@ int HKDF_expand(uint8_t *out_key, size_t out_len, const EVP_MD *digest,
     return 0;
   }
 
+  FIPS_service_indicator_lock_state();
   HMAC_CTX_init(&hmac);
   if (!HMAC_Init_ex(&hmac, prk, prk_len, digest, nullptr)) {
     goto out;
@@ -106,9 +116,12 @@ int HKDF_expand(uint8_t *out_key, size_t out_len, const EVP_MD *digest,
   ret = 1;
 
 out:
+  FIPS_service_indicator_unlock_state();
   HMAC_CTX_cleanup(&hmac);
   if (ret != 1) {
     OPENSSL_PUT_ERROR(HKDF, ERR_R_HMAC_LIB);
+  } else if (out_len > 0 && prk_len >= digest_len) {
+    HMAC_verify_service_indicator(digest, prk_len);
   }
   return ret;
 }
