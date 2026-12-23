@@ -12,11 +12,13 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+#include <openssl/bn.h>
 #include <openssl/crypto.h>
 #include <openssl/ec.h>
 #include <openssl/ec_key.h>
 #include <openssl/err.h>
 #include <openssl/evp.h>
+#include <openssl/rsa.h>
 
 #include "../../evp/internal.h"
 #include "../../internal.h"
@@ -214,6 +216,13 @@ static void evp_md_ctx_verify_service_indicator(const EVP_MD_CTX *ctx,
 
   // EVP_PKEY_RSA_PSS SPKIs aren't supported.
   if (pkey_type == EVP_PKEY_RSA) {
+    // Only e = 65537 is registered with ACVP.
+    const RSA *const rsa = EVP_PKEY_get0_RSA(pkey);
+    const BIGNUM *const e = rsa != nullptr ? RSA_get0_e(rsa) : nullptr;
+    if (e == nullptr || !BN_is_word(e, RSA_F4)) {
+      goto err;
+    }
+
     // Message digest used in the private key should be of the same type
     // as the given one, so we extract the MD type from the `EVP_PKEY`
     // and compare it with the type in `ctx`.

@@ -1725,6 +1725,75 @@ TEST_P(RSAServiceIndicatorTest, RSASigVer) {
   EXPECT_EQ(approved, test.sig_ver_expect_approved);
 }
 
+TEST(ServiceIndicatorTest, RSAPublicExponent) {
+  auto check_key = [](RSA *rsa, bool can_verify, FIPSStatus expected) {
+    UniquePtr<EVP_PKEY> pkey(EVP_PKEY_new());
+    ASSERT_TRUE(pkey);
+    ASSERT_TRUE(EVP_PKEY_set1_RSA(pkey.get(), rsa));
+
+    FIPSStatus approved = FIPSStatus::NOT_APPROVED;
+    ScopedEVP_MD_CTX md_ctx;
+    ASSERT_TRUE(EVP_DigestSignInit(md_ctx.get(), nullptr, EVP_sha256(), nullptr,
+                                   pkey.get()));
+    std::vector<uint8_t> signature(EVP_PKEY_size(pkey.get()));
+    size_t sig_len = signature.size();
+    ASSERT_TRUE(CALL_SERVICE_AND_CHECK_APPROVED(
+        approved, EVP_DigestSign(md_ctx.get(), signature.data(), &sig_len,
+                                 kPlaintext, sizeof(kPlaintext))));
+    EXPECT_EQ(approved, expected);
+    signature.resize(sig_len);
+
+    if (can_verify) {
+      md_ctx.Reset();
+      ASSERT_TRUE(EVP_DigestVerifyInit(md_ctx.get(), nullptr, EVP_sha256(),
+                                       nullptr, pkey.get()));
+      ASSERT_TRUE(CALL_SERVICE_AND_CHECK_APPROVED(
+          approved,
+          EVP_DigestVerify(md_ctx.get(), signature.data(), signature.size(),
+                           kPlaintext, sizeof(kPlaintext))));
+      EXPECT_EQ(approved, expected);
+    }
+  };
+
+  RSA *const base = GetRSAKey(2048);
+  {
+    SCOPED_TRACE("e = 65537");
+    check_key(base, /*can_verify=*/true, FIPSStatus::APPROVED);
+  }
+
+  for (const BN_ULONG exp : {BN_ULONG{3}, BN_ULONG{65539}}) {
+    SCOPED_TRACE(exp);
+    UniquePtr<BIGNUM> e(BN_new());
+    ASSERT_TRUE(e);
+    ASSERT_TRUE(BN_set_word(e.get(), exp));
+    UniquePtr<RSA> rsa = NewRSAKeyFromPrimes(2048, e.get());
+    ASSERT_TRUE(rsa);
+    check_key(rsa.get(), /*can_verify=*/true, FIPSStatus::NOT_APPROVED);
+  }
+
+  // Construct a key with e >= 2^256 by swapping d and e. Since e is small,
+  // e mod (p - 1) and e mod (q - 1) are simply e.
+  const BIGNUM *const n = RSA_get0_n(base);
+  const BIGNUM *const e = RSA_get0_e(base);
+  const BIGNUM *const d = RSA_get0_d(base);
+  ASSERT_GT(BN_num_bits(d), 256u);
+  UniquePtr<RSA> large_e(RSA_new_private_key_large_e(
+      n, /*e=*/d, /*d=*/e, RSA_get0_p(base), RSA_get0_q(base), /*dmp1=*/e,
+      /*dmq1=*/e, RSA_get0_iqmp(base)));
+  ASSERT_TRUE(large_e);
+  {
+    SCOPED_TRACE("large e");
+    check_key(large_e.get(), /*can_verify=*/true, FIPSStatus::NOT_APPROVED);
+  }
+
+  UniquePtr<RSA> no_e(RSA_new_private_key_no_e(n, d));
+  ASSERT_TRUE(no_e);
+  {
+    SCOPED_TRACE("no e");
+    check_key(no_e.get(), /*can_verify=*/false, FIPSStatus::NOT_APPROVED);
+  }
+}
+
 struct ECDSATestVector {
   // nid is the input curve nid.
   int nid;
