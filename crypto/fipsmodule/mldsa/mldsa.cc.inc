@@ -2837,7 +2837,7 @@ bcm_status bssl::BCM_mldsa65_sign_internal(
     const uint8_t *context_prefix, size_t context_prefix_len,
     const uint8_t *context, size_t context_len,
     const uint8_t randomizer[BCM_MLDSA_SIGNATURE_RANDOMIZER_BYTES]) {
-  return bcm_as_approved_status(mldsa_sign_internal(
+  return bcm_as_not_approved_status(mldsa_sign_internal(
       out_encoded_signature, mldsa::private_key_from_external_65(private_key),
       msg, msg_len, context_prefix, context_prefix_len, context, context_len,
       randomizer));
@@ -2848,7 +2848,7 @@ bcm_status bssl::BCM_mldsa65_sign_mu_internal(
     const MLDSA65_private_key *private_key,
     const uint8_t msg_rep[MLDSA_MU_BYTES],
     const uint8_t randomizer[BCM_MLDSA_SIGNATURE_RANDOMIZER_BYTES]) {
-  return bcm_as_approved_status(mldsa_sign_mu(
+  return bcm_as_not_approved_status(mldsa_sign_mu(
       out_encoded_signature, mldsa::private_key_from_external_65(private_key),
       msg_rep, randomizer));
 }
@@ -2965,7 +2965,7 @@ bcm_status bssl::BCM_mldsa65_verify_internal(
     const uint8_t encoded_signature[MLDSA65_SIGNATURE_BYTES],
     const uint8_t *msg, size_t msg_len, const uint8_t *context_prefix,
     size_t context_prefix_len, const uint8_t *context, size_t context_len) {
-  return bcm_as_approved_status(mldsa::mldsa_verify_internal<6, 5>(
+  return bcm_as_not_approved_status(mldsa::mldsa_verify_internal<6, 5>(
       mldsa::public_key_from_external_65(public_key), encoded_signature, msg,
       msg_len, context_prefix, context_prefix_len, context, context_len));
 }
@@ -3104,7 +3104,7 @@ bcm_status bssl::BCM_mldsa87_sign_internal(
     const uint8_t *context_prefix, size_t context_prefix_len,
     const uint8_t *context, size_t context_len,
     const uint8_t randomizer[BCM_MLDSA_SIGNATURE_RANDOMIZER_BYTES]) {
-  return bcm_as_approved_status(mldsa_sign_internal(
+  return bcm_as_not_approved_status(mldsa_sign_internal(
       out_encoded_signature, mldsa::private_key_from_external_87(private_key),
       msg, msg_len, context_prefix, context_prefix_len, context, context_len,
       randomizer));
@@ -3115,7 +3115,7 @@ bcm_status bssl::BCM_mldsa87_sign_mu_internal(
     const MLDSA87_private_key *private_key,
     const uint8_t msg_rep[MLDSA_MU_BYTES],
     const uint8_t randomizer[BCM_MLDSA_SIGNATURE_RANDOMIZER_BYTES]) {
-  return bcm_as_approved_status(mldsa_sign_mu(
+  return bcm_as_not_approved_status(mldsa_sign_mu(
       out_encoded_signature, mldsa::private_key_from_external_87(private_key),
       msg_rep, randomizer));
 }
@@ -3233,7 +3233,7 @@ bcm_status bssl::BCM_mldsa87_verify_internal(
     const uint8_t encoded_signature[MLDSA87_SIGNATURE_BYTES],
     const uint8_t *msg, size_t msg_len, const uint8_t *context_prefix,
     size_t context_prefix_len, const uint8_t *context, size_t context_len) {
-  return bcm_as_approved_status(mldsa::mldsa_verify_internal<8, 7>(
+  return bcm_as_not_approved_status(mldsa::mldsa_verify_internal<8, 7>(
       mldsa::public_key_from_external_87(public_key), encoded_signature, msg,
       msg_len, context_prefix, context_prefix_len, context, context_len));
 }
@@ -3372,7 +3372,7 @@ bcm_status bssl::BCM_mldsa44_sign_internal(
     const uint8_t *context_prefix, size_t context_prefix_len,
     const uint8_t *context, size_t context_len,
     const uint8_t randomizer[BCM_MLDSA_SIGNATURE_RANDOMIZER_BYTES]) {
-  return bcm_as_approved_status(mldsa_sign_internal(
+  return bcm_as_not_approved_status(mldsa_sign_internal(
       out_encoded_signature, mldsa::private_key_from_external_44(private_key),
       msg, msg_len, context_prefix, context_prefix_len, context, context_len,
       randomizer));
@@ -3383,7 +3383,7 @@ bcm_status bssl::BCM_mldsa44_sign_mu_internal(
     const MLDSA44_private_key *private_key,
     const uint8_t msg_rep[MLDSA_MU_BYTES],
     const uint8_t randomizer[BCM_MLDSA_SIGNATURE_RANDOMIZER_BYTES]) {
-  return bcm_as_approved_status(mldsa_sign_mu(
+  return bcm_as_not_approved_status(mldsa_sign_mu(
       out_encoded_signature, mldsa::private_key_from_external_44(private_key),
       msg_rep, randomizer));
 }
@@ -3501,7 +3501,7 @@ bcm_status bssl::BCM_mldsa44_verify_internal(
     const uint8_t encoded_signature[MLDSA44_SIGNATURE_BYTES],
     const uint8_t *msg, size_t msg_len, const uint8_t *context_prefix,
     size_t context_prefix_len, const uint8_t *context, size_t context_len) {
-  return bcm_as_approved_status(mldsa::mldsa_verify_internal<4, 4>(
+  return bcm_as_not_approved_status(mldsa::mldsa_verify_internal<4, 4>(
       mldsa::public_key_from_external_44(public_key), encoded_signature, msg,
       msg_len, context_prefix, context_prefix_len, context, context_len));
 }

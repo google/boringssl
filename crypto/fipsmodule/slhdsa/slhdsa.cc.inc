@@ -507,9 +507,10 @@ bcm_infallible bssl::BCM_slhdsa_sha2_128s_sign_internal(
     size_t context_len, const uint8_t *msg, size_t msg_len,
     const uint8_t entropy[BCM_SLHDSA_SHA2_128S_N]) {
   fips::ensure_sign_self_test();
-  return sign_internal_no_self_test(&kSLHDSAConfigSHA2_128s, out_signature,
-                                    secret_key, header, context, context_len,
-                                    msg, msg_len, entropy);
+  sign_internal_no_self_test(&kSLHDSAConfigSHA2_128s, out_signature, secret_key,
+                             header, context, context_len, msg, msg_len,
+                             entropy);
+  return bcm_infallible::not_approved;
 }
 
 bcm_infallible bssl::BCM_slhdsa_shake_256f_sign_internal(
@@ -597,9 +598,10 @@ bcm_status bssl::BCM_slhdsa_sha2_128s_verify(
   M_prime_header[0] = 0;  // domain separator for pure verification
   M_prime_header[1] = (uint8_t)context_len;
 
-  return BCM_slhdsa_sha2_128s_verify_internal(
-      signature, signature_len, public_key, M_prime_header, context,
-      context_len, msg, msg_len);
+  return bcm_as_approved_status(
+      bcm_success(BCM_slhdsa_sha2_128s_verify_internal(
+          signature, signature_len, public_key, M_prime_header, context,
+          context_len, msg, msg_len)));
 }
 
 bcm_status bssl::BCM_slhdsa_shake_256f_verify(
@@ -641,9 +643,10 @@ bcm_status bssl::BCM_slhdsa_sha2_128s_prehash_verify(
     return bcm_status::failure;
   }
 
-  return BCM_slhdsa_sha2_128s_verify_internal(
-      signature, signature_len, public_key, M_prime_header, context_and_oid,
-      context_and_oid_len, hashed_msg, hashed_msg_len);
+  return bcm_as_approved_status(
+      bcm_success(BCM_slhdsa_sha2_128s_verify_internal(
+          signature, signature_len, public_key, M_prime_header, context_and_oid,
+          context_and_oid_len, hashed_msg, hashed_msg_len)));
 }
 
 bcm_status bssl::BCM_slhdsa_shake_256f_prehash_verify(
@@ -678,9 +681,9 @@ bcm_status bssl::BCM_slhdsa_sha2_128s_verify_internal(
     const uint8_t header[BCM_SLHDSA_M_PRIME_HEADER_LEN], const uint8_t *context,
     size_t context_len, const uint8_t *msg, size_t msg_len) {
   fips::ensure_verify_self_test();
-  return verify_internal(&kSLHDSAConfigSHA2_128s, signature, signature_len,
-                         public_key, header, context, context_len, msg,
-                         msg_len);
+  return bcm_as_not_approved_status(bcm_success(
+      verify_internal(&kSLHDSAConfigSHA2_128s, signature, signature_len,
+                      public_key, header, context, context_len, msg, msg_len)));
 }
 
 bcm_status bssl::BCM_slhdsa_shake_256f_verify_internal(

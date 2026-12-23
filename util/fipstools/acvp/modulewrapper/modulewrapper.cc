@@ -2222,16 +2222,16 @@ static bool MLDSASigGenSeed(const Span<const uint8_t> args[],
 
   uint8_t signature[SignatureBytes];
   if (mu.size() != 0) {
-    if (SignMuInternal(signature, priv.get(), mu.data(), randomizer.data()) !=
-        bcm_status::approved) {
+    if (!bcm_success(SignMuInternal(signature, priv.get(), mu.data(),
+                                    randomizer.data()))) {
       LOG_ERROR("ML-DSA mu-signing failed.\n");
       return false;
     }
-  } else if (SignInternal(signature, priv.get(), msg.data(), msg.size(),
-                          // It's not just an empty context, the context
-                          // prefix is omitted too.
-                          nullptr, 0, nullptr, 0,
-                          randomizer.data()) != bcm_status::approved) {
+  } else if (!bcm_success(
+                 SignInternal(signature, priv.get(), msg.data(), msg.size(),
+                              // It's not just an empty context, the
+                              // context prefix is omitted too.
+                              nullptr, 0, nullptr, 0, randomizer.data()))) {
     LOG_ERROR("ML-DSA signing failed.\n");
     return false;
   }
