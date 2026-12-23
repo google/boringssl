@@ -1919,10 +1919,9 @@ TEST(ServiceIndicatorTest, CMAC) {
   UniquePtr<CMAC_CTX> ctx(CMAC_CTX_new());
   ASSERT_TRUE(ctx);
 
-  // Test running the CMAC interfaces one by one directly, and check
-  // `CMAC_Final` for approval at the end. `CMAC_Init` and `CMAC_Update`
-  // should not be approved, because the functions do not indicate that a
-  // service has been fully completed yet.
+  // CMAC is not CAVP-validated (it is marked `acvptoolTestOnly` in
+  // modulewrapper.cc), so none of the CMAC interfaces should report as
+  // approved, and the underlying AES-CBC calls must not update the indicator.
   ASSERT_TRUE(CALL_SERVICE_AND_CHECK_APPROVED(
       approved, CMAC_Init(ctx.get(), kAESKey, sizeof(kAESKey),
                           EVP_aes_128_cbc(), nullptr)));
@@ -1941,25 +1940,27 @@ TEST(ServiceIndicatorTest, CMAC) {
 
   ASSERT_TRUE(CALL_SERVICE_AND_CHECK_APPROVED(
       approved, CMAC_Final(ctx.get(), mac, &out_len)));
-  EXPECT_EQ(approved, FIPSStatus::APPROVED);
+  EXPECT_EQ(approved, FIPSStatus::NOT_APPROVED);
   EXPECT_EQ(Bytes(kAESCMACOutput), Bytes(mac));
 
-  // Test using the one-shot API for approval.
+  // Test the one-shot API with both supported key sizes.
   ASSERT_TRUE(CALL_SERVICE_AND_CHECK_APPROVED(
       approved,
       AES_CMAC(mac, kAESKey, sizeof(kAESKey), kPlaintext, sizeof(kPlaintext))));
   EXPECT_EQ(Bytes(kAESCMACOutput), Bytes(mac));
-  EXPECT_EQ(approved, FIPSStatus::APPROVED);
+  EXPECT_EQ(approved, FIPSStatus::NOT_APPROVED);
+  ASSERT_TRUE(CALL_SERVICE_AND_CHECK_APPROVED(
+      approved, AES_CMAC(mac, kAESKey_256, sizeof(kAESKey_256), kPlaintext,
+                         sizeof(kPlaintext))));
+  EXPECT_EQ(approved, FIPSStatus::NOT_APPROVED);
 
-  // Only AES-128 and AES-256 CMAC are approved.
   const struct {
     const EVP_CIPHER *cipher;
     Span<const uint8_t> key;
-    FIPSStatus expect_approved;
   } kCiphers[] = {
-      {EVP_aes_256_cbc(), kAESKey_256, FIPSStatus::APPROVED},
-      {EVP_aes_192_cbc(), kAESKey_192, FIPSStatus::NOT_APPROVED},
-      {EVP_des_ede3_cbc(), kAESKey_192, FIPSStatus::NOT_APPROVED},
+      {EVP_aes_256_cbc(), kAESKey_256},
+      {EVP_aes_192_cbc(), kAESKey_192},
+      {EVP_des_ede3_cbc(), kAESKey_192},
   };
   for (const auto &t : kCiphers) {
     SCOPED_TRACE(EVP_CIPHER_nid(t.cipher));
@@ -1968,7 +1969,7 @@ TEST(ServiceIndicatorTest, CMAC) {
     ASSERT_TRUE(CMAC_Update(ctx.get(), kPlaintext, sizeof(kPlaintext)));
     ASSERT_TRUE(CALL_SERVICE_AND_CHECK_APPROVED(
         approved, CMAC_Final(ctx.get(), mac, &out_len)));
-    EXPECT_EQ(approved, t.expect_approved);
+    EXPECT_EQ(approved, FIPSStatus::NOT_APPROVED);
   }
 }
 

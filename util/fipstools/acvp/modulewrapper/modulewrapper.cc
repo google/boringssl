@@ -1870,7 +1870,8 @@ static bool CMAC_AES(const Span<const uint8_t> args[],
 static bool CMAC_AESVerify(const Span<const uint8_t> args[],
                            ReplyCallback write_reply) {
   // This function is just for testing since libcrypto doesn't do the
-  // verification itself. The regcap doesn't advertise "ver" support.
+  // verification itself. CMAC-AES is marked `acvptoolTestOnly`, so it is
+  // omitted from the regcap.
   uint8_t mac[16];
   if (!AES_CMAC(mac, args[0].data(), args[0].size(), args[1].data(),
                 args[1].size()) ||

@@ -56,8 +56,6 @@ int AES_CMAC(uint8_t out[16], const uint8_t *key, size_t key_len,
              const uint8_t *in, size_t in_len) {
   const EVP_CIPHER *cipher;
   switch (key_len) {
-    // WARNING: this code assumes that all supported key sizes are FIPS
-    // Approved.
     case 16:
       cipher = EVP_aes_128_cbc();
       break;
@@ -72,17 +70,10 @@ int AES_CMAC(uint8_t out[16], const uint8_t *key, size_t key_len,
   CMAC_CTX ctx;
   CMAC_CTX_init(&ctx);
 
-  // We have to verify that all the CMAC services actually succeed before
-  // updating the indicator state, so we lock the state here.
-  FIPS_service_indicator_lock_state();
   const int ok = CMAC_Init(&ctx, key, key_len, cipher, nullptr /* engine */) &&
                  CMAC_Update(&ctx, in, in_len) &&
                  CMAC_Final(&ctx, out, &scratch_out_len);
-  FIPS_service_indicator_unlock_state();
 
-  if (ok) {
-    FIPS_service_indicator_update_state();
-  }
   CMAC_CTX_cleanup(&ctx);
   return ok;
 }
@@ -258,8 +249,9 @@ int CMAC_Final(CMAC_CTX *ctx, uint8_t *out, size_t *out_len) {
   size_t block_size = EVP_CIPHER_CTX_block_size(&ctx->cipher_ctx);
   assert(block_size <= AES_BLOCK_SIZE);
 
-  // We have to avoid the underlying AES-CBC `EVP_Cipher` services updating the
-  // indicator state, so we lock the state here.
+  // CMAC is not CAVP-validated (it is marked `acvptoolTestOnly` in
+  // modulewrapper.cc), so we lock the state to avoid the underlying AES-CBC
+  // `EVP_Cipher` call updating the indicator and do not update it on exit.
   FIPS_service_indicator_lock_state();
 
   *out_len = block_size;
@@ -286,8 +278,5 @@ int CMAC_Final(CMAC_CTX *ctx, uint8_t *out, size_t *out_len) {
 
 out:
   FIPS_service_indicator_unlock_state();
-  if (ret && out != nullptr) {
-    CMAC_verify_service_indicator(&ctx->cipher_ctx);
-  }
   return ret;
 }
