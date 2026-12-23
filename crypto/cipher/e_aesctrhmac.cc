@@ -258,6 +258,7 @@ static const EVP_AEAD aead_aes_128_ctr_hmac_sha256 = {
     12,                                    // nonce length
     EVP_AEAD_AES_CTR_HMAC_SHA256_TAG_LEN,  // overhead
     EVP_AEAD_AES_CTR_HMAC_SHA256_TAG_LEN,  // max tag length
+    false,                                 // in_bcm
 
     aead_aes_ctr_hmac_sha256_init,
     nullptr /* init_with_direction */,
@@ -274,6 +275,7 @@ static const EVP_AEAD aead_aes_256_ctr_hmac_sha256 = {
     12,                                    // nonce length
     EVP_AEAD_AES_CTR_HMAC_SHA256_TAG_LEN,  // overhead
     EVP_AEAD_AES_CTR_HMAC_SHA256_TAG_LEN,  // max tag length
+    false,                                 // in_bcm
 
     aead_aes_ctr_hmac_sha256_init,
     nullptr /* init_with_direction */,

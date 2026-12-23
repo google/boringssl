@@ -707,6 +707,106 @@ TEST_P(AEADServiceIndicatorTest, EVP_AEAD) {
   }
 }
 
+TEST(ServiceIndicatorTest, NonBCMAEADs) {
+  static const struct {
+    const char *name;
+    const EVP_AEAD *(*func)();
+    bool fixed_tag;
+  } kAEADs[] = {
+      {"AES-128-CBC-SHA1-TLS", EVP_aead_aes_128_cbc_sha1_tls, false},
+      {"AES-128-CBC-SHA1-TLS-implicit-IV",
+       EVP_aead_aes_128_cbc_sha1_tls_implicit_iv, false},
+      {"AES-128-CBC-SHA256-TLS", EVP_aead_aes_128_cbc_sha256_tls, false},
+      {"AES-256-CBC-SHA1-TLS", EVP_aead_aes_256_cbc_sha1_tls, false},
+      {"AES-256-CBC-SHA1-TLS-implicit-IV",
+       EVP_aead_aes_256_cbc_sha1_tls_implicit_iv, false},
+      {"DES-EDE3-CBC-SHA1-TLS", EVP_aead_des_ede3_cbc_sha1_tls, false},
+      {"DES-EDE3-CBC-SHA1-TLS-implicit-IV",
+       EVP_aead_des_ede3_cbc_sha1_tls_implicit_iv, false},
+      {"AES-128-EAX", EVP_aead_aes_128_eax, true},
+      {"AES-256-EAX", EVP_aead_aes_256_eax, true},
+      {"AES-128-CTR-HMAC-SHA256", EVP_aead_aes_128_ctr_hmac_sha256, true},
+      {"AES-256-CTR-HMAC-SHA256", EVP_aead_aes_256_ctr_hmac_sha256, true},
+      {"AES-128-GCM-SIV", EVP_aead_aes_128_gcm_siv, true},
+      {"AES-256-GCM-SIV", EVP_aead_aes_256_gcm_siv, true},
+      {"ChaCha20-Poly1305", EVP_aead_chacha20_poly1305, true},
+      {"XChaCha20-Poly1305", EVP_aead_xchacha20_poly1305, true},
+  };
+
+  // TLS CBC AEADs require 11 bytes of additional data.
+  const uint8_t kAD[11] = {0};
+  for (const auto &test : kAEADs) {
+    SCOPED_TRACE(test.name);
+    const EVP_AEAD *const aead = test.func();
+    std::vector<uint8_t> key(EVP_AEAD_key_length(aead), 0x11);
+    std::vector<uint8_t> nonce(EVP_AEAD_nonce_length(aead), 0x22);
+    FIPSStatus approved = FIPSStatus::NOT_APPROVED;
+
+    ScopedEVP_AEAD_CTX seal_ctx;
+    ASSERT_TRUE(CALL_SERVICE_AND_CHECK_APPROVED(
+        approved, EVP_AEAD_CTX_init_with_direction(
+                      seal_ctx.get(), aead, key.data(), key.size(),
+                      EVP_AEAD_DEFAULT_TAG_LENGTH, evp_aead_seal)));
+    EXPECT_EQ(approved, FIPSStatus::NOT_APPROVED);
+
+    std::vector<uint8_t> ciphertext(sizeof(kPlaintext) +
+                                    EVP_AEAD_max_overhead(aead));
+    size_t ciphertext_len;
+    ASSERT_TRUE(CALL_SERVICE_AND_CHECK_APPROVED(
+        approved,
+        EVP_AEAD_CTX_seal(seal_ctx.get(), ciphertext.data(), &ciphertext_len,
+                          ciphertext.size(), nonce.data(), nonce.size(),
+                          kPlaintext, sizeof(kPlaintext), kAD, sizeof(kAD))));
+    EXPECT_EQ(approved, FIPSStatus::NOT_APPROVED);
+    ciphertext.resize(ciphertext_len);
+
+    ScopedEVP_AEAD_CTX open_ctx;
+    ASSERT_TRUE(CALL_SERVICE_AND_CHECK_APPROVED(
+        approved, EVP_AEAD_CTX_init_with_direction(
+                      open_ctx.get(), aead, key.data(), key.size(),
+                      EVP_AEAD_DEFAULT_TAG_LENGTH, evp_aead_open)));
+    EXPECT_EQ(approved, FIPSStatus::NOT_APPROVED);
+
+    std::vector<uint8_t> plaintext = ciphertext;
+    size_t plaintext_len;
+    ASSERT_TRUE(CALL_SERVICE_AND_CHECK_APPROVED(
+        approved, EVP_AEAD_CTX_open(
+                      open_ctx.get(), plaintext.data(), &plaintext_len,
+                      plaintext.size(), nonce.data(), nonce.size(),
+                      plaintext.data(), plaintext.size(), kAD, sizeof(kAD))));
+    EXPECT_EQ(approved, FIPSStatus::NOT_APPROVED);
+    EXPECT_EQ(Bytes(kPlaintext), Bytes(plaintext.data(), plaintext_len));
+
+    if (test.fixed_tag) {
+      const size_t tag_len = ciphertext.size() - sizeof(kPlaintext);
+      std::vector<uint8_t> gathered(sizeof(kPlaintext));
+      ASSERT_TRUE(CALL_SERVICE_AND_CHECK_APPROVED(
+          approved, EVP_AEAD_CTX_open_gather(
+                        open_ctx.get(), gathered.data(), nonce.data(),
+                        nonce.size(), ciphertext.data(), sizeof(kPlaintext),
+                        ciphertext.data() + sizeof(kPlaintext), tag_len, kAD,
+                        sizeof(kAD))));
+      EXPECT_EQ(approved, FIPSStatus::NOT_APPROVED);
+    }
+
+    // Use a fresh context because implicit-IV TLS AEADs advance their IV.
+    ScopedEVP_AEAD_CTX bad_open_ctx;
+    ASSERT_TRUE(EVP_AEAD_CTX_init_with_direction(
+        bad_open_ctx.get(), aead, key.data(), key.size(),
+        EVP_AEAD_DEFAULT_TAG_LENGTH, evp_aead_open));
+    std::vector<uint8_t> bad_ciphertext = ciphertext;
+    bad_ciphertext.back() ^= 1;
+    EXPECT_FALSE(CALL_SERVICE_AND_CHECK_APPROVED(
+        approved,
+        EVP_AEAD_CTX_open(bad_open_ctx.get(), bad_ciphertext.data(),
+                          &plaintext_len, bad_ciphertext.size(), nonce.data(),
+                          nonce.size(), bad_ciphertext.data(),
+                          bad_ciphertext.size(), kAD, sizeof(kAD))));
+    EXPECT_EQ(approved, FIPSStatus::NOT_APPROVED);
+    ERR_clear_error();
+  }
+}
+
 static const struct CipherTestVector {
   const EVP_CIPHER *cipher;
   const uint8_t *key;

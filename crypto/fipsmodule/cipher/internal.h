@@ -42,6 +42,10 @@ struct evp_aead_st {
   uint8_t nonce_len;
   uint8_t overhead;
   uint8_t max_tag_len;
+  // in_bcm is true if this AEAD is implemented inside the FIPS module and
+  // manages the service indicator itself. Otherwise `EVP_AEAD_CTX` locks the
+  // service indicator around calls into it.
+  bool in_bcm;
 
   // init initialises an `EVP_AEAD_CTX`. If this call returns zero then
   // `cleanup` will not be called for that context.

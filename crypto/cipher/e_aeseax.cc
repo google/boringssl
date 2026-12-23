@@ -319,6 +319,7 @@ static const EVP_AEAD aead_aes_128_eax = {
     16,                        // nonce length
     EVP_AEAD_AES_EAX_TAG_LEN,  // overhead
     EVP_AEAD_AES_EAX_TAG_LEN,  // max tag length
+    false,                     // in_bcm
 
     aead_aes_eax_init,
     nullptr,  // init_with_direction
@@ -335,6 +336,7 @@ static const EVP_AEAD aead_aes_256_eax = {
     16,                        // nonce length
     EVP_AEAD_AES_EAX_TAG_LEN,  // overhead
     EVP_AEAD_AES_EAX_TAG_LEN,  // max tag length
+    false,                     // in_bcm
 
     aead_aes_eax_init,
     nullptr,  // init_with_direction

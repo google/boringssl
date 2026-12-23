@@ -370,6 +370,7 @@ static const EVP_AEAD aead_chacha20_poly1305 = {
     12,                // nonce len
     POLY1305_TAG_LEN,  // overhead
     POLY1305_TAG_LEN,  // max tag length
+    false,             // in_bcm
 
     aead_chacha20_poly1305_init,
     nullptr,  // init_with_direction
@@ -386,6 +387,7 @@ static const EVP_AEAD aead_xchacha20_poly1305 = {
     24,                // nonce len
     POLY1305_TAG_LEN,  // overhead
     POLY1305_TAG_LEN,  // max tag length
+    false,             // in_bcm
 
     aead_chacha20_poly1305_init,
     nullptr,  // init_with_direction

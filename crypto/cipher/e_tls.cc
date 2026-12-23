@@ -479,6 +479,7 @@ static const EVP_AEAD aead_aes_128_cbc_sha1_tls = {
     16,                      // nonce len (IV)
     16 + SHA_DIGEST_LENGTH,  // overhead (padding + SHA1)
     SHA_DIGEST_LENGTH,       // max tag length
+    false,                   // in_bcm
 
     nullptr,  // init
     aead_aes_128_cbc_sha1_tls_init,
@@ -495,6 +496,7 @@ static const EVP_AEAD aead_aes_128_cbc_sha1_tls_implicit_iv = {
     0,                            // nonce len
     16 + SHA_DIGEST_LENGTH,       // overhead (padding + SHA1)
     SHA_DIGEST_LENGTH,            // max tag length
+    false,                        // in_bcm
 
     nullptr,  // init
     aead_aes_128_cbc_sha1_tls_implicit_iv_init,
@@ -511,6 +513,7 @@ static const EVP_AEAD aead_aes_128_cbc_sha256_tls = {
     16,                         // nonce len (IV)
     16 + SHA256_DIGEST_LENGTH,  // overhead (padding + SHA256)
     SHA256_DIGEST_LENGTH,       // max tag length
+    false,                      // in_bcm
 
     nullptr,  // init
     aead_aes_128_cbc_sha256_tls_init,
@@ -527,6 +530,7 @@ static const EVP_AEAD aead_aes_256_cbc_sha1_tls = {
     16,                      // nonce len (IV)
     16 + SHA_DIGEST_LENGTH,  // overhead (padding + SHA1)
     SHA_DIGEST_LENGTH,       // max tag length
+    false,                   // in_bcm
 
     nullptr,  // init
     aead_aes_256_cbc_sha1_tls_init,
@@ -543,6 +547,7 @@ static const EVP_AEAD aead_aes_256_cbc_sha1_tls_implicit_iv = {
     0,                            // nonce len
     16 + SHA_DIGEST_LENGTH,       // overhead (padding + SHA1)
     SHA_DIGEST_LENGTH,            // max tag length
+    false,                        // in_bcm
 
     nullptr,  // init
     aead_aes_256_cbc_sha1_tls_implicit_iv_init,
@@ -559,6 +564,7 @@ static const EVP_AEAD aead_des_ede3_cbc_sha1_tls = {
     8,                       // nonce len (IV)
     8 + SHA_DIGEST_LENGTH,   // overhead (padding + SHA1)
     SHA_DIGEST_LENGTH,       // max tag length
+    false,                   // in_bcm
 
     nullptr,  // init
     aead_des_ede3_cbc_sha1_tls_init,
@@ -575,6 +581,7 @@ static const EVP_AEAD aead_des_ede3_cbc_sha1_tls_implicit_iv = {
     0,                           // nonce len
     8 + SHA_DIGEST_LENGTH,       // overhead (padding + SHA1)
     SHA_DIGEST_LENGTH,           // max tag length
+    false,                       // in_bcm
 
     nullptr,  // init
     aead_des_ede3_cbc_sha1_tls_implicit_iv_init,

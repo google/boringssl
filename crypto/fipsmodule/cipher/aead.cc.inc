@@ -26,6 +26,7 @@
 
 #include "../../internal.h"
 #include "../../mem_internal.h"
+#include "../service_indicator/internal.h"
 #include "internal.h"
 
 
@@ -351,8 +352,18 @@ int EVP_AEAD_CTX_sealv(const EVP_AEAD_CTX *ctx, const CRYPTO_IOVEC *iovec,
     return 0;
   }
 
-  if (ctx->aead->sealv(ctx, iovecs, Span(out_tag, max_out_tag_len), out_tag_len,
-                       Span(nonce, nonce_len), aadvecs)) {
+  const bool lock_indicator = !ctx->aead->in_bcm;
+  if (lock_indicator) {
+    FIPS_service_indicator_lock_state();
+  }
+  const int ret =
+      ctx->aead->sealv(ctx, iovecs, Span(out_tag, max_out_tag_len), out_tag_len,
+                       Span(nonce, nonce_len), aadvecs);
+  if (lock_indicator) {
+    FIPS_service_indicator_unlock_state();
+  }
+
+  if (ret) {
     ok = true;
     return 1;
   }
@@ -506,8 +517,17 @@ int EVP_AEAD_CTX_openv(const EVP_AEAD_CTX *ctx, const CRYPTO_IOVEC *iovec,
         return 0;
       }
 
-      if (ctx->aead->openv_detached(ctx, detached_iovecs,
-                                    Span(nonce, nonce_len), *tag, aadvecs)) {
+      const bool lock_indicator = !ctx->aead->in_bcm;
+      if (lock_indicator) {
+        FIPS_service_indicator_lock_state();
+      }
+      const int ret = ctx->aead->openv_detached(
+          ctx, detached_iovecs, Span(nonce, nonce_len), *tag, aadvecs);
+      if (lock_indicator) {
+        FIPS_service_indicator_unlock_state();
+      }
+
+      if (ret) {
         ok = true;
         *out_total_bytes = bssl::iovec::TotalLength(Span(detached_iovecs));
         return 1;
@@ -519,8 +539,17 @@ int EVP_AEAD_CTX_openv(const EVP_AEAD_CTX *ctx, const CRYPTO_IOVEC *iovec,
     return 0;
   }
 
-  if (ctx->aead->openv(ctx, iovecs, out_total_bytes, Span(nonce, nonce_len),
-                       aadvecs)) {
+  const bool lock_indicator = !ctx->aead->in_bcm;
+  if (lock_indicator) {
+    FIPS_service_indicator_lock_state();
+  }
+  const int ret = ctx->aead->openv(ctx, iovecs, out_total_bytes,
+                                   Span(nonce, nonce_len), aadvecs);
+  if (lock_indicator) {
+    FIPS_service_indicator_unlock_state();
+  }
+
+  if (ret) {
     ok = true;
     return 1;
   }
@@ -574,8 +603,17 @@ int EVP_AEAD_CTX_openv_detached(const EVP_AEAD_CTX *ctx,
     return 0;
   }
 
-  if (ctx->aead->openv_detached(ctx, iovecs, Span(nonce, nonce_len),
-                                Span(in_tag, in_tag_len), aadvecs)) {
+  const bool lock_indicator = !ctx->aead->in_bcm;
+  if (lock_indicator) {
+    FIPS_service_indicator_lock_state();
+  }
+  const int ret = ctx->aead->openv_detached(ctx, iovecs, Span(nonce, nonce_len),
+                                            Span(in_tag, in_tag_len), aadvecs);
+  if (lock_indicator) {
+    FIPS_service_indicator_unlock_state();
+  }
+
+  if (ret) {
     ok = true;
     return 1;
   }

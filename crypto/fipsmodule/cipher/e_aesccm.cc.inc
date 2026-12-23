@@ -394,6 +394,7 @@ DEFINE_METHOD_FUNCTION(EVP_AEAD, EVP_aead_aes_128_ccm_bluetooth) {
   out->nonce_len = 13;
   out->overhead = 4;
   out->max_tag_len = 4;
+  out->in_bcm = true;
 
   out->init = aead_aes_ccm_bluetooth_init;
   out->cleanup = aead_aes_ccm_cleanup;
@@ -413,6 +414,7 @@ DEFINE_METHOD_FUNCTION(EVP_AEAD, EVP_aead_aes_128_ccm_bluetooth_8) {
   out->nonce_len = 13;
   out->overhead = 8;
   out->max_tag_len = 8;
+  out->in_bcm = true;
 
   out->init = aead_aes_ccm_bluetooth_8_init;
   out->cleanup = aead_aes_ccm_cleanup;
@@ -432,6 +434,7 @@ DEFINE_METHOD_FUNCTION(EVP_AEAD, EVP_aead_aes_128_ccm_matter) {
   out->nonce_len = 13;
   out->overhead = 16;
   out->max_tag_len = 16;
+  out->in_bcm = true;
 
   out->init = aead_aes_ccm_matter_init;
   out->cleanup = aead_aes_ccm_cleanup;

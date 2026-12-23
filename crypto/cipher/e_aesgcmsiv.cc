@@ -484,6 +484,7 @@ const EVP_AEAD aead_aes_128_gcm_siv_asm = {
     EVP_AEAD_AES_GCM_SIV_NONCE_LEN,  // nonce length
     EVP_AEAD_AES_GCM_SIV_TAG_LEN,    // overhead
     EVP_AEAD_AES_GCM_SIV_TAG_LEN,    // max tag length
+    false,                           // in_bcm
 
     aead_aes_gcm_siv_asm_init,
     nullptr /* init_with_direction */,
@@ -500,6 +501,7 @@ const EVP_AEAD aead_aes_256_gcm_siv_asm = {
     EVP_AEAD_AES_GCM_SIV_NONCE_LEN,  // nonce length
     EVP_AEAD_AES_GCM_SIV_TAG_LEN,    // overhead
     EVP_AEAD_AES_GCM_SIV_TAG_LEN,    // max tag length
+    false,                           // in_bcm
 
     aead_aes_gcm_siv_asm_init,
     nullptr /* init_with_direction */,
@@ -871,6 +873,7 @@ const EVP_AEAD aead_aes_128_gcm_siv = {
     EVP_AEAD_AES_GCM_SIV_NONCE_LEN,  // nonce length
     EVP_AEAD_AES_GCM_SIV_TAG_LEN,    // overhead
     EVP_AEAD_AES_GCM_SIV_TAG_LEN,    // max tag length
+    false,                           // in_bcm
 
     aead_aes_gcm_siv_init,
     nullptr /* init_with_direction */,
@@ -887,6 +890,7 @@ const EVP_AEAD aead_aes_256_gcm_siv = {
     EVP_AEAD_AES_GCM_SIV_NONCE_LEN,  // nonce length
     EVP_AEAD_AES_GCM_SIV_TAG_LEN,    // overhead
     EVP_AEAD_AES_GCM_SIV_TAG_LEN,    // max tag length
+    false,                           // in_bcm
 
     aead_aes_gcm_siv_init,
     nullptr /* init_with_direction */,
@@ -897,6 +901,7 @@ const EVP_AEAD aead_aes_256_gcm_siv = {
     nullptr /* get_iv */,
     nullptr /* tag_len */,
 };
+
 }  // namespace
 
 const EVP_AEAD *EVP_aead_aes_128_gcm_siv() {
