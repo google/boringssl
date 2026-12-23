@@ -742,8 +742,7 @@ static bool GetConfig(const Span<const uint8_t> args[],
         "revision": "RFC7627",
         "hashAlg": [
           "SHA2-256",
-          "SHA2-384",
-          "SHA2-512"
+          "SHA2-384"
         ]
       },
       {
@@ -2561,7 +2560,6 @@ static constexpr struct {
     {"RSA/sigVer/SHA-1/pss", 4, RSASigVer<EVP_sha1, true>},
     {"TLSKDF/1.2/SHA2-256", 5, TLSKDF<EVP_sha256>},
     {"TLSKDF/1.2/SHA2-384", 5, TLSKDF<EVP_sha384>},
-    {"TLSKDF/1.2/SHA2-512", 5, TLSKDF<EVP_sha512>},
     {"ECDH/P-224", 3, ECDH<NID_secp224r1>},
     {"ECDH/P-256", 3, ECDH<NID_X9_62_prime256v1>},
     {"ECDH/P-384", 3, ECDH<NID_secp384r1>},

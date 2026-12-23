@@ -1924,7 +1924,9 @@ static const struct KDFTestVector {
     {EVP_sha224, kTLSOutput_sha224, FIPSStatus::NOT_APPROVED},
     {EVP_sha256, kTLSOutput_sha256, FIPSStatus::APPROVED},
     {EVP_sha384, kTLSOutput_sha384, FIPSStatus::APPROVED},
-    {EVP_sha512, kTLSOutput_sha512, FIPSStatus::APPROVED},
+    // SHA-512 was ACVP tested at one point, but it's never
+    // used in TLS in practice so we dropped it.
+    {EVP_sha512, kTLSOutput_sha512, FIPSStatus::NOT_APPROVED},
 };
 
 class KDF_ServiceIndicatorTest : public TestWithNoErrors<KDFTestVector> {};

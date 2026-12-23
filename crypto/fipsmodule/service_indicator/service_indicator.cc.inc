@@ -315,12 +315,11 @@ void bssl::TLSKDF_verify_service_indicator(const EVP_MD *md,
     return;
   }
 
-  // HMAC-SHA{256, 384, 512} are approved for use in the KDF in TLS 1.2. These
-  // Key Derivation functions are to be used in the context of the TLS protocol.
+  // HMAC-SHA{256, 384} are approved for use in the KDF in TLS 1.2. These Key
+  // Derivation functions are to be used in the context of the TLS protocol.
   switch (EVP_MD_type(md)) {
     case NID_sha256:
     case NID_sha384:
-    case NID_sha512:
       FIPS_service_indicator_update_state();
       break;
   }
