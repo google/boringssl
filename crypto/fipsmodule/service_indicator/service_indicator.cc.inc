@@ -23,6 +23,8 @@
 #include "../../evp/internal.h"
 #include "../../internal.h"
 #include "../../mem_internal.h"
+#include "../ec/internal.h"
+#include "../rsa/internal.h"
 #include "internal.h"
 
 
@@ -203,7 +205,8 @@ static int is_md_fips_approved_for_verifying(int md_type) {
 }
 
 static void evp_md_ctx_verify_service_indicator(const EVP_MD_CTX *ctx,
-                                                int (*md_ok)(int md_type)) {
+                                                int (*md_ok)(int md_type),
+                                                bool is_signing) {
   if (EVP_MD_CTX_get0_md(ctx) == nullptr) {
     // Signature schemes without a prehash are currently never FIPS approved.
     return;
@@ -220,6 +223,11 @@ static void evp_md_ctx_verify_service_indicator(const EVP_MD_CTX *ctx,
     const RSA *const rsa = EVP_PKEY_get0_RSA(pkey);
     const BIGNUM *const e = rsa != nullptr ? RSA_get0_e(rsa) : nullptr;
     if (e == nullptr || !BN_is_word(e, RSA_F4)) {
+      goto err;
+    }
+
+    // Custom RSA_METHODs can delegate signing outside the FIPS module.
+    if (is_signing && FromOpaque(rsa)->meth != RSA_default_method()) {
       goto err;
     }
 
@@ -261,10 +269,16 @@ static void evp_md_ctx_verify_service_indicator(const EVP_MD_CTX *ctx,
       FIPS_service_indicator_update_state();
     }
   } else if (pkey_type == EVP_PKEY_EC) {
+    const EC_KEY *const ec_key =
+        EVP_PKEY_get0_EC_KEY(FromOpaque(ctx->pctx)->pkey.get());
+    // Custom ECDSA_METHODs can delegate signing outside the FIPS module.
+    if (is_signing && FromOpaque(ec_key)->ecdsa_meth != nullptr) {
+      goto err;
+    }
+
     // Check if the MD type and the elliptic curve are approved.
-    if (md_ok(md_type) &&
-        is_ec_fips_approved(EC_GROUP_get_curve_name(EC_KEY_get0_group(
-            EVP_PKEY_get0_EC_KEY(FromOpaque(ctx->pctx)->pkey.get()))))) {
+    if (md_ok(md_type) && is_ec_fips_approved(EC_GROUP_get_curve_name(
+                              EC_KEY_get0_group(ec_key)))) {
       FIPS_service_indicator_update_state();
     }
   }
@@ -304,13 +318,13 @@ void bssl::EVP_Cipher_verify_service_indicator(const EVP_CIPHER_CTX *ctx) {
 }
 
 void bssl::EVP_DigestVerify_verify_service_indicator(const EVP_MD_CTX *ctx) {
-  return evp_md_ctx_verify_service_indicator(ctx,
-                                             is_md_fips_approved_for_verifying);
+  return evp_md_ctx_verify_service_indicator(
+      ctx, is_md_fips_approved_for_verifying, /*is_signing=*/false);
 }
 
 void bssl::EVP_DigestSign_verify_service_indicator(const EVP_MD_CTX *ctx) {
-  return evp_md_ctx_verify_service_indicator(ctx,
-                                             is_md_fips_approved_for_signing);
+  return evp_md_ctx_verify_service_indicator(
+      ctx, is_md_fips_approved_for_signing, /*is_signing=*/true);
 }
 
 void bssl::HMAC_verify_service_indicator(const EVP_MD *evp_md, size_t key_len) {

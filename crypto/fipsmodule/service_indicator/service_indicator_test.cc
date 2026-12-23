@@ -25,6 +25,7 @@
 #include <openssl/digest.h>
 #include <openssl/ec.h>
 #include <openssl/ecdh.h>
+#include <openssl/engine.h>
 #include <openssl/err.h>
 #include <openssl/evp.h>
 #include <openssl/hkdf.h>
@@ -1792,6 +1793,94 @@ TEST(ServiceIndicatorTest, RSAPublicExponent) {
     SCOPED_TRACE("no e");
     check_key(no_e.get(), /*can_verify=*/false, FIPSStatus::NOT_APPROVED);
   }
+}
+
+TEST(ServiceIndicatorTest, EngineSigners) {
+  RSA_METHOD rsa_method = {};
+  rsa_method.common.is_static = 1;
+  rsa_method.sign = [](int type, const uint8_t *m, unsigned int m_length,
+                       uint8_t *sigret, unsigned int *siglen,
+                       const RSA *rsa) -> int {
+    const unsigned len = RSA_size(rsa);
+    OPENSSL_memset(sigret, 0x42, len);
+    *siglen = len;
+    return 1;
+  };
+
+  ECDSA_METHOD ecdsa_method = {};
+  ecdsa_method.common.is_static = 1;
+  ecdsa_method.sign = [](const uint8_t *digest, size_t digest_len, uint8_t *sig,
+                         unsigned int *sig_len, EC_KEY *eckey) -> int {
+    sig[0] = 0x30;
+    sig[1] = 0x00;
+    *sig_len = 2;
+    return 1;
+  };
+
+  UniquePtr<ENGINE> engine(ENGINE_new());
+  ASSERT_TRUE(engine);
+  ASSERT_TRUE(
+      ENGINE_set_RSA_method(engine.get(), &rsa_method, sizeof(rsa_method)));
+  ASSERT_TRUE(ENGINE_set_ECDSA_method(engine.get(), &ecdsa_method,
+                                      sizeof(ecdsa_method)));
+
+  // Set e = 65537 on the RSA key so approval fails because of the custom
+  // method rather than the public exponent check.
+  RSA *const base = GetRSAKey(2048);
+  UniquePtr<BIGNUM> n(BN_dup(RSA_get0_n(base)));
+  UniquePtr<BIGNUM> e(BN_dup(RSA_get0_e(base)));
+  ASSERT_TRUE(n && e);
+  UniquePtr<RSA> rsa(RSA_new_method(engine.get()));
+  ASSERT_TRUE(rsa);
+  ASSERT_TRUE(RSA_set0_key(rsa.get(), n.get(), e.get(), nullptr));
+  n.release();
+  e.release();
+
+  UniquePtr<EVP_PKEY> rsa_pkey(EVP_PKEY_new());
+  ASSERT_TRUE(rsa_pkey && EVP_PKEY_set1_RSA(rsa_pkey.get(), rsa.get()));
+
+  FIPSStatus approved = FIPSStatus::NOT_APPROVED;
+  ScopedEVP_MD_CTX md_ctx;
+  ASSERT_TRUE(EVP_DigestSignInit(md_ctx.get(), nullptr, EVP_sha256(), nullptr,
+                                 rsa_pkey.get()));
+  std::vector<uint8_t> signature(EVP_PKEY_size(rsa_pkey.get()));
+  size_t sig_len = signature.size();
+  ASSERT_TRUE(CALL_SERVICE_AND_CHECK_APPROVED(
+      approved, EVP_DigestSign(md_ctx.get(), signature.data(), &sig_len,
+                               kPlaintext, sizeof(kPlaintext))));
+  EXPECT_EQ(approved, FIPSStatus::NOT_APPROVED);
+
+  // RSA_METHOD has no verify hook, so verification remains approved.
+  UniquePtr<EVP_PKEY> base_pkey(EVP_PKEY_new());
+  ASSERT_TRUE(base_pkey && EVP_PKEY_set1_RSA(base_pkey.get(), base));
+  md_ctx.Reset();
+  ASSERT_TRUE(EVP_DigestSignInit(md_ctx.get(), nullptr, EVP_sha256(), nullptr,
+                                 base_pkey.get()));
+  sig_len = signature.size();
+  ASSERT_TRUE(EVP_DigestSign(md_ctx.get(), signature.data(), &sig_len,
+                             kPlaintext, sizeof(kPlaintext)));
+  md_ctx.Reset();
+  ASSERT_TRUE(EVP_DigestVerifyInit(md_ctx.get(), nullptr, EVP_sha256(), nullptr,
+                                   rsa_pkey.get()));
+  ASSERT_TRUE(CALL_SERVICE_AND_CHECK_APPROVED(
+      approved, EVP_DigestVerify(md_ctx.get(), signature.data(), sig_len,
+                                 kPlaintext, sizeof(kPlaintext))));
+  EXPECT_EQ(approved, FIPSStatus::APPROVED);
+
+  UniquePtr<EC_KEY> ec_key(EC_KEY_new_method(engine.get()));
+  ASSERT_TRUE(ec_key && EC_KEY_set_group(ec_key.get(), EC_group_p256()));
+  UniquePtr<EVP_PKEY> ec_pkey(EVP_PKEY_new());
+  ASSERT_TRUE(ec_pkey && EVP_PKEY_set1_EC_KEY(ec_pkey.get(), ec_key.get()));
+
+  md_ctx.Reset();
+  ASSERT_TRUE(EVP_DigestSignInit(md_ctx.get(), nullptr, EVP_sha256(), nullptr,
+                                 ec_pkey.get()));
+  signature.resize(EVP_PKEY_size(ec_pkey.get()));
+  sig_len = signature.size();
+  ASSERT_TRUE(CALL_SERVICE_AND_CHECK_APPROVED(
+      approved, EVP_DigestSign(md_ctx.get(), signature.data(), &sig_len,
+                               kPlaintext, sizeof(kPlaintext))));
+  EXPECT_EQ(approved, FIPSStatus::NOT_APPROVED);
 }
 
 struct ECDSATestVector {
